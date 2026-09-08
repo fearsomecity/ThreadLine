@@ -32,7 +32,7 @@ export function TopToolbar({
   const totalIssues = issuesCount.critical + issuesCount.warning + issuesCount.info;
 
   return (
-    <div className="mx-4 my-2.5 px-3.5 py-1.5 rounded-full bg-chatgpt-card border border-chatgpt-border shadow-chatgpt flex items-center justify-between select-none z-30">
+    <div className="h-11 border-b border-chatgpt-border bg-chatgpt-sidebar px-4 flex items-center justify-between select-none z-30 shrink-0">
       {/* Left: Project title & Back */}
       <div className="flex items-center gap-2">
         <button

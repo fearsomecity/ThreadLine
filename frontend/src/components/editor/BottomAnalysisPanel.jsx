@@ -32,7 +32,7 @@ export function BottomAnalysisPanel({
 
   return (
     <div
-      className={`mx-4 mb-2.5 rounded-2xl border border-chatgpt-border bg-chatgpt-sidebar shadow-chatgpt transition-all duration-200 flex flex-col z-30 select-none overflow-hidden ${
+      className={`w-full border-t border-chatgpt-border bg-chatgpt-sidebar transition-all duration-200 flex flex-col z-30 select-none shrink-0 overflow-hidden ${
         isOpen ? 'h-56' : 'h-9'
       }`}
     >

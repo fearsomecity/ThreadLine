@@ -39,8 +39,8 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
 
   return (
     <aside
-      className={`my-2 ml-4 rounded-2xl border border-chatgpt-border bg-chatgpt-sidebar shadow-chatgpt flex flex-col transition-all duration-200 z-20 select-none overflow-hidden ${
-        isCollapsed ? 'w-12' : 'w-56'
+      className={`h-full border-r border-chatgpt-border bg-chatgpt-sidebar flex flex-col transition-all duration-200 z-20 select-none shrink-0 overflow-hidden ${
+        isCollapsed ? 'w-12' : 'w-60'
       }`}
     >
       {/* Palette Header */}

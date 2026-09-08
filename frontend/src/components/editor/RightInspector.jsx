@@ -13,7 +13,7 @@ export function RightInspector({
 }) {
   if (!selectedNode) {
     return (
-      <aside className="my-2 mr-4 w-64 rounded-2xl border border-chatgpt-border bg-chatgpt-sidebar shadow-chatgpt flex flex-col items-center justify-center p-5 text-center select-none z-20 overflow-hidden">
+      <aside className="h-full w-72 border-l border-chatgpt-border bg-chatgpt-sidebar flex flex-col items-center justify-center p-5 text-center select-none z-20 shrink-0 overflow-hidden">
         <div className="h-9 w-9 rounded-full bg-chatgpt-green/10 border border-chatgpt-green/30 flex items-center justify-center text-chatgpt-green mb-2">
           <Sliders className="h-4 w-4" />
         </div>
@@ -45,7 +45,7 @@ export function RightInspector({
   };
 
   return (
-    <aside className="my-2 mr-4 w-64 rounded-2xl border border-chatgpt-border bg-chatgpt-sidebar shadow-chatgpt flex flex-col z-20 select-none overflow-hidden">
+    <aside className="h-full w-72 border-l border-chatgpt-border bg-chatgpt-sidebar flex flex-col z-20 select-none shrink-0 overflow-hidden">
       {/* Inspector Header */}
       <div className="h-10 border-b border-chatgpt-border px-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
