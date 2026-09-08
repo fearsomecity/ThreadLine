@@ -78,6 +78,19 @@ export function CenterCanvas({
         y: event.clientY,
       });
 
+      const defaultTech = {
+        database: 'PostgreSQL 16',
+        cache: 'Redis 7',
+        queue: 'Apache Kafka',
+        gateway: 'Kong Gateway',
+        cdn: 'Cloudflare Edge',
+        client: 'Web / Mobile Client',
+        storage: 'AWS S3',
+        worker: 'Go Background Worker',
+        compute: 'Node.js Express',
+        microservice: 'Node.js Express',
+      };
+
       const newNode = {
         id: `node_${Date.now()}`,
         type: 'customNode',
@@ -86,8 +99,9 @@ export function CenterCanvas({
           label: label || 'New Component',
           type,
           category: type,
-          instances: 1,
-          technology: '',
+          instances: type === 'database' ? 1 : type === 'client' ? 5000 : 2,
+          technology: defaultTech[type] || 'Standard',
+          rateLimited: type === 'gateway',
         },
       };
 

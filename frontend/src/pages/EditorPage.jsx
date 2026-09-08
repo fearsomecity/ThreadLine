@@ -77,18 +77,33 @@ export function EditorPage({ project, onBackToDashboard }) {
 
   // Add node from Left Palette click
   const handleAddComponent = (type, label) => {
+    const defaultTech = {
+      database: 'PostgreSQL 16',
+      cache: 'Redis 7',
+      queue: 'Apache Kafka',
+      gateway: 'Kong Gateway',
+      cdn: 'Cloudflare Edge',
+      client: 'Web / Mobile Client',
+      storage: 'AWS S3',
+      worker: 'Go Background Worker',
+      compute: 'Node.js Express',
+      microservice: 'Node.js Express',
+    };
+
     const newNode = {
       id: `node_${Date.now()}`,
       type: 'customNode',
       position: {
-        x: 350 + Math.random() * 100,
-        y: 200 + Math.random() * 100,
+        x: 400 + (Math.random() - 0.5) * 120,
+        y: 220 + (Math.random() - 0.5) * 120,
       },
       data: {
-        label,
+        label: label || 'New Component',
+        type: type,
         category: type,
-        technology: 'Standard',
-        instances: type === 'database' ? 1 : 2,
+        technology: defaultTech[type] || 'Standard',
+        instances: type === 'database' ? 1 : type === 'client' ? 5000 : 2,
+        rateLimited: type === 'gateway',
       },
     };
     setNodes((nds) => [...nds, newNode]);

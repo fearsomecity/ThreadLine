@@ -129,7 +129,7 @@ export const COMPONENT_THEMES = {
 };
 
 export const CustomNode = memo(({ data, selected }) => {
-  const type = data.type || 'microservice';
+  const type = data.type || data.category || 'microservice';
   const label = data.label || 'Component';
   const instances = data.instances || 1;
   const hasWarning = data.hasWarning;
