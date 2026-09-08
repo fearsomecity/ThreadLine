@@ -1,0 +1,21 @@
+{
+  "name": "threadline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Threadline - Visual Distributed System Design & Architecture Validation Tool",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "test:backend": "npm --prefix backend test",
+    "test": "npm run test:backend",
+    "build:frontend": "npm --prefix frontend run build"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.5"
+  }
+}
