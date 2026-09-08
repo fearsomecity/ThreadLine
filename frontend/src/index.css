@@ -4,68 +4,70 @@
 
 @layer base {
   * {
-    border-color: #1f2b42;
+    border-color: rgba(255, 255, 255, 0.08);
   }
   
   body {
-    background-color: #07090e;
-    color: #e2e8f0;
+    background-color: #18191b;
+    color: #e2e4e9;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 }
 
-/* Custom Scrollbar for Engineering UI */
+/* Soothing Minimal Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0f17;
+  background: #18191b;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1f2b42;
-  border-radius: 3px;
+  background: #2e3036;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2d3d5d;
+  background: #3e4149;
 }
 
-/* React Flow Dark Canvas Enhancements */
+/* React Flow Soothing Warm Graphite Canvas */
 .react-flow__background {
-  background-color: #07090e !important;
+  background-color: #18191b !important;
 }
 
 .react-flow__minimap {
-  background-color: #0b0f17 !important;
-  border: 1px solid #1f2b42 !important;
-  border-radius: 8px !important;
+  background-color: #212327 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 16px !important;
   overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4) !important;
 }
 
 .react-flow__controls {
-  border: 1px solid #1f2b42 !important;
-  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 9999px !important;
   overflow: hidden;
-  background-color: #0b0f17 !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+  background-color: #212327 !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4) !important;
 }
 
 .react-flow__controls-button {
-  background: #0b0f17 !important;
-  border-bottom: 1px solid #1f2b42 !important;
-  color: #94a3b8 !important;
-  fill: #94a3b8 !important;
+  background: #212327 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #9ca3af !important;
+  fill: #9ca3af !important;
 }
 
 .react-flow__controls-button:hover {
-  background: #161f30 !important;
-  color: #e2e8f0 !important;
-  fill: #e2e8f0 !important;
+  background: #2b2e35 !important;
+  color: #f3f4f6 !important;
+  fill: #f3f4f6 !important;
 }
 
-/* Edge pulse animation for traffic simulation */
+/* Soothing Smooth Edge Animation */
 @keyframes traffic-dash {
   to {
     stroke-dashoffset: -20;
@@ -73,6 +75,6 @@
 }
 
 .animated-edge {
-  stroke-dasharray: 5;
-  animation: traffic-dash 1s linear infinite;
+  stroke-dasharray: 6;
+  animation: traffic-dash 1.8s linear infinite;
 }
