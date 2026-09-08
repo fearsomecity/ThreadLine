@@ -17,15 +17,34 @@ export function EditorPage({ project, onBackToDashboard }) {
     project ? project.name : 'Untitled Architecture'
   );
   const [saveStatus, setSaveStatus] = useState('saved'); // 'saved' | 'saving' | 'unsaved'
-  const [nodes, setNodes, onNodesChange] = useNodesState(project?.diagram?.nodes || project?.nodes || []);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(project?.diagram?.edges || project?.edges || []);
+  const initialNodes = project?.diagram?.nodes || project?.nodes || (project ? [] : INITIAL_SAMPLE_NODES);
+  const initialEdges = project?.diagram?.edges || project?.edges || (project ? [] : INITIAL_SAMPLE_EDGES);
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selectedNode, setSelectedNode] = useState(null);
   const [paletteCollapsed, setPaletteCollapsed] = useState(false);
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [isSimulating, setIsSimulating] = useState(false);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
-  const [findings, setFindings] = useState([]);
+  const [findings, setFindings] = useState(initialNodes.length > 0 ? SAMPLE_RULES_FINDINGS : []);
+
+  // Synchronize when active project changes
+  useEffect(() => {
+    if (project) {
+      setProjectName(project.name || 'Untitled Architecture');
+      const pNodes = project.diagram?.nodes || project.nodes || [];
+      const pEdges = project.diagram?.edges || project.edges || [];
+      setNodes(pNodes);
+      setEdges(pEdges);
+      setFindings(project.findings || (pNodes.length > 0 ? SAMPLE_RULES_FINDINGS : []));
+    } else {
+      setProjectName('Scalable 3-Tier Architecture');
+      setNodes(INITIAL_SAMPLE_NODES);
+      setEdges(INITIAL_SAMPLE_EDGES);
+      setFindings(SAMPLE_RULES_FINDINGS);
+    }
+  }, [project, setNodes, setEdges]);
 
   // Simple Undo/Redo history stack
   const [history, setHistory] = useState([]);

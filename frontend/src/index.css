@@ -14,55 +14,76 @@
   }
 }
 
-/* ChatGPT Minimal Scrollbar */
+/* Minimal Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #212121;
+  background: #141414;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #424242;
-  border-radius: 9999px;
+  background: #2e2e2e;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #525252;
+  background: #3e3e3e;
 }
 
-/* React Flow ChatGPT Matte Canvas */
+/* React Flow Canvas */
 .react-flow__background {
-  background-color: #212121 !important;
+  background-color: #1e1e1e !important;
 }
 
 .react-flow__minimap {
-  background-color: #171717 !important;
+  background-color: #141414 !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 12px !important;
+  border-radius: 8px !important;
   overflow: hidden;
 }
 
 .react-flow__controls {
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 9999px !important;
+  border-radius: 6px !important;
   overflow: hidden;
-  background-color: #171717 !important;
+  background-color: #141414 !important;
 }
 
 .react-flow__controls-button {
-  background: #171717 !important;
+  background: #141414 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: #b4b4b4 !important;
-  fill: #b4b4b4 !important;
+  color: #a3a3a3 !important;
+  fill: #a3a3a3 !important;
 }
 
 .react-flow__controls-button:hover {
-  background: #2f2f2f !important;
+  background: #262626 !important;
   color: #ffffff !important;
   fill: #ffffff !important;
+}
+
+/* React Flow Edge Styling */
+.react-flow__edge-path {
+  stroke: #525252 !important;
+  stroke-width: 1.5;
+}
+
+.react-flow__edge-textbg {
+  fill: #181818 !important;
+  stroke: #2e2e2e !important;
+  stroke-width: 1px !important;
+  rx: 4px;
+  ry: 4px;
+}
+
+.react-flow__edge-text {
+  fill: #b5b5b5 !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
 }
 
 /* Neutral Monochrome Edge Pulse */

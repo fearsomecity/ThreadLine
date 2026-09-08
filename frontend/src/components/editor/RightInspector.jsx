@@ -49,57 +49,57 @@ export function RightInspector({
       {/* Inspector Header */}
       <div className="h-10 border-b border-chatgpt-border px-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sliders className="h-3.5 w-3.5 text-chatgpt-green" />
-          <span className="text-[11px] font-mono uppercase tracking-wider text-white font-medium">
+          <Sliders className="h-4 w-4 text-chatgpt-green" />
+          <span className="text-xs font-semibold text-white">
             Inspector
           </span>
         </div>
-        <span className="px-2 py-0.2 rounded-full bg-chatgpt-green/10 border border-chatgpt-green/30 text-[9px] font-mono text-chatgpt-green uppercase">
-          {data.category || 'node'}
+        <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-white/5 border border-white/10 text-neutral-400 capitalize">
+          {data.category || 'Component'}
         </span>
       </div>
 
       {/* Form Fields */}
-      <div className="p-3 space-y-3 text-xs overflow-y-auto flex-1">
+      <div className="p-3.5 space-y-3.5 text-xs overflow-y-auto flex-1 font-sans">
         {/* Node Label */}
         <div>
-          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
-            Label
+          <label className="block text-xs font-medium text-neutral-400 mb-1">
+            Component Label
           </label>
           <input
             type="text"
             value={data.label || ''}
             onChange={(e) => handleChange('label', e.target.value)}
-            className="w-full bg-chatgpt-card border border-chatgpt-border rounded-xl px-2.5 py-1.5 text-chatgpt-text focus:outline-none focus:border-white/20 transition-colors font-medium text-xs"
+            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg px-3 py-1.5 text-white focus:outline-none focus:border-chatgpt-green font-normal text-xs"
           />
         </div>
 
         {/* Technology */}
         <div>
-          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
+          <label className="block text-xs font-medium text-neutral-400 mb-1">
             Technology / Runtime
           </label>
           <input
             type="text"
             value={data.technology || ''}
             onChange={(e) => handleChange('technology', e.target.value)}
-            placeholder="e.g. PostgreSQL, Redis, Node.js"
-            className="w-full bg-chatgpt-card border border-chatgpt-border rounded-xl px-2.5 py-1.5 text-chatgpt-text focus:outline-none focus:border-white/20 transition-colors text-xs font-mono"
+            placeholder="e.g. PostgreSQL, Redis, Go"
+            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg px-3 py-1.5 text-white placeholder:text-neutral-600 focus:outline-none focus:border-chatgpt-green text-xs"
           />
         </div>
 
         {/* Instances Stepper */}
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed">
+            <label className="text-xs font-medium text-neutral-400">
               Active Replicas
             </label>
-            <span className="text-[10px] font-mono text-chatgpt-text">{data.instances || 1}</span>
+            <span className="text-xs font-medium text-white">{data.instances || 1}</span>
           </div>
-          <div className="flex items-center gap-1 bg-chatgpt-card border border-chatgpt-border rounded-xl p-1">
+          <div className="flex items-center gap-1 bg-[#1c1c1c] border border-neutral-800 rounded-lg p-1">
             <button
               onClick={() => handleChange('instances', Math.max(1, (data.instances || 1) - 1))}
-              className="h-6 w-6 rounded-lg bg-chatgpt-hover hover:bg-chatgpt-elevated text-chatgpt-text font-medium flex items-center justify-center transition-colors"
+              className="h-6 w-6 rounded bg-neutral-800 hover:bg-neutral-700 text-white font-medium flex items-center justify-center transition-colors"
             >
               -
             </button>
@@ -108,17 +108,17 @@ export function RightInspector({
               min="1"
               value={data.instances || 1}
               onChange={(e) => handleChange('instances', parseInt(e.target.value, 10) || 1)}
-              className="flex-1 text-center bg-transparent text-chatgpt-text font-mono text-xs focus:outline-none"
+              className="flex-1 text-center bg-transparent text-white text-xs focus:outline-none"
             />
             <button
               onClick={() => handleChange('instances', (data.instances || 1) + 1)}
-              className="h-6 w-6 rounded-lg bg-chatgpt-hover hover:bg-chatgpt-elevated text-chatgpt-text font-medium flex items-center justify-center transition-colors"
+              className="h-6 w-6 rounded bg-neutral-800 hover:bg-neutral-700 text-white font-medium flex items-center justify-center transition-colors"
             >
               +
             </button>
           </div>
           {data.instances === 1 && (data.category === 'database' || data.category === 'cache') && (
-            <p className="text-[9px] text-red-400 mt-1 font-mono">
+            <p className="text-[11px] text-red-400 mt-1">
               Single Point of Failure (SPOF): no replica.
             </p>
           )}
@@ -127,13 +127,13 @@ export function RightInspector({
         {/* Replication Strategy */}
         {(data.category === 'database' || data.category === 'cache') && (
           <div>
-            <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
+            <label className="block text-xs font-medium text-neutral-400 mb-1">
               Replication
             </label>
             <select
               value={data.replication || 'none'}
               onChange={(e) => handleChange('replication', e.target.value)}
-              className="w-full bg-chatgpt-card border border-chatgpt-border rounded-xl px-2.5 py-1.5 text-chatgpt-text focus:outline-none focus:border-white/20 text-xs font-mono"
+              className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg px-3 py-1.5 text-white focus:outline-none focus:border-chatgpt-green text-xs"
             >
               <option value="none">Standalone (No Replica)</option>
               <option value="primary-standby">Primary-Standby</option>
@@ -144,24 +144,24 @@ export function RightInspector({
         )}
 
         {/* Rate Limiting */}
-        <div className="pt-2 border-t border-chatgpt-border">
+        <div className="pt-2 border-t border-neutral-800">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <Shield className="h-3.5 w-3.5 text-chatgpt-muted" />
-              <span className="text-chatgpt-text">Rate Limiting</span>
+            <div className="flex items-center gap-2">
+              <Shield className="h-4 w-4 text-neutral-400" />
+              <span className="text-white text-xs">Rate Limiting</span>
             </div>
             <input
               type="checkbox"
               checked={!!data.rateLimited}
               onChange={(e) => handleChange('rateLimited', e.target.checked)}
-              className="h-4 w-4 rounded bg-chatgpt-card border-white/20 text-white focus:ring-0 cursor-pointer"
+              className="h-4 w-4 rounded bg-neutral-900 border-neutral-700 text-chatgpt-green focus:ring-0 cursor-pointer"
             />
           </div>
         </div>
 
         {/* Notes */}
-        <div className="pt-2 border-t border-chatgpt-border">
-          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
+        <div className="pt-2 border-t border-neutral-800">
+          <label className="block text-xs font-medium text-neutral-400 mb-1">
             Notes
           </label>
           <textarea
@@ -169,15 +169,15 @@ export function RightInspector({
             value={data.notes || ''}
             onChange={(e) => handleChange('notes', e.target.value)}
             placeholder="SLA, QPS, notes..."
-            className="w-full bg-chatgpt-card border border-chatgpt-border rounded-xl p-2 text-chatgpt-text focus:outline-none focus:border-white/20 font-mono text-[10px]"
+            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg p-2.5 text-white placeholder:text-neutral-600 focus:outline-none focus:border-chatgpt-green text-xs"
           />
         </div>
 
         {/* Actions */}
-        <div className="pt-2 border-t border-chatgpt-border">
+        <div className="pt-2 border-t border-neutral-800">
           <button
             onClick={() => onDeleteNode(selectedNode.id)}
-            className="w-full py-1.5 rounded-xl bg-white/[0.04] hover:bg-red-500/20 border border-white/[0.08] hover:border-red-500/30 text-chatgpt-muted hover:text-red-300 flex items-center justify-center gap-1.5 transition-colors text-xs font-medium"
+            className="w-full py-2 rounded-lg bg-neutral-900 hover:bg-red-500/20 border border-neutral-800 hover:border-red-500/30 text-neutral-400 hover:text-red-300 flex items-center justify-center gap-2 transition-colors text-xs font-medium"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>Remove Component</span>

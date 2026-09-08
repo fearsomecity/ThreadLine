@@ -46,14 +46,14 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
       {/* Palette Header */}
       <div className="h-10 border-b border-chatgpt-border px-3 flex items-center justify-between">
         {!isCollapsed && (
-          <span className="text-[10px] font-mono uppercase tracking-wider text-chatgpt-muted">
+          <span className="text-xs font-semibold text-white">
             Primitives
           </span>
         )}
         <button
           onClick={onToggleCollapse}
           title={isCollapsed ? 'Expand Palette' : 'Collapse Palette'}
-          className="h-6 w-6 rounded-full text-chatgpt-muted hover:text-white hover:bg-chatgpt-card flex items-center justify-center transition-colors mx-auto"
+          className="h-6 w-6 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 flex items-center justify-center transition-colors mx-auto"
         >
           {isCollapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
         </button>
@@ -64,13 +64,13 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
           {/* Search Filter */}
           <div className="p-2 border-b border-chatgpt-border">
             <div className="relative">
-              <Search className="h-3 w-3 text-chatgpt-dimmed absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="h-3 w-3 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search..."
-                className="w-full !bg-[#222222] !text-white border border-white/10 rounded-full pl-7 pr-2.5 py-1 text-xs placeholder:text-chatgpt-dimmed focus:outline-none focus:border-chatgpt-green transition-colors font-mono"
+                placeholder="Search primitives..."
+                className="w-full !bg-[#1c1c1c] !text-white border border-neutral-800 rounded-lg pl-7 pr-2.5 py-1.5 text-xs placeholder:text-neutral-500 focus:outline-none focus:border-chatgpt-green transition-colors"
               />
             </div>
           </div>
@@ -87,12 +87,9 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
 
               return (
                 <div key={category.category}>
-                  <div className="flex items-center gap-1.5 px-1 mb-1">
-                    <span className="h-1 w-1 rounded-full bg-chatgpt-green/80" />
-                    <h4 className="text-[9px] font-mono text-chatgpt-dimmed uppercase tracking-wider">
-                      {category.category}
-                    </h4>
-                  </div>
+                  <h4 className="text-[11px] font-medium text-neutral-400 px-1 mb-1">
+                    {category.category}
+                  </h4>
                   <div className="space-y-1">
                     {filteredItems.map((item) => {
                       const IconComponent = ICON_MAP[item.icon] || Cpu;

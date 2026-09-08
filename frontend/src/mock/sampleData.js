@@ -13,7 +13,7 @@ export const PROJECT_TEMPLATES = [
     name: 'Scalable 3-Tier Web App',
     description: 'CDN -> API Gateway -> Load-Balanced Microservice -> Relational DB + Redis Cache.',
     icon: 'Server',
-    nodeCount: 5,
+    nodeCount: 6,
   },
   {
     id: 'event-driven',
@@ -27,9 +27,176 @@ export const PROJECT_TEMPLATES = [
     name: 'CQRS & Read-Replica Topology',
     description: 'Segregated write-master DB and read-replicas optimized for heavy read query workloads.',
     icon: 'Database',
-    nodeCount: 6,
+    nodeCount: 7,
   },
 ];
+
+export const TEMPLATE_DEFINITIONS = {
+  blank: {
+    nodes: [],
+    edges: [],
+  },
+  '3-tier': {
+    nodes: [
+      {
+        id: 'node-client',
+        type: 'customNode',
+        position: { x: 80, y: 180 },
+        data: { label: 'Web & Mobile Clients', type: 'client', technology: 'React / Next.js', instances: 10000 },
+      },
+      {
+        id: 'node-cdn',
+        type: 'customNode',
+        position: { x: 300, y: 180 },
+        data: { label: 'Cloudflare Edge CDN', type: 'cdn', technology: 'Cloudflare', instances: 1 },
+      },
+      {
+        id: 'node-gateway',
+        type: 'customNode',
+        position: { x: 520, y: 180 },
+        data: { label: 'API Gateway / Reverse Proxy', type: 'gateway', technology: 'Envoy / Kong', instances: 3, rateLimited: true },
+      },
+      {
+        id: 'node-app',
+        type: 'customNode',
+        position: { x: 760, y: 180 },
+        data: { label: 'Application Microservice', type: 'microservice', technology: 'Node.js Express', instances: 4 },
+      },
+      {
+        id: 'node-redis',
+        type: 'customNode',
+        position: { x: 1020, y: 80 },
+        data: { label: 'Redis Cache Cluster', type: 'cache', technology: 'Redis 7', instances: 3 },
+      },
+      {
+        id: 'node-postgres',
+        type: 'customNode',
+        position: { x: 1020, y: 260 },
+        data: { label: 'Primary Postgres DB', type: 'database', technology: 'PostgreSQL 16', instances: 2 },
+      },
+    ],
+    edges: [
+      { id: 'e1', source: 'node-client', target: 'node-cdn', label: 'HTTPS', animated: true },
+      { id: 'e2', source: 'node-cdn', target: 'node-gateway', label: 'Origin Pull', animated: true },
+      { id: 'e3', source: 'node-gateway', target: 'node-app', label: 'HTTP/2', animated: true },
+      { id: 'e4', source: 'node-app', target: 'node-redis', label: 'TCP / Sub-ms', animated: false },
+      { id: 'e5', source: 'node-app', target: 'node-postgres', label: 'SQL Pool', animated: false },
+    ],
+  },
+  'event-driven': {
+    nodes: [
+      {
+        id: 'node-client',
+        type: 'customNode',
+        position: { x: 80, y: 200 },
+        data: { label: 'Client Apps', type: 'client', technology: 'iOS / Web', instances: 5000 },
+      },
+      {
+        id: 'node-gateway',
+        type: 'customNode',
+        position: { x: 300, y: 200 },
+        data: { label: 'API Gateway', type: 'gateway', technology: 'Kong Gateway', instances: 2, rateLimited: true },
+      },
+      {
+        id: 'node-order-service',
+        type: 'customNode',
+        position: { x: 530, y: 200 },
+        data: { label: 'Order Processing Service', type: 'microservice', technology: 'Go gRPC', instances: 3 },
+      },
+      {
+        id: 'node-kafka',
+        type: 'customNode',
+        position: { x: 770, y: 200 },
+        data: { label: 'Kafka Event Bus', type: 'queue', technology: 'Apache Kafka', instances: 3 },
+      },
+      {
+        id: 'node-payment',
+        type: 'customNode',
+        position: { x: 1010, y: 100 },
+        data: { label: 'Payment Worker', type: 'microservice', technology: 'Node.js', instances: 2 },
+      },
+      {
+        id: 'node-notification',
+        type: 'customNode',
+        position: { x: 1010, y: 290 },
+        data: { label: 'Notification Service', type: 'microservice', technology: 'Python', instances: 2 },
+      },
+      {
+        id: 'node-orders-db',
+        type: 'customNode',
+        position: { x: 1250, y: 200 },
+        data: { label: 'Orders Document DB', type: 'database', technology: 'MongoDB Atlas', instances: 3 },
+      },
+    ],
+    edges: [
+      { id: 'e1', source: 'node-client', target: 'node-gateway', label: 'HTTPS', animated: true },
+      { id: 'e2', source: 'node-gateway', target: 'node-order-service', label: 'gRPC', animated: true },
+      { id: 'e3', source: 'node-order-service', target: 'node-kafka', label: 'Publish Event', animated: true },
+      { id: 'e4', source: 'node-kafka', target: 'node-payment', label: 'Consume: OrderCreated', animated: true },
+      { id: 'e5', source: 'node-kafka', target: 'node-notification', label: 'Consume: OrderCreated', animated: true },
+      { id: 'e6', source: 'node-payment', target: 'node-orders-db', label: 'Update Status', animated: false },
+    ],
+  },
+  cqrs: {
+    nodes: [
+      {
+        id: 'node-client',
+        type: 'customNode',
+        position: { x: 80, y: 220 },
+        data: { label: 'Web Clients', type: 'client', technology: 'Next.js', instances: 5000 },
+      },
+      {
+        id: 'node-gateway',
+        type: 'customNode',
+        position: { x: 300, y: 220 },
+        data: { label: 'API Gateway', type: 'gateway', technology: 'Envoy', instances: 2 },
+      },
+      {
+        id: 'node-command',
+        type: 'customNode',
+        position: { x: 540, y: 110 },
+        data: { label: 'Command (Write) Service', type: 'microservice', technology: 'Java Spring', instances: 2 },
+      },
+      {
+        id: 'node-query',
+        type: 'customNode',
+        position: { x: 540, y: 320 },
+        data: { label: 'Query (Read) Service', type: 'microservice', technology: 'Go', instances: 4 },
+      },
+      {
+        id: 'node-master-db',
+        type: 'customNode',
+        position: { x: 790, y: 110 },
+        data: { label: 'Master DB (Writes)', type: 'database', technology: 'PostgreSQL 16', instances: 1 },
+      },
+      {
+        id: 'node-replica-db',
+        type: 'customNode',
+        position: { x: 790, y: 320 },
+        data: { label: 'Read Replica Pool', type: 'database', technology: 'PostgreSQL 16', instances: 3 },
+      },
+      {
+        id: 'node-cache',
+        type: 'customNode',
+        position: { x: 1040, y: 320 },
+        data: { label: 'Query Cache Layer', type: 'cache', technology: 'Redis Cluster', instances: 2 },
+      },
+    ],
+    edges: [
+      { id: 'e1', source: 'node-client', target: 'node-gateway', label: 'HTTPS', animated: true },
+      { id: 'e2', source: 'node-gateway', target: 'node-command', label: 'POST / PUT', animated: true },
+      { id: 'e3', source: 'node-gateway', target: 'node-query', label: 'GET Queries', animated: true },
+      { id: 'e4', source: 'node-command', target: 'node-master-db', label: 'Write ACID', animated: false },
+      { id: 'e5', source: 'node-master-db', target: 'node-replica-db', label: 'Async CDC Stream', animated: true },
+      { id: 'e6', source: 'node-query', target: 'node-cache', label: 'Cache Lookup', animated: false },
+      { id: 'e7', source: 'node-query', target: 'node-replica-db', label: 'Read Query', animated: false },
+    ],
+  },
+};
+
+export function getTemplateData(templateId) {
+  return TEMPLATE_DEFINITIONS[templateId] || TEMPLATE_DEFINITIONS.blank;
+}
 
 export const PALETTE_CATEGORIES = [
   {
@@ -63,101 +230,8 @@ export const PALETTE_CATEGORIES = [
   },
 ];
 
-export const INITIAL_SAMPLE_NODES = [
-  {
-    id: 'node-client',
-    type: 'customNode',
-    position: { x: 80, y: 180 },
-    data: {
-      label: 'Web & Mobile Clients',
-      category: 'client',
-      technology: 'React / Next.js',
-      instances: 10000,
-    },
-  },
-  {
-    id: 'node-gateway',
-    type: 'customNode',
-    position: { x: 320, y: 180 },
-    data: {
-      label: 'Cloudflare / API Gateway',
-      category: 'gateway',
-      technology: 'Envoy / Kong',
-      instances: 3,
-      rateLimited: true,
-      authenticated: true,
-    },
-  },
-  {
-    id: 'node-order-service',
-    type: 'customNode',
-    position: { x: 580, y: 100 },
-    data: {
-      label: 'Order Processing Service',
-      category: 'compute',
-      technology: 'Node.js Express',
-      instances: 4,
-      rateLimited: false,
-    },
-  },
-  {
-    id: 'node-inventory-service',
-    type: 'customNode',
-    position: { x: 580, y: 280 },
-    data: {
-      label: 'Inventory Service',
-      category: 'compute',
-      technology: 'Go gRPC',
-      instances: 2,
-      rateLimited: false,
-    },
-  },
-  {
-    id: 'node-redis',
-    type: 'customNode',
-    position: { x: 860, y: 80 },
-    data: {
-      label: 'Product Redis Cache',
-      category: 'cache',
-      technology: 'Redis Cluster',
-      instances: 3,
-      cachingStrategy: 'read-through',
-      replication: 'primary-standby',
-    },
-  },
-  {
-    id: 'node-postgres',
-    type: 'customNode',
-    position: { x: 860, y: 240 },
-    data: {
-      label: 'Primary Postgres DB',
-      category: 'database',
-      technology: 'PostgreSQL 16',
-      instances: 1, // Will trigger SPOF warning
-      replication: 'none',
-    },
-  },
-  {
-    id: 'node-kafka',
-    type: 'customNode',
-    position: { x: 580, y: 440 },
-    data: {
-      label: 'Event Bus (Kafka)',
-      category: 'queue',
-      technology: 'Apache Kafka',
-      instances: 3,
-    },
-  },
-];
-
-export const INITIAL_SAMPLE_EDGES = [
-  { id: 'e1', source: 'node-client', target: 'node-gateway', label: 'HTTPS / JSON', animated: true },
-  { id: 'e2', source: 'node-gateway', target: 'node-order-service', label: 'HTTP/2', animated: true },
-  { id: 'e3', source: 'node-gateway', target: 'node-inventory-service', label: 'gRPC', animated: true },
-  { id: 'e4', source: 'node-order-service', target: 'node-redis', label: 'TCP / Sub-ms', animated: false },
-  { id: 'e5', source: 'node-order-service', target: 'node-postgres', label: 'SQL Pool', animated: false },
-  { id: 'e6', source: 'node-order-service', target: 'node-kafka', label: 'Async Publish', animated: true },
-];
+export const INITIAL_SAMPLE_NODES = TEMPLATE_DEFINITIONS['3-tier'].nodes;
+export const INITIAL_SAMPLE_EDGES = TEMPLATE_DEFINITIONS['3-tier'].edges;
 
 export const SAMPLE_RULES_FINDINGS = [
   {
@@ -165,29 +239,29 @@ export const SAMPLE_RULES_FINDINGS = [
     ruleId: 'SPOF_DATABASE',
     severity: 'critical',
     title: 'Single Point of Failure: Database without High Availability',
-    explanation: 'Primary Postgres DB has 1 active instance and no configured standby or replica. A single node crash will result in complete service outage.',
-    evidence: 'Node "Primary Postgres DB" has instances=1 and replication="none".',
+    explanation: 'Database has 1 active instance and no configured standby or replica. A single node crash will result in complete service outage.',
+    evidence: 'Database instances = 1 and replication = "none".',
     suggestedFix: 'Configure Primary-Standby replication or multi-AZ cluster with automatic failover.',
-    relatedNodeIds: ['node-postgres'],
+    relatedNodeIds: ['node-postgres', 'node-master-db'],
   },
   {
     id: 'rule-sync-chain',
     ruleId: 'SYNCHRONOUS_CHAIN_LATENCY',
     severity: 'warning',
     title: 'Deep Synchronous Dependency Chain',
-    explanation: 'Client -> Gateway -> Order Service -> Inventory Service spans multiple blocking network hops. Downstream jitter directly degrades client latency.',
+    explanation: 'Client -> Gateway -> Service spans multiple blocking network hops. Downstream jitter directly degrades client latency.',
     evidence: 'Synchronous chain depth = 3 hops.',
     suggestedFix: 'Decouple non-essential order steps using an asynchronous message queue or event bus.',
-    relatedNodeIds: ['node-client', 'node-gateway', 'node-order-service', 'node-inventory-service'],
+    relatedNodeIds: ['node-client', 'node-gateway', 'node-app'],
   },
   {
     id: 'rule-cache-hit',
     ruleId: 'UNPROTECTED_READ_PATH',
     severity: 'info',
-    title: 'Inventory Service Queries Database Directly',
-    explanation: 'Inventory Service queries database without checking an in-memory cache first, risking connection saturation under sudden read spikes.',
-    evidence: 'Direct edge between Inventory Service and Postgres without cache intermediary.',
-    suggestedFix: 'Add a cache-aside query step to Redis before hitting Postgres.',
-    relatedNodeIds: ['node-inventory-service', 'node-postgres'],
+    title: 'Service Queries Database Directly',
+    explanation: 'Service queries database without checking an in-memory cache first, risking connection saturation under sudden read spikes.',
+    evidence: 'Direct edge between Service and Database without cache intermediary.',
+    suggestedFix: 'Add a cache-aside query step to Redis before hitting primary DB.',
+    relatedNodeIds: ['node-app', 'node-postgres'],
   },
 ];

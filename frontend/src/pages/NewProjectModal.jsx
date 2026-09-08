@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Modal } from '../components/ui/Modal';
 import { Button } from '../components/ui/Button';
-import { PROJECT_TEMPLATES } from '../mock/sampleData';
+import { PROJECT_TEMPLATES, getTemplateData } from '../mock/sampleData';
 import { Layers, Server, Cpu, Database, Plus } from 'lucide-react';
 
 const ICON_MAP = {
@@ -14,18 +14,21 @@ const ICON_MAP = {
 export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [selectedTemplate, setSelectedTemplate] = useState('blank');
+  const [selectedTemplate, setSelectedTemplate] = useState('3-tier');
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const templateData = getTemplateData(selectedTemplate);
     onCreateProject({
       id: `proj_${Date.now()}`,
       name: name || 'Untitled Architecture',
       description: description || 'Custom distributed system architecture diagram',
       template: selectedTemplate,
       updatedAt: 'Just now',
-      nodeCount: selectedTemplate === 'blank' ? 0 : 5,
-      edgeCount: selectedTemplate === 'blank' ? 0 : 4,
+      nodeCount: templateData.nodes.length,
+      edgeCount: templateData.edges.length,
+      nodes: JSON.parse(JSON.stringify(templateData.nodes)),
+      edges: JSON.parse(JSON.stringify(templateData.edges)),
       status: 'healthy',
       issuesCount: { critical: 0, warning: 0, info: 0 },
     });
@@ -43,7 +46,7 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
     >
       <form onSubmit={handleSubmit} className="space-y-4 text-xs select-none">
         <div>
-          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
+          <label className="block text-xs font-medium text-neutral-300 mb-1.5">
             Architecture Title
           </label>
           <input
@@ -52,12 +55,12 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
             placeholder="e.g. Distributed Video Transcoding Cluster"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full !bg-[#1a1a1a] border border-white/10 rounded-xl px-3 py-2 !text-white placeholder:text-chatgpt-dimmed focus:outline-none focus:border-chatgpt-green font-medium text-xs"
+            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg px-3 py-2 !text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#10a37f] font-medium text-xs"
           />
         </div>
 
         <div>
-          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
+          <label className="block text-xs font-medium text-neutral-300 mb-1.5">
             System Description (Optional)
           </label>
           <textarea
@@ -65,13 +68,13 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
             placeholder="Brief purpose, high-availability targets, expected QPS..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full !bg-[#1a1a1a] border border-white/10 rounded-xl p-2.5 !text-white placeholder:text-chatgpt-dimmed focus:outline-none focus:border-chatgpt-green text-xs font-mono"
+            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg p-2.5 !text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#10a37f] text-xs font-sans"
           />
         </div>
 
         {/* Template Selector */}
         <div>
-          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-2">
+          <label className="block text-xs font-medium text-neutral-300 mb-2">
             Select Starting Template
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

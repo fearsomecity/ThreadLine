@@ -11,41 +11,41 @@ export function Navbar({ currentRoute, setCurrentRoute, user, onOpenNewProject }
           onClick={() => setCurrentRoute('landing')}
           className="flex items-center gap-2 focus:outline-none group"
         >
-          <div className="h-7 w-7 rounded-lg bg-chatgpt-green/15 border border-chatgpt-green/30 flex items-center justify-center text-chatgpt-green group-hover:border-chatgpt-green transition-colors">
-            <Layers className="h-3.5 w-3.5" />
+          <div className="h-7 w-7 rounded-lg bg-white/10 flex items-center justify-center text-white">
+            <Layers className="h-4 w-4" />
           </div>
           <div className="flex items-center">
-            <span className="font-medium text-white text-xs tracking-tight group-hover:text-chatgpt-green transition-colors">
+            <span className="font-semibold text-white text-sm tracking-tight">
               Threadline
             </span>
-            <span className="ml-2 px-1.5 py-0.2 text-[9px] font-mono rounded-full bg-chatgpt-green/10 border border-chatgpt-green/20 text-chatgpt-green">
+            <span className="ml-2 text-xs text-neutral-500 font-normal">
               v1.0
             </span>
           </div>
         </button>
 
-        <nav className="hidden md:flex items-center gap-1 border-l border-white/[0.08] pl-4">
+        <nav className="hidden md:flex items-center gap-1 border-l border-white/10 pl-4">
           <button
             onClick={() => setCurrentRoute('dashboard')}
-            className={`px-2.5 py-1 text-xs font-medium rounded-full transition-colors flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${
               currentRoute === 'dashboard'
-                ? 'bg-chatgpt-card text-white border border-chatgpt-green/40 shadow-sm'
-                : 'text-chatgpt-muted hover:text-white hover:bg-chatgpt-card'
+                ? 'bg-white/10 text-white'
+                : 'text-neutral-400 hover:text-white hover:bg-white/5'
             }`}
           >
-            <LayoutDashboard className={`h-3.5 w-3.5 ${currentRoute === 'dashboard' ? 'text-chatgpt-green' : 'text-chatgpt-muted'}`} />
+            <LayoutDashboard className="h-3.5 w-3.5" />
             <span>Projects</span>
           </button>
 
           <button
             onClick={() => setCurrentRoute('editor')}
-            className={`px-2.5 py-1 text-xs font-medium rounded-full transition-colors flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${
               currentRoute === 'editor'
-                ? 'bg-chatgpt-card text-white border border-chatgpt-green/40 shadow-sm'
-                : 'text-chatgpt-muted hover:text-white hover:bg-chatgpt-card'
+                ? 'bg-white/10 text-white'
+                : 'text-neutral-400 hover:text-white hover:bg-white/5'
             }`}
           >
-            <Compass className={`h-3.5 w-3.5 ${currentRoute === 'editor' ? 'text-chatgpt-green' : 'text-chatgpt-text'}`} />
+            <Compass className="h-3.5 w-3.5" />
             <span>Visualizer</span>
           </button>
         </nav>

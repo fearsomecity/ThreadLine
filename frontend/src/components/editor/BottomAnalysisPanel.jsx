@@ -10,7 +10,6 @@ import {
   Eye,
   XCircle,
 } from 'lucide-react';
-import { Badge } from '../ui/Badge';
 
 export function BottomAnalysisPanel({
   isOpen,
@@ -32,38 +31,42 @@ export function BottomAnalysisPanel({
 
   return (
     <div
-      className={`w-full border-t border-chatgpt-border bg-chatgpt-sidebar transition-all duration-200 flex flex-col z-30 select-none shrink-0 overflow-hidden ${
+      className={`w-full border-t border-neutral-800 bg-[#141414] transition-all duration-200 flex flex-col z-30 select-none shrink-0 overflow-hidden ${
         isOpen ? 'h-56' : 'h-9'
       }`}
     >
       {/* Header bar / Toggle */}
       <div
         onClick={onToggle}
-        className="h-9 px-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.03] border-b border-chatgpt-border transition-colors"
+        className="h-9 px-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] border-b border-neutral-800 transition-colors"
       >
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <ShieldAlert className="h-3.5 w-3.5 text-chatgpt-green" />
-            <span className="text-[11px] font-mono font-medium uppercase tracking-wider text-white">
-              Rules Engine Analysis
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <ShieldAlert className="h-4 w-4 text-[#10a37f]" />
+            <span className="text-xs font-semibold text-white">
+              Reliability Analysis
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 pl-3 border-l border-chatgpt-border">
-            <Badge variant="critical" size="xs">
-              {criticalCount} Critical
-            </Badge>
-            <Badge variant="warning" size="xs">
-              {warningCount} Warnings
-            </Badge>
-            <Badge variant="info" size="xs">
-              {infoCount} Info
-            </Badge>
+          <div className="flex items-center gap-3 pl-3 border-l border-neutral-800 text-xs font-normal">
+            <span className={`flex items-center gap-1.5 ${criticalCount > 0 ? 'text-red-400 font-medium' : 'text-neutral-500'}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${criticalCount > 0 ? 'bg-red-400' : 'bg-neutral-600'}`} />
+              {criticalCount} critical
+            </span>
+            <span className={`flex items-center gap-1.5 ${warningCount > 0 ? 'text-amber-400 font-medium' : 'text-neutral-500'}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${warningCount > 0 ? 'bg-amber-400' : 'bg-neutral-600'}`} />
+              {warningCount} warnings
+            </span>
+            {infoCount > 0 && (
+              <span className="text-neutral-500">
+                {infoCount} suggestions
+              </span>
+            )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-chatgpt-dimmed">
-          <span className="font-mono text-[10px] hidden sm:inline-block">
+        <div className="flex items-center gap-2 text-xs text-neutral-400">
+          <span className="text-xs hidden sm:inline-block">
             {isOpen ? 'Minimize' : 'Inspect'}
           </span>
           {isOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
@@ -73,25 +76,25 @@ export function BottomAnalysisPanel({
       {isOpen && (
         <div className="flex-1 flex overflow-hidden">
           {/* Severity filter tabs */}
-          <div className="w-40 border-r border-chatgpt-border p-2 space-y-1 bg-chatgpt-main">
+          <div className="w-40 border-r border-neutral-800 p-2 space-y-1 bg-[#121212]">
             <button
               onClick={() => setFilterSeverity('all')}
-              className={`w-full flex items-center justify-between px-2.5 py-1 rounded-xl text-xs font-mono transition-colors ${
+              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 filterSeverity === 'all'
-                  ? 'bg-chatgpt-card text-white font-medium border border-white/[0.08]'
-                  : 'text-chatgpt-muted hover:text-white hover:bg-white/[0.04]'
+                  ? 'bg-neutral-800 text-white'
+                  : 'text-neutral-400 hover:text-white hover:bg-neutral-800/50'
               }`}
             >
               <span>All</span>
-              <span className="text-chatgpt-dimmed">{findings.length}</span>
+              <span className="text-neutral-500">{findings.length}</span>
             </button>
 
             <button
               onClick={() => setFilterSeverity('critical')}
-              className={`w-full flex items-center justify-between px-2.5 py-1 rounded-xl text-xs font-mono transition-colors ${
+              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 filterSeverity === 'critical'
-                  ? 'bg-red-400/10 text-red-300 font-medium border border-red-400/25'
-                  : 'text-chatgpt-muted hover:text-red-300 hover:bg-white/[0.04]'
+                  ? 'bg-red-500/20 text-red-300'
+                  : 'text-neutral-400 hover:text-red-300 hover:bg-neutral-800/50'
               }`}
             >
               <span>Critical</span>
@@ -100,10 +103,10 @@ export function BottomAnalysisPanel({
 
             <button
               onClick={() => setFilterSeverity('warning')}
-              className={`w-full flex items-center justify-between px-2.5 py-1 rounded-xl text-xs font-mono transition-colors ${
+              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 filterSeverity === 'warning'
-                  ? 'bg-amber-400/10 text-amber-300 font-medium border border-amber-400/25'
-                  : 'text-chatgpt-muted hover:text-amber-300 hover:bg-white/[0.04]'
+                  ? 'bg-amber-500/20 text-amber-300'
+                  : 'text-neutral-400 hover:text-amber-300 hover:bg-neutral-800/50'
               }`}
             >
               <span>Warnings</span>
@@ -112,77 +115,77 @@ export function BottomAnalysisPanel({
 
             <button
               onClick={() => setFilterSeverity('info')}
-              className={`w-full flex items-center justify-between px-2.5 py-1 rounded-xl text-xs font-mono transition-colors ${
+              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 filterSeverity === 'info'
-                  ? 'bg-chatgpt-card text-white font-medium border border-white/[0.08]'
-                  : 'text-chatgpt-muted hover:text-white hover:bg-white/[0.04]'
+                  ? 'bg-neutral-800 text-white'
+                  : 'text-neutral-400 hover:text-white hover:bg-neutral-800/50'
               }`}
             >
               <span>Suggestions</span>
-              <span className="text-chatgpt-muted">{infoCount}</span>
+              <span className="text-neutral-500">{infoCount}</span>
             </button>
           </div>
 
           {/* Findings List */}
-          <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
+          <div className="flex-1 overflow-y-auto p-3 space-y-2 bg-[#141414]">
             {filteredFindings.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-chatgpt-dimmed gap-1.5">
+              <div className="h-full flex flex-col items-center justify-center text-neutral-400 gap-1.5 py-8">
                 <CheckCircle2 className="h-5 w-5 text-emerald-400/80" />
-                <p className="text-xs font-mono">No findings. Architecture satisfies reliability rules.</p>
+                <p className="text-xs">No findings. Architecture satisfies reliability rules.</p>
               </div>
             ) : (
               filteredFindings.map((finding) => (
                 <div
                   key={finding.id}
-                  className="p-2.5 rounded-xl border border-chatgpt-border bg-chatgpt-card hover:border-white/15 transition-colors"
+                  className="p-3 rounded-lg border border-neutral-800 bg-[#1a1a1a] hover:border-neutral-700 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-start gap-2.5">
                       <div className="mt-0.5">
                         {finding.severity === 'critical' && (
-                          <ShieldAlert className="h-3.5 w-3.5 text-red-400 shrink-0" />
+                          <ShieldAlert className="h-4 w-4 text-red-400 shrink-0" />
                         )}
                         {finding.severity === 'warning' && (
-                          <AlertCircle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                          <AlertCircle className="h-4 w-4 text-amber-400 shrink-0" />
                         )}
                         {finding.severity === 'info' && (
-                          <Info className="h-3.5 w-3.5 text-chatgpt-muted shrink-0" />
+                          <Info className="h-4 w-4 text-neutral-400 shrink-0" />
                         )}
                       </div>
 
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-xs font-medium text-chatgpt-text">
+                          <h4 className="text-xs font-medium text-white">
                             {finding.title}
                           </h4>
-                          <span className="px-1.5 py-0.2 text-[8px] font-mono uppercase rounded-full bg-white/[0.06] border border-white/[0.08] text-chatgpt-muted">
+                          <span className="text-[10px] text-neutral-500">
                             {finding.ruleId}
                           </span>
                         </div>
 
-                        <p className="text-xs text-chatgpt-muted mt-0.5 leading-relaxed">
+                        <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
                           {finding.explanation}
                         </p>
 
-                        <div className="flex items-center gap-1.5 mt-1 text-[9px] font-mono text-chatgpt-dimmed">
-                          <span>Evidence:</span>
-                          <span className="text-chatgpt-text bg-chatgpt-sidebar px-1.5 py-0.2 rounded-full border border-chatgpt-border">
+                        <div className="flex items-center gap-1.5 mt-2 text-xs text-neutral-400">
+                          <span className="text-neutral-500 font-medium">Evidence:</span>
+                          <span className="text-neutral-300">
                             {finding.evidence}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 mt-1 text-[9px] font-mono text-chatgpt-text bg-chatgpt-sidebar border border-chatgpt-border p-1.5 rounded-xl">
-                          <Wrench className="h-3 w-3 text-chatgpt-muted shrink-0" />
+                        <div className="flex items-center gap-2 mt-2 text-xs text-neutral-300 bg-[#121212] border border-neutral-800 p-2 rounded-md">
+                          <Wrench className="h-3.5 w-3.5 text-[#10a37f] shrink-0" />
                           <span>Fix: {finding.suggestedFix}</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {finding.relatedNodeIds && finding.relatedNodeIds.length > 0 && (
                         <button
                           onClick={() => onSelectFindingNode(finding.relatedNodeIds[0])}
-                          className="px-2 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-chatgpt-border text-chatgpt-text text-[11px] font-medium transition-colors flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-white text-xs font-medium transition-colors flex items-center gap-1.5"
                         >
                           <Eye className="h-3 w-3" />
                           <span>Focus</span>
@@ -191,9 +194,9 @@ export function BottomAnalysisPanel({
                       <button
                         onClick={() => onDismissFinding(finding.id)}
                         title="Dismiss"
-                        className="h-5 w-5 rounded-full text-chatgpt-dimmed hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors"
+                        className="h-6 w-6 rounded-md text-neutral-500 hover:text-white hover:bg-neutral-800 flex items-center justify-center transition-colors"
                       >
-                        <XCircle className="h-3 w-3" />
+                        <XCircle className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>

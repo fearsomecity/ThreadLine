@@ -12,13 +12,8 @@ export function LandingPage({ onLaunchEditor, onOpenDashboard }) {
   return (
     <div className="min-h-full bg-chatgpt-black text-chatgpt-text flex flex-col select-none">
       {/* Hero Section */}
-      <section className="relative px-6 py-16 md:py-24 overflow-hidden max-w-4xl mx-auto text-center flex flex-col items-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-chatgpt-green/30 bg-chatgpt-green/10 text-xs font-mono text-chatgpt-green mb-5">
-          <Zap className="h-3 w-3 text-chatgpt-green" />
-          <span>Architecture Modeling & Validation</span>
-        </div>
-
-        <h1 className="text-3xl md:text-5xl font-medium tracking-tight text-white max-w-3xl leading-tight">
+      <section className="relative px-6 py-20 md:py-28 overflow-hidden max-w-4xl mx-auto text-center flex flex-col items-center">
+        <h1 className="text-3xl md:text-5xl font-semibold tracking-tight text-white max-w-3xl leading-tight">
           Visual System Design for <br />
           <span className="text-chatgpt-muted">
             Distributed Systems

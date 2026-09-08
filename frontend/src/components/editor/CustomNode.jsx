@@ -1,275 +1,252 @@
 import React, { memo } from 'react';
 import { Handle, Position } from '@xyflow/react';
 import {
-  Globe,
-  Zap,
-  Network,
-  Cpu,
   Database,
-  Flame,
+  Cpu,
+  Layers,
+  Globe,
   HardDrive,
   MessageSquare,
-  AlertCircle,
   Shield,
+  Zap,
+  Flame,
+  AlertCircle,
+  Network,
 } from 'lucide-react';
 
 export const CustomNode = memo(({ data, selected }) => {
-  const category = data.category || 'compute';
-  const hasWarning = data.instances === 1 && (category === 'database' || category === 'cache');
+  const type = data.type || 'microservice';
   const label = data.label || 'Component';
   const instances = data.instances || 1;
+  const hasWarning = data.hasWarning;
 
-  // ChatGPT Matte Black Node Styling (Zero Blue, pure monochrome elegance)
-  switch (category) {
-    // 1. DATABASE: Matte Black Cylinder
+  // Render node body based on architectural component type
+  switch (type) {
+    // 1. DATABASE: Refined Architectural Cylinder
     case 'database':
       return (
         <div
           className={`relative w-44 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.02]' : ''
+            selected ? 'scale-[1.01]' : ''
           }`}
         >
           <Handle
             type="target"
             position={Position.Left}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-left-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-left-1"
           />
           <Handle
             type="source"
             position={Position.Right}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-right-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-right-1"
           />
 
           {/* Cylinder Top Cap */}
           <div
-            className={`h-4.5 w-full rounded-[50%] border ${
+            className={`h-4 w-full rounded-[50%] border ${
               selected
-                ? 'border-white bg-chatgpt-hover'
+                ? 'border-[#10a37f] bg-[#222222]'
                 : hasWarning
-                ? 'border-red-400/80 bg-chatgpt-card'
-                : 'border-white/15 bg-chatgpt-hover'
+                ? 'border-red-500/80 bg-[#1e1e1e]'
+                : 'border-neutral-700 bg-[#222222]'
             } flex items-center justify-center relative z-10`}
           >
             <div className="flex items-center gap-1.5">
-              <Database className="h-2.5 w-2.5 text-chatgpt-text" />
-              <span className="text-[9px] font-mono tracking-wider text-chatgpt-muted uppercase">
-                DATABASE
+              <Database className="h-3 w-3 text-neutral-300" />
+              <span className="text-[11px] font-medium text-neutral-300">
+                Database
               </span>
-              {hasWarning && <AlertCircle className="h-2.5 w-2.5 text-red-400" />}
+              {hasWarning && <AlertCircle className="h-3 w-3 text-red-400" />}
             </div>
           </div>
 
           {/* Cylinder Body */}
           <div
-            className={`-mt-2.5 pt-3 pb-2.5 px-3 rounded-b-2xl border border-t-0 bg-chatgpt-card shadow-chatgpt ${
-              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : hasWarning
-                ? 'border-red-400/60'
-                : 'border-white/10'
+            className={`-mt-2 pt-3 pb-2 px-3 rounded-b-lg border border-t-0 bg-[#191919] ${
+              selected
+                ? 'border-[#10a37f] ring-1 ring-[#10a37f]'
+                : hasWarning
+                ? 'border-red-500/60'
+                : 'border-neutral-800'
             }`}
           >
-            <div className="w-full border-b border-white/[0.06] my-1" />
-
-            <div className="font-medium text-xs text-chatgpt-text truncate text-center" title={label}>
+            <div className="font-medium text-xs text-white truncate text-center pt-1" title={label}>
               {label}
             </div>
 
-            <div className="flex items-center justify-between text-[10px] text-chatgpt-muted mt-2 pt-1.5 border-t border-white/[0.06]">
-              <span className="truncate font-mono">{data.technology || 'PostgreSQL'}</span>
-              <span
-                className={`px-1.5 py-0.2 rounded-full font-mono text-[9px] ${
-                  hasWarning
-                    ? 'bg-red-400/10 text-red-300 border border-red-400/30'
-                    : 'bg-white/[0.06] text-chatgpt-muted'
-                }`}
-              >
-                {instances} inst
+            <div className="flex items-center justify-between text-[11px] text-neutral-400 mt-2 pt-1.5 border-t border-neutral-800/80">
+              <span className="truncate">{data.technology || 'PostgreSQL'}</span>
+              <span className="text-neutral-400">
+                {instances} {instances > 1 ? 'nodes' : 'node'}
               </span>
             </div>
           </div>
         </div>
       );
 
-    // 2. QUEUE: Matte Queue Capsule with Segmented Slots
+    // 2. QUEUE: Message Queue
     case 'queue':
       return (
         <div
           className={`relative w-44 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.02]' : ''
+            selected ? 'scale-[1.01]' : ''
           }`}
         >
           <Handle
             type="target"
             position={Position.Left}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-left-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-left-1"
           />
           <Handle
             type="source"
             position={Position.Right}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-right-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-right-1"
           />
 
           <div
-            className={`rounded-2xl border bg-chatgpt-card p-3 shadow-chatgpt ${
-              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
+            className={`rounded-lg border bg-[#191919] p-3 ${
+              selected ? 'border-[#10a37f] ring-1 ring-[#10a37f]' : 'border-neutral-800'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
-              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08]">
-                <MessageSquare className="h-2.5 w-2.5 text-chatgpt-text" />
-                <span className="text-[9px] font-mono tracking-wider text-chatgpt-muted uppercase">
-                  QUEUE
-                </span>
+              <div className="flex items-center gap-1.5 text-neutral-300">
+                <MessageSquare className="h-3.5 w-3.5 text-neutral-300" />
+                <span className="text-xs font-medium">Queue</span>
               </div>
-              <span className="text-[9px] font-mono text-chatgpt-muted">{instances}p</span>
+              <span className="text-[11px] text-neutral-400">{instances}p</span>
             </div>
 
-            {/* Segmented Queue Slot Bars */}
-            <div className="flex items-center gap-1 my-1.5 py-1 px-2 rounded-xl bg-chatgpt-sidebar border border-white/[0.06]">
-              <div className="h-2 w-1.5 rounded-full bg-white/80" />
-              <div className="h-2 w-1.5 rounded-full bg-white/50" />
-              <div className="h-2 w-1.5 rounded-full bg-white/25" />
-              <div className="flex-1 text-[8px] font-mono text-right text-chatgpt-dimmed">FIFO</div>
+            {/* Subtle FIFO slots indicator */}
+            <div className="flex items-center gap-1 my-1.5 py-1 px-2 rounded bg-[#141414] border border-neutral-800">
+              <div className="h-1.5 w-2 rounded-sm bg-neutral-400" />
+              <div className="h-1.5 w-2 rounded-sm bg-neutral-600" />
+              <div className="h-1.5 w-2 rounded-sm bg-neutral-800" />
+              <div className="flex-1 text-[10px] text-right text-neutral-500 font-medium">FIFO</div>
             </div>
 
-            <div className="font-medium text-xs text-chatgpt-text truncate text-center" title={label}>
+            <div className="font-medium text-xs text-white truncate text-center" title={label}>
               {label}
             </div>
           </div>
         </div>
       );
 
-    // 3. GATEWAY: Matte Gateway Capsule
+    // 3. GATEWAY: API Gateway / Reverse Proxy
     case 'gateway':
       return (
         <div
           className={`relative w-44 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.02]' : ''
+            selected ? 'scale-[1.01]' : ''
           }`}
         >
           <Handle
             type="target"
             position={Position.Left}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-left-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-left-1"
           />
           <Handle
             type="source"
             position={Position.Right}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-right-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-right-1"
           />
 
           <div
-            className={`rounded-2xl border bg-chatgpt-card p-3 shadow-chatgpt ${
-              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
+            className={`rounded-lg border bg-[#191919] p-3 ${
+              selected ? 'border-[#10a37f] ring-1 ring-[#10a37f]' : 'border-neutral-800'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
-              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08]">
-                <Network className="h-2.5 w-2.5 text-chatgpt-text" />
-                <span className="text-[9px] font-mono tracking-wider text-chatgpt-muted uppercase">
-                  GATEWAY
-                </span>
+              <div className="flex items-center gap-1.5 text-neutral-300">
+                <Network className="h-3.5 w-3.5 text-neutral-300" />
+                <span className="text-xs font-medium">Gateway</span>
               </div>
               {data.rateLimited && (
-                <div title="Rate Limited" className="p-0.5 rounded-full bg-white/[0.08] text-white">
-                  <Shield className="h-3 w-3" />
-                </div>
+                <Shield className="h-3.5 w-3.5 text-neutral-400" title="Rate Limited" />
               )}
             </div>
 
-            <div className="font-medium text-xs text-chatgpt-text truncate text-center py-1" title={label}>
+            <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
               {label}
             </div>
 
-            <div className="flex items-center justify-between text-[10px] text-chatgpt-muted mt-1.5 pt-1.5 border-t border-white/[0.06]">
-              <span className="truncate font-mono">{data.technology || 'Envoy/Kong'}</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-white/[0.06] text-chatgpt-muted font-mono text-[9px]">
-                {instances} inst
-              </span>
+            <div className="flex items-center justify-between text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t border-neutral-800">
+              <span className="truncate">{data.technology || 'Envoy'}</span>
+              <span>{instances}x</span>
             </div>
           </div>
         </div>
       );
 
-    // 4. CACHE: Matte Cache Capsule
+    // 4. CACHE: In-memory Cache
     case 'cache':
       return (
         <div
           className={`relative w-44 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.02]' : ''
+            selected ? 'scale-[1.01]' : ''
           }`}
         >
           <Handle
             type="target"
             position={Position.Left}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-left-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-left-1"
           />
           <Handle
             type="source"
             position={Position.Right}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-right-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-right-1"
           />
 
           <div
-            className={`rounded-2xl border bg-chatgpt-card p-3 shadow-chatgpt ${
+            className={`rounded-lg border bg-[#191919] p-3 ${
               hasWarning
-                ? 'border-red-400/60'
-                : selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
+                ? 'border-red-500/60'
+                : selected ? 'border-[#10a37f] ring-1 ring-[#10a37f]' : 'border-neutral-800'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
-              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08]">
-                <Flame className="h-2.5 w-2.5 text-chatgpt-text" />
-                <span className="text-[9px] font-mono tracking-wider text-chatgpt-muted uppercase">
-                  CACHE
-                </span>
+              <div className="flex items-center gap-1.5 text-neutral-300">
+                <Flame className="h-3.5 w-3.5 text-neutral-300" />
+                <span className="text-xs font-medium">Cache</span>
               </div>
-              <span className="text-[8px] font-mono px-1.5 py-0.2 rounded-full bg-white/[0.06] text-chatgpt-muted">
-                &lt;1ms
-              </span>
+              <span className="text-[10px] text-neutral-400">&lt;1ms</span>
             </div>
 
-            <div className="font-medium text-xs text-chatgpt-text truncate text-center py-1" title={label}>
+            <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
               {label}
             </div>
 
-            <div className="flex items-center justify-between text-[10px] text-chatgpt-muted mt-1.5 pt-1.5 border-t border-white/[0.06]">
-              <span className="truncate font-mono">{data.technology || 'Redis'}</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-white/[0.06] text-chatgpt-muted font-mono text-[9px]">
-                {instances} inst
-              </span>
+            <div className="flex items-center justify-between text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t border-neutral-800">
+              <span className="truncate">{data.technology || 'Redis'}</span>
+              <span>{instances}x</span>
             </div>
           </div>
         </div>
       );
 
-    // 5. CLIENT: Rounded Device Pill
+    // 5. CLIENT: Client / Browser
     case 'client':
       return (
         <div
           className={`relative w-40 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.02]' : ''
+            selected ? 'scale-[1.01]' : ''
           }`}
         >
           <Handle
             type="source"
             position={Position.Right}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-right-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-right-1"
           />
 
           <div
-            className={`rounded-full border bg-chatgpt-card px-3.5 py-2 shadow-chatgpt ${
-              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
+            className={`rounded-lg border bg-[#191919] p-3 ${
+              selected ? 'border-[#10a37f] ring-1 ring-[#10a37f]' : 'border-neutral-800'
             }`}
           >
             <div className="flex items-center gap-2">
-              <div className="p-1 rounded-full bg-white/[0.08] text-chatgpt-text shrink-0">
-                <Globe className="h-3 w-3" />
-              </div>
+              <Globe className="h-4 w-4 text-neutral-300 shrink-0" />
               <div className="min-w-0 flex-1">
-                <div className="text-[8px] font-mono text-chatgpt-dimmed uppercase tracking-wider">
-                  CLIENT
-                </div>
-                <div className="font-medium text-xs text-chatgpt-text truncate" title={label}>
+                <div className="text-[10px] text-neutral-400 font-medium">Client</div>
+                <div className="font-medium text-xs text-white truncate" title={label}>
                   {label}
                 </div>
               </div>
@@ -278,74 +255,70 @@ export const CustomNode = memo(({ data, selected }) => {
         </div>
       );
 
-    // 6. CDN / EDGE: Matte Edge Shield
+    // 6. CDN / EDGE
     case 'cdn':
       return (
         <div
           className={`relative w-40 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.02]' : ''
+            selected ? 'scale-[1.01]' : ''
           }`}
         >
           <Handle
             type="target"
             position={Position.Left}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-left-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-left-1"
           />
           <Handle
             type="source"
             position={Position.Right}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-right-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-right-1"
           />
 
           <div
-            className={`rounded-2xl border bg-chatgpt-card p-3 shadow-chatgpt ${
-              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
+            className={`rounded-lg border bg-[#191919] p-3 ${
+              selected ? 'border-[#10a37f] ring-1 ring-[#10a37f]' : 'border-neutral-800'
             }`}
           >
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] mb-1.5">
-              <Zap className="h-2.5 w-2.5 text-chatgpt-text" />
-              <span className="text-[9px] font-mono tracking-wider text-chatgpt-muted uppercase">
-                EDGE / CDN
-              </span>
+            <div className="flex items-center gap-1.5 text-neutral-300 mb-1.5">
+              <Zap className="h-3.5 w-3.5 text-neutral-300" />
+              <span className="text-xs font-medium">Edge CDN</span>
             </div>
-            <div className="font-medium text-xs text-chatgpt-text truncate text-center py-1" title={label}>
+            <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
               {label}
             </div>
           </div>
         </div>
       );
 
-    // 7. OBJECT STORAGE: Matte Storage Canister
+    // 7. OBJECT STORAGE
     case 'storage':
       return (
         <div
           className={`relative w-40 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.02]' : ''
+            selected ? 'scale-[1.01]' : ''
           }`}
         >
           <Handle
             type="target"
             position={Position.Left}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-left-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-left-1"
           />
           <Handle
             type="source"
             position={Position.Right}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-right-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-right-1"
           />
 
           <div
-            className={`rounded-2xl border bg-chatgpt-card p-3 shadow-chatgpt ${
-              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
+            className={`rounded-lg border bg-[#191919] p-3 ${
+              selected ? 'border-[#10a37f] ring-1 ring-[#10a37f]' : 'border-neutral-800'
             }`}
           >
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] mb-1.5">
-              <HardDrive className="h-2.5 w-2.5 text-chatgpt-text" />
-              <span className="text-[9px] font-mono tracking-wider text-chatgpt-muted uppercase">
-                STORAGE
-              </span>
+            <div className="flex items-center gap-1.5 text-neutral-300 mb-1.5">
+              <HardDrive className="h-3.5 w-3.5 text-neutral-300" />
+              <span className="text-xs font-medium">Storage</span>
             </div>
-            <div className="font-medium text-xs text-chatgpt-text truncate text-center py-1" title={label}>
+            <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
               {label}
             </div>
           </div>
@@ -357,44 +330,40 @@ export const CustomNode = memo(({ data, selected }) => {
       return (
         <div
           className={`relative w-44 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.02]' : ''
+            selected ? 'scale-[1.01]' : ''
           }`}
         >
           <Handle
             type="target"
             position={Position.Left}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-left-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-left-1"
           />
           <Handle
             type="source"
             position={Position.Right}
-            className="!w-2 !h-2 !bg-chatgpt-sidebar !border !border-white/20 !-right-1"
+            className="!w-2 !h-2 !bg-[#262626] !border !border-neutral-600 !-right-1"
           />
 
           <div
-            className={`rounded-2xl border bg-chatgpt-card p-3 shadow-chatgpt ${
-              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
+            className={`rounded-lg border bg-[#191919] p-3 ${
+              selected ? 'border-[#10a37f] ring-1 ring-[#10a37f]' : 'border-neutral-800'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
-              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08]">
-                <Cpu className="h-2.5 w-2.5 text-chatgpt-text" />
-                <span className="text-[9px] font-mono tracking-wider text-chatgpt-muted uppercase">
-                  SERVICE
-                </span>
+              <div className="flex items-center gap-1.5 text-neutral-300">
+                <Cpu className="h-3.5 w-3.5 text-neutral-300" />
+                <span className="text-xs font-medium">Service</span>
               </div>
-              <div className="h-1.5 w-1.5 rounded-full bg-white/70" />
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             </div>
 
-            <div className="font-medium text-xs text-chatgpt-text truncate text-center py-1" title={label}>
+            <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
               {label}
             </div>
 
-            <div className="flex items-center justify-between text-[10px] text-chatgpt-muted mt-1.5 pt-1.5 border-t border-white/[0.06]">
-              <span className="truncate font-mono">{data.technology || 'Node/Go'}</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-white/[0.06] text-chatgpt-muted font-mono text-[9px]">
-                {instances} inst
-              </span>
+            <div className="flex items-center justify-between text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t border-neutral-800">
+              <span className="truncate">{data.technology || 'Node / Go'}</span>
+              <span>{instances}x</span>
             </div>
           </div>
         </div>
