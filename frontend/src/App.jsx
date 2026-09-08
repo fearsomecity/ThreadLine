@@ -15,8 +15,8 @@ export default function App() {
     name: 'Staff Architect',
     email: 'architect@threadline.dev',
   });
-  const [projects, setProjects] = useState(SAMPLE_PROJECTS);
-  const [activeProject, setActiveProject] = useState(SAMPLE_PROJECTS[0]);
+  const [projects, setProjects] = useState([]);
+  const [activeProject, setActiveProject] = useState(null);
   const [newProjectModalOpen, setNewProjectModalOpen] = useState(false);
 
   const handleOpenProject = (project) => {

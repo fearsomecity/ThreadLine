@@ -14,18 +14,18 @@ import {
 
 export function EditorPage({ project, onBackToDashboard }) {
   const [projectName, setProjectName] = useState(
-    project ? project.name : 'High-Throughput E-Commerce Platform'
+    project ? project.name : 'Untitled Architecture'
   );
   const [saveStatus, setSaveStatus] = useState('saved'); // 'saved' | 'saving' | 'unsaved'
-  const [nodes, setNodes, onNodesChange] = useNodesState(INITIAL_SAMPLE_NODES);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(INITIAL_SAMPLE_EDGES);
+  const [nodes, setNodes, onNodesChange] = useNodesState(project?.diagram?.nodes || project?.nodes || []);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(project?.diagram?.edges || project?.edges || []);
   const [selectedNode, setSelectedNode] = useState(null);
   const [paletteCollapsed, setPaletteCollapsed] = useState(false);
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [isSimulating, setIsSimulating] = useState(false);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
-  const [findings, setFindings] = useState(SAMPLE_RULES_FINDINGS);
+  const [findings, setFindings] = useState([]);
 
   // Simple Undo/Redo history stack
   const [history, setHistory] = useState([]);

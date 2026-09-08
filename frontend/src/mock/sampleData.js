@@ -1,38 +1,4 @@
-export const SAMPLE_PROJECTS = [
-  {
-    id: 'proj-1',
-    name: 'High-Throughput E-Commerce Platform',
-    description: 'Multi-region distributed retail system with Redis caching, Kafka event streaming, and PostgreSQL read-replicas.',
-    nodeCount: 8,
-    edgeCount: 9,
-    updatedAt: '12 minutes ago',
-    status: 'warning',
-    issuesCount: { critical: 1, warning: 2, info: 1 },
-    environment: 'production',
-  },
-  {
-    id: 'proj-2',
-    name: 'Real-Time Financial Settlement Pipeline',
-    description: 'Event-driven payment processing engine with idempotent consumer queues and audited transaction logs.',
-    nodeCount: 6,
-    edgeCount: 7,
-    updatedAt: '2 hours ago',
-    status: 'healthy',
-    issuesCount: { critical: 0, warning: 1, info: 2 },
-    environment: 'production',
-  },
-  {
-    id: 'proj-3',
-    name: 'IoT Telemetry Ingestion Hub',
-    description: 'MQTT to Kafka ingestion gateway with time-series cold storage in S3 and live dashboard websockets.',
-    nodeCount: 5,
-    edgeCount: 4,
-    updatedAt: 'Yesterday',
-    status: 'critical',
-    issuesCount: { critical: 2, warning: 1, info: 0 },
-    environment: 'staging',
-  },
-];
+export const SAMPLE_PROJECTS = [];
 
 export const PROJECT_TEMPLATES = [
   {
