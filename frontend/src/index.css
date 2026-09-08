@@ -4,70 +4,68 @@
 
 @layer base {
   * {
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.1);
   }
   
   body {
-    background-color: #18191b;
-    color: #e2e4e9;
+    background-color: #212121;
+    color: #ececec;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 }
 
-/* Soothing Minimal Scrollbar */
+/* ChatGPT Minimal Scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #18191b;
+  background: #212121;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2e3036;
+  background: #424242;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3e4149;
+  background: #525252;
 }
 
-/* React Flow Soothing Warm Graphite Canvas */
+/* React Flow ChatGPT Matte Canvas */
 .react-flow__background {
-  background-color: #18191b !important;
+  background-color: #212121 !important;
 }
 
 .react-flow__minimap {
-  background-color: #212327 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 16px !important;
+  background-color: #171717 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
   overflow: hidden;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4) !important;
 }
 
 .react-flow__controls {
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 9999px !important;
   overflow: hidden;
-  background-color: #212327 !important;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4) !important;
+  background-color: #171717 !important;
 }
 
 .react-flow__controls-button {
-  background: #212327 !important;
+  background: #171717 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: #9ca3af !important;
-  fill: #9ca3af !important;
+  color: #b4b4b4 !important;
+  fill: #b4b4b4 !important;
 }
 
 .react-flow__controls-button:hover {
-  background: #2b2e35 !important;
-  color: #f3f4f6 !important;
-  fill: #f3f4f6 !important;
+  background: #2f2f2f !important;
+  color: #ffffff !important;
+  fill: #ffffff !important;
 }
 
-/* Soothing Smooth Edge Animation */
+/* Neutral Monochrome Edge Pulse */
 @keyframes traffic-dash {
   to {
     stroke-dashoffset: -20;
@@ -76,5 +74,5 @@
 
 .animated-edge {
   stroke-dasharray: 6;
-  animation: traffic-dash 1.8s linear infinite;
+  animation: traffic-dash 1.6s linear infinite;
 }

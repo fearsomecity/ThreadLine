@@ -4,55 +4,55 @@ import { Button } from '../ui/Button';
 
 export function Navbar({ currentRoute, setCurrentRoute, user, onOpenNewProject }) {
   return (
-    <header className="h-13 border-b border-dark-700 bg-dark-950/90 backdrop-blur px-5 flex items-center justify-between sticky top-0 z-40 select-none">
+    <header className="h-12 border-b border-chatgpt-border bg-chatgpt-sidebar px-4 flex items-center justify-between sticky top-0 z-40 select-none">
       {/* Brand & Nav items */}
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-5">
         <button
           onClick={() => setCurrentRoute('landing')}
-          className="flex items-center gap-2.5 focus:outline-none group"
+          className="flex items-center gap-2 focus:outline-none group"
         >
-          <div className="h-7 w-7 rounded-lg bg-dark-850 border border-dark-700 flex items-center justify-center group-hover:border-dark-600 transition-colors">
-            <Layers className="h-3.5 w-3.5 text-accent-blue" />
+          <div className="h-7 w-7 rounded-lg bg-chatgpt-card border border-chatgpt-border flex items-center justify-center text-chatgpt-text group-hover:border-white/30 transition-colors">
+            <Layers className="h-3.5 w-3.5" />
           </div>
           <div className="flex items-center">
-            <span className="font-semibold text-slate-100 tracking-tight text-sm group-hover:text-white transition-colors">
+            <span className="font-medium text-chatgpt-text text-xs tracking-tight group-hover:text-white transition-colors">
               Threadline
             </span>
-            <span className="ml-2 px-1.5 py-0.2 text-[10px] font-mono rounded bg-dark-850 border border-dark-700 text-slate-400">
+            <span className="ml-2 px-1.5 py-0.2 text-[9px] font-mono rounded-full bg-white/[0.06] border border-white/[0.08] text-chatgpt-muted">
               v1.0
             </span>
           </div>
         </button>
 
-        <nav className="hidden md:flex items-center gap-1 border-l border-dark-800 pl-5">
+        <nav className="hidden md:flex items-center gap-1 border-l border-white/[0.08] pl-4">
           <button
             onClick={() => setCurrentRoute('dashboard')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${
+            className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 ${
               currentRoute === 'dashboard'
-                ? 'bg-dark-850 text-slate-100 border border-dark-700'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-dark-900'
+                ? 'bg-chatgpt-card text-white border border-white/10'
+                : 'text-chatgpt-muted hover:text-white hover:bg-chatgpt-card'
             }`}
           >
-            <LayoutDashboard className="h-3.5 w-3.5 text-slate-400" />
+            <LayoutDashboard className="h-3.5 w-3.5 text-chatgpt-muted" />
             <span>Projects</span>
           </button>
 
           <button
             onClick={() => setCurrentRoute('editor')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${
+            className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 ${
               currentRoute === 'editor'
-                ? 'bg-dark-850 text-slate-100 border border-dark-700'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-dark-900'
+                ? 'bg-chatgpt-card text-white border border-white/10'
+                : 'text-chatgpt-muted hover:text-white hover:bg-chatgpt-card'
             }`}
           >
-            <Compass className="h-3.5 w-3.5 text-accent-blue" />
+            <Compass className="h-3.5 w-3.5 text-chatgpt-text" />
             <span>Visualizer</span>
           </button>
         </nav>
       </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2">
         {currentRoute !== 'editor' && (
           <Button
             size="sm"
@@ -65,12 +65,12 @@ export function Navbar({ currentRoute, setCurrentRoute, user, onOpenNewProject }
         )}
 
         {user ? (
-          <div className="flex items-center gap-2 pl-2 border-l border-dark-800">
-            <div className="h-7 w-7 rounded-full bg-dark-850 border border-dark-700 flex items-center justify-center text-xs font-medium text-slate-300">
+          <div className="flex items-center gap-2 pl-2 border-l border-white/[0.08]">
+            <div className="h-6 w-6 rounded-full bg-chatgpt-card border border-white/10 flex items-center justify-center text-[11px] font-medium text-white">
               {user.name ? user.name[0].toUpperCase() : 'U'}
             </div>
-            <span className="text-xs font-medium text-slate-300 hidden sm:inline-block">
-              {user.name || 'Engineer'}
+            <span className="text-xs text-chatgpt-muted hidden sm:inline-block">
+              {user.name || 'Architect'}
             </span>
           </div>
         ) : (

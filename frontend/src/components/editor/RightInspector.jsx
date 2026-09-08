@@ -5,7 +5,6 @@ import {
   Shield,
   Info,
 } from 'lucide-react';
-import { Button } from '../ui/Button';
 
 export function RightInspector({
   selectedNode,
@@ -14,23 +13,23 @@ export function RightInspector({
 }) {
   if (!selectedNode) {
     return (
-      <aside className="my-2 mr-4 w-72 rounded-2xl border border-white/[0.08] bg-surface-raised/95 shadow-card flex flex-col items-center justify-center p-6 text-center select-none z-20 overflow-hidden">
-        <div className="h-10 w-10 rounded-full bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-slate-500 mb-2.5">
+      <aside className="my-2 mr-4 w-64 rounded-2xl border border-chatgpt-border bg-chatgpt-sidebar shadow-chatgpt flex flex-col items-center justify-center p-5 text-center select-none z-20 overflow-hidden">
+        <div className="h-9 w-9 rounded-full bg-chatgpt-card border border-chatgpt-border flex items-center justify-center text-chatgpt-dimmed mb-2">
           <Sliders className="h-4 w-4" />
         </div>
-        <h3 className="text-xs font-medium text-slate-200">No Component Selected</h3>
-        <p className="text-[11px] text-slate-400 mt-1 max-w-[190px]">
-          Click any component on the canvas to inspect its distributed topology.
+        <h3 className="text-xs font-medium text-chatgpt-text">No Selection</h3>
+        <p className="text-[11px] text-chatgpt-dimmed mt-1 max-w-[170px]">
+          Click any component on the canvas to inspect its topology.
         </p>
 
-        <div className="mt-6 p-2.5 rounded-xl border border-white/[0.06] bg-surface-ground text-[11px] font-mono text-left w-full space-y-1.5 text-slate-500">
-          <div className="flex items-center gap-1.5 text-slate-400 font-medium">
-            <Info className="h-3 w-3 text-slate-400" />
+        <div className="mt-5 p-2 rounded-xl border border-chatgpt-border bg-chatgpt-card text-[10px] font-mono text-left w-full space-y-1 text-chatgpt-dimmed">
+          <div className="flex items-center gap-1.5 text-chatgpt-muted font-medium">
+            <Info className="h-3 w-3" />
             <span>Shortcuts</span>
           </div>
-          <div><kbd className="px-1.5 py-0.2 rounded bg-surface-card text-slate-300">Del</kbd> Delete node</div>
-          <div><kbd className="px-1.5 py-0.2 rounded bg-surface-card text-slate-300">Ctrl+Z</kbd> Undo action</div>
-          <div><kbd className="px-1.5 py-0.2 rounded bg-surface-card text-slate-300">Space+Drag</kbd> Pan canvas</div>
+          <div><kbd className="px-1 rounded bg-chatgpt-sidebar text-chatgpt-text">Del</kbd> Delete node</div>
+          <div><kbd className="px-1 rounded bg-chatgpt-sidebar text-chatgpt-text">Ctrl+Z</kbd> Undo</div>
+          <div><kbd className="px-1 rounded bg-chatgpt-sidebar text-chatgpt-text">Space+Drag</kbd> Pan</div>
         </div>
       </aside>
     );
@@ -46,38 +45,38 @@ export function RightInspector({
   };
 
   return (
-    <aside className="my-2 mr-4 w-72 rounded-2xl border border-white/[0.08] bg-surface-raised/95 shadow-card flex flex-col z-20 select-none overflow-hidden">
+    <aside className="my-2 mr-4 w-64 rounded-2xl border border-chatgpt-border bg-chatgpt-sidebar shadow-chatgpt flex flex-col z-20 select-none overflow-hidden">
       {/* Inspector Header */}
-      <div className="h-11 border-b border-white/[0.06] px-3.5 flex items-center justify-between">
+      <div className="h-10 border-b border-chatgpt-border px-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sliders className="h-3.5 w-3.5 text-slate-400" />
-          <span className="text-xs font-mono font-medium uppercase tracking-wider text-slate-200">
+          <Sliders className="h-3.5 w-3.5 text-chatgpt-muted" />
+          <span className="text-[11px] font-mono uppercase tracking-wider text-chatgpt-text font-medium">
             Inspector
           </span>
         </div>
-        <span className="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] text-[10px] font-mono text-slate-400 uppercase">
+        <span className="px-2 py-0.2 rounded-full bg-chatgpt-card border border-chatgpt-border text-[9px] font-mono text-chatgpt-muted uppercase">
           {data.category || 'node'}
         </span>
       </div>
 
       {/* Form Fields */}
-      <div className="p-3.5 space-y-3 text-xs overflow-y-auto flex-1">
+      <div className="p-3 space-y-3 text-xs overflow-y-auto flex-1">
         {/* Node Label */}
         <div>
-          <label className="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">
+          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
             Label
           </label>
           <input
             type="text"
             value={data.label || ''}
             onChange={(e) => handleChange('label', e.target.value)}
-            className="w-full bg-surface-ground border border-white/[0.08] rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-white/20 transition-colors font-medium text-xs"
+            className="w-full bg-chatgpt-card border border-chatgpt-border rounded-xl px-2.5 py-1.5 text-chatgpt-text focus:outline-none focus:border-white/20 transition-colors font-medium text-xs"
           />
         </div>
 
         {/* Technology */}
         <div>
-          <label className="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">
+          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
             Technology / Runtime
           </label>
           <input
@@ -85,22 +84,22 @@ export function RightInspector({
             value={data.technology || ''}
             onChange={(e) => handleChange('technology', e.target.value)}
             placeholder="e.g. PostgreSQL, Redis, Node.js"
-            className="w-full bg-surface-ground border border-white/[0.08] rounded-xl px-3 py-1.5 text-slate-200 focus:outline-none focus:border-white/20 transition-colors text-xs font-mono"
+            className="w-full bg-chatgpt-card border border-chatgpt-border rounded-xl px-2.5 py-1.5 text-chatgpt-text focus:outline-none focus:border-white/20 transition-colors text-xs font-mono"
           />
         </div>
 
         {/* Instances Stepper */}
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+            <label className="text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed">
               Active Replicas
             </label>
-            <span className="text-[10px] font-mono text-slate-300">{data.instances || 1}</span>
+            <span className="text-[10px] font-mono text-chatgpt-text">{data.instances || 1}</span>
           </div>
-          <div className="flex items-center gap-1.5 bg-surface-ground border border-white/[0.08] rounded-xl p-1">
+          <div className="flex items-center gap-1 bg-chatgpt-card border border-chatgpt-border rounded-xl p-1">
             <button
               onClick={() => handleChange('instances', Math.max(1, (data.instances || 1) - 1))}
-              className="h-6 w-6 rounded-lg bg-surface-card hover:bg-surface-hover text-slate-300 font-medium flex items-center justify-center transition-colors"
+              className="h-6 w-6 rounded-lg bg-chatgpt-hover hover:bg-chatgpt-elevated text-chatgpt-text font-medium flex items-center justify-center transition-colors"
             >
               -
             </button>
@@ -109,17 +108,17 @@ export function RightInspector({
               min="1"
               value={data.instances || 1}
               onChange={(e) => handleChange('instances', parseInt(e.target.value, 10) || 1)}
-              className="flex-1 text-center bg-transparent text-white font-mono text-xs focus:outline-none"
+              className="flex-1 text-center bg-transparent text-chatgpt-text font-mono text-xs focus:outline-none"
             />
             <button
               onClick={() => handleChange('instances', (data.instances || 1) + 1)}
-              className="h-6 w-6 rounded-lg bg-surface-card hover:bg-surface-hover text-slate-300 font-medium flex items-center justify-center transition-colors"
+              className="h-6 w-6 rounded-lg bg-chatgpt-hover hover:bg-chatgpt-elevated text-chatgpt-text font-medium flex items-center justify-center transition-colors"
             >
               +
             </button>
           </div>
           {data.instances === 1 && (data.category === 'database' || data.category === 'cache') && (
-            <p className="text-[10px] text-soothe-rose mt-1 font-mono">
+            <p className="text-[9px] text-red-400 mt-1 font-mono">
               Single Point of Failure (SPOF): no replica.
             </p>
           )}
@@ -128,13 +127,13 @@ export function RightInspector({
         {/* Replication Strategy */}
         {(data.category === 'database' || data.category === 'cache') && (
           <div>
-            <label className="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">
+            <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
               Replication
             </label>
             <select
               value={data.replication || 'none'}
               onChange={(e) => handleChange('replication', e.target.value)}
-              className="w-full bg-surface-ground border border-white/[0.08] rounded-xl px-3 py-1.5 text-slate-300 focus:outline-none focus:border-white/20 text-xs font-mono"
+              className="w-full bg-chatgpt-card border border-chatgpt-border rounded-xl px-2.5 py-1.5 text-chatgpt-text focus:outline-none focus:border-white/20 text-xs font-mono"
             >
               <option value="none">Standalone (No Replica)</option>
               <option value="primary-standby">Primary-Standby</option>
@@ -145,40 +144,40 @@ export function RightInspector({
         )}
 
         {/* Rate Limiting */}
-        <div className="pt-2 border-t border-white/[0.06]">
+        <div className="pt-2 border-t border-chatgpt-border">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <Shield className="h-3.5 w-3.5 text-slate-400" />
-              <span className="text-slate-300">Rate Limiting</span>
+              <Shield className="h-3.5 w-3.5 text-chatgpt-muted" />
+              <span className="text-chatgpt-text">Rate Limiting</span>
             </div>
             <input
               type="checkbox"
               checked={!!data.rateLimited}
               onChange={(e) => handleChange('rateLimited', e.target.checked)}
-              className="h-4 w-4 rounded bg-surface-ground border-white/20 text-indigo-500 focus:ring-0 cursor-pointer"
+              className="h-4 w-4 rounded bg-chatgpt-card border-white/20 text-white focus:ring-0 cursor-pointer"
             />
           </div>
         </div>
 
         {/* Notes */}
-        <div className="pt-2 border-t border-white/[0.06]">
-          <label className="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">
+        <div className="pt-2 border-t border-chatgpt-border">
+          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
             Notes
           </label>
           <textarea
             rows="2"
             value={data.notes || ''}
             onChange={(e) => handleChange('notes', e.target.value)}
-            placeholder="Document SLA, QPS, or design notes..."
-            className="w-full bg-surface-ground border border-white/[0.08] rounded-xl p-2.5 text-slate-300 focus:outline-none focus:border-white/20 font-mono text-[11px]"
+            placeholder="SLA, QPS, notes..."
+            className="w-full bg-chatgpt-card border border-chatgpt-border rounded-xl p-2 text-chatgpt-text focus:outline-none focus:border-white/20 font-mono text-[10px]"
           />
         </div>
 
         {/* Actions */}
-        <div className="pt-2 border-t border-white/[0.06]">
+        <div className="pt-2 border-t border-chatgpt-border">
           <button
             onClick={() => onDeleteNode(selectedNode.id)}
-            className="w-full py-1.5 rounded-xl bg-white/[0.04] hover:bg-soothe-rose/15 border border-white/[0.08] hover:border-soothe-rose/30 text-slate-400 hover:text-soothe-rose flex items-center justify-center gap-1.5 transition-colors text-xs font-medium"
+            className="w-full py-1.5 rounded-xl bg-white/[0.04] hover:bg-red-500/20 border border-white/[0.08] hover:border-red-500/30 text-chatgpt-muted hover:text-red-300 flex items-center justify-center gap-1.5 transition-colors text-xs font-medium"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>Remove Component</span>

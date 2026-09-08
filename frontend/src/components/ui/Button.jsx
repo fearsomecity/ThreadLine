@@ -12,21 +12,21 @@ export function Button({
   type = 'button',
   ...props
 }) {
-  const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-slate-500 disabled:opacity-40 disabled:cursor-not-allowed select-none rounded-md';
+  const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-150 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed select-none rounded-full';
 
   const variants = {
-    primary: 'bg-dark-800 hover:bg-dark-700 text-slate-100 border border-dark-600 active:scale-[0.99]',
-    accent: 'bg-accent-blue/90 hover:bg-accent-blue text-white active:scale-[0.99]',
-    secondary: 'bg-dark-900 hover:bg-dark-850 text-slate-300 border border-dark-700 active:scale-[0.99]',
-    ghost: 'bg-transparent hover:bg-dark-850 text-slate-400 hover:text-slate-200',
-    danger: 'bg-dark-900 hover:bg-dark-850 text-accent-rose border border-dark-700 hover:border-accent-rose/50 active:scale-[0.99]',
+    primary: 'bg-white hover:bg-neutral-200 text-neutral-900 shadow-sm active:scale-[0.98]',
+    accent: 'bg-white hover:bg-neutral-200 text-neutral-900 shadow-sm active:scale-[0.98]',
+    secondary: 'bg-chatgpt-card hover:bg-chatgpt-hover text-chatgpt-text border border-chatgpt-border active:scale-[0.98]',
+    ghost: 'bg-transparent hover:bg-chatgpt-card text-chatgpt-muted hover:text-white',
+    danger: 'bg-chatgpt-card hover:bg-chatgpt-hover text-red-400 border border-chatgpt-border hover:border-red-400/40 active:scale-[0.98]',
   };
 
   const sizes = {
-    xs: 'px-2 py-1 text-xs gap-1',
-    sm: 'px-2.5 py-1.5 text-xs gap-1.5',
-    md: 'px-3.5 py-1.5 text-xs gap-2',
-    lg: 'px-4 py-2 text-sm gap-2',
+    xs: 'px-2.5 py-1 text-xs gap-1',
+    sm: 'px-3 py-1.5 text-xs gap-1.5',
+    md: 'px-4 py-2 text-xs gap-2',
+    lg: 'px-5 py-2.5 text-sm gap-2.5',
     icon: 'p-1.5 text-xs',
   };
 

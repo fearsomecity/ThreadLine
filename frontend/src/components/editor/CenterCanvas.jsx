@@ -5,13 +5,11 @@ import {
   Controls,
   MiniMap,
   addEdge,
-  useNodesState,
-  useEdgesState,
   BackgroundVariant,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { CustomNode } from './CustomNode';
-import { Layers, PlusCircle } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 
 const nodeTypes = {
   customNode: CustomNode,
@@ -38,7 +36,7 @@ export function CenterCanvas({
           {
             ...params,
             animated: true,
-            style: { stroke: '#3b82f6', strokeWidth: 2 },
+            style: { stroke: '#737373', strokeWidth: 1.5 },
           },
           eds
         )
@@ -57,7 +55,6 @@ export function CenterCanvas({
 
       if (!reactFlowWrapper.current || !reactFlowInstance) return;
 
-      const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
       const type = event.dataTransfer.getData('application/reactflow');
       const label = event.dataTransfer.getData('application/reactflow-label');
 
@@ -73,9 +70,9 @@ export function CenterCanvas({
         type: 'customNode',
         position,
         data: {
-          label: label || 'New Component',
+          label: label || 'Component',
           category: type,
-          technology: 'Default',
+          technology: 'Standard',
           instances: 1,
         },
       };
@@ -98,13 +95,13 @@ export function CenterCanvas({
   }, [onSelectNode]);
 
   return (
-    <div className="flex-1 h-full w-full relative bg-dark-950" ref={reactFlowWrapper}>
+    <div className="flex-1 h-full w-full relative bg-chatgpt-main" ref={reactFlowWrapper}>
       {nodes.length === 0 && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-slate-500 pointer-events-none select-none">
-          <div className="p-4 rounded-2xl bg-dark-900/60 border border-dark-800 text-center max-w-sm">
-            <PlusCircle className="h-8 w-8 text-brand-500 mx-auto mb-2 opacity-80" />
-            <h3 className="text-sm font-semibold text-slate-300">Canvas Ready</h3>
-            <p className="text-xs text-slate-400 mt-1">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-chatgpt-muted pointer-events-none select-none">
+          <div className="p-4 rounded-2xl bg-chatgpt-card border border-chatgpt-border text-center max-w-sm shadow-chatgpt">
+            <PlusCircle className="h-6 w-6 text-chatgpt-muted mx-auto mb-2" />
+            <h3 className="text-xs font-medium text-chatgpt-text">Canvas Ready</h3>
+            <p className="text-[11px] text-chatgpt-dimmed mt-1">
               Drag primitives from the Left Palette onto the canvas, or click any component to add it.
             </p>
           </div>
@@ -117,8 +114,8 @@ export function CenterCanvas({
           ...edge,
           animated: isSimulating ? true : edge.animated,
           style: {
-            stroke: isSimulating ? '#06b6d4' : '#3b82f6',
-            strokeWidth: isSimulating ? 3 : 2,
+            stroke: isSimulating ? '#ffffff' : '#737373',
+            strokeWidth: isSimulating ? 2 : 1.5,
           },
         }))}
         onNodesChange={onNodesChange}
@@ -136,14 +133,14 @@ export function CenterCanvas({
       >
         <Background
           variant={BackgroundVariant.Dots}
-          gap={24}
-          size={1.5}
-          color="#1e293b"
+          gap={20}
+          size={1.2}
+          color="#333333"
         />
         <Controls showInteractive={false} />
         <MiniMap
-          nodeColor={() => '#1e293b'}
-          maskColor="rgba(7, 9, 14, 0.75)"
+          nodeColor={() => '#383838'}
+          maskColor="rgba(33, 33, 33, 0.85)"
           className="!bottom-4 !right-4"
         />
       </ReactFlow>

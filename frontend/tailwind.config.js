@@ -8,41 +8,28 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Soothing Dribbble AI Dark Palette (graphite & warm charcoal)
-        surface: {
-          ground: '#18191b',    // Main canvas & app backdrop
-          raised: '#212327',    // Floating docks & navigation bars
-          overlay: '#282a30',   // Panels, inspector & palette
-          card: '#31343b',      // Component cards & nodes
-          hover: '#3c3f47',     // Interactive hover state
-          border: 'rgba(255, 255, 255, 0.08)', // Soft organic border
-          borderLight: 'rgba(255, 255, 255, 0.14)',
+        // Authentic ChatGPT Matte Black & Charcoal System
+        chatgpt: {
+          main: '#212121',       // ChatGPT central canvas / main workspace
+          sidebar: '#171717',    // ChatGPT dark matte sidebar / topbar
+          card: '#2f2f2f',       // ChatGPT floating cards & message bubbles
+          hover: '#383838',      // Hover state
+          elevated: '#424242',   // Secondary elevated elements
+          border: 'rgba(255, 255, 255, 0.1)', // Clean subtle borders
+          borderSubtle: 'rgba(255, 255, 255, 0.06)',
+          text: '#ececec',       // Primary crisp white/off-white text
+          muted: '#b4b4b4',      // Secondary text
+          dimmed: '#737373',     // Tertiary/placeholder text
         },
-        brand: {
-          500: '#6366f1',       // Soft modern indigo
-          600: '#4f46e5',
-        },
-        pill: {
-          bg: 'rgba(255, 255, 255, 0.06)',
-          border: 'rgba(255, 255, 255, 0.09)',
-          text: '#d1d5db',
-        },
-        soothe: {
-          emerald: '#34d399',
-          amber: '#fbbf24',
-          rose: '#f87171',
-          sky: '#60a5fa',
-          violet: '#a78bfa',
-        }
       },
       borderRadius: {
         '2xl': '1rem',
         '3xl': '1.5rem',
-        '4xl': '2rem',
+        'full': '9999px',
       },
       boxShadow: {
-        float: '0 12px 36px -4px rgba(0, 0, 0, 0.5), 0 4px 12px -2px rgba(0, 0, 0, 0.3)',
-        card: '0 4px 20px -2px rgba(0, 0, 0, 0.35)',
+        chatgpt: '0 8px 24px rgba(0, 0, 0, 0.35)',
+        pill: '0 2px 8px rgba(0, 0, 0, 0.25)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
