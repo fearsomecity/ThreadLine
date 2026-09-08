@@ -10,9 +10,9 @@ import {
   HardDrive,
   MessageSquare,
   Search,
+  GripVertical,
   ChevronLeft,
   ChevronRight,
-  GripVertical,
 } from 'lucide-react';
 import { PALETTE_CATEGORIES } from '../../mock/sampleData';
 
@@ -28,6 +28,18 @@ const ICON_MAP = {
   MessageSquare,
 };
 
+const PALETTE_ITEM_COLORS = {
+  client: 'text-zinc-300 bg-zinc-500/10 border-zinc-500/20',
+  cdn: 'text-teal-400 bg-teal-500/10 border-teal-500/20',
+  gateway: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
+  compute: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+  worker: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20',
+  database: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
+  cache: 'text-orange-400 bg-orange-500/10 border-orange-500/20',
+  storage: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
+  queue: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
+};
+
 export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -39,12 +51,12 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
 
   return (
     <aside
-      className={`h-full border-r border-chatgpt-border bg-chatgpt-sidebar flex flex-col transition-all duration-200 z-20 select-none shrink-0 overflow-hidden ${
+      className={`h-full border-r border-neutral-800 bg-[#141414] flex flex-col transition-all duration-200 z-20 select-none shrink-0 overflow-hidden ${
         isCollapsed ? 'w-12' : 'w-60'
       }`}
     >
       {/* Palette Header */}
-      <div className="h-10 border-b border-chatgpt-border px-3 flex items-center justify-between">
+      <div className="h-10 border-b border-neutral-800 px-3 flex items-center justify-between">
         {!isCollapsed && (
           <span className="text-xs font-semibold text-white">
             Primitives
@@ -62,7 +74,7 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
       {!isCollapsed && (
         <>
           {/* Search Filter */}
-          <div className="p-2 border-b border-chatgpt-border">
+          <div className="p-2 border-b border-neutral-800">
             <div className="relative">
               <Search className="h-3 w-3 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
@@ -70,7 +82,7 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search primitives..."
-                className="w-full !bg-[#1c1c1c] !text-white border border-neutral-800 rounded-lg pl-7 pr-2.5 py-1.5 text-xs placeholder:text-neutral-500 focus:outline-none focus:border-chatgpt-green transition-colors"
+                className="w-full !bg-[#1c1c1c] !text-white border border-neutral-800 rounded-lg pl-7 pr-2.5 py-1.5 text-xs placeholder:text-neutral-500 focus:outline-none focus:border-neutral-600 transition-colors"
               />
             </div>
           </div>
@@ -93,6 +105,7 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
                   <div className="space-y-1">
                     {filteredItems.map((item) => {
                       const IconComponent = ICON_MAP[item.icon] || Cpu;
+                      const colorStyle = PALETTE_ITEM_COLORS[item.type] || 'text-neutral-300 bg-neutral-800 border-neutral-700';
 
                       return (
                         <div
@@ -100,19 +113,19 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
                           draggable
                           onDragStart={(e) => onDragStart(e, item.type, item.label)}
                           onClick={() => onAddComponent(item.type, item.label)}
-                          className="group flex items-start gap-2 p-1.5 rounded-xl border border-transparent hover:border-chatgpt-green/30 hover:bg-chatgpt-card cursor-grab active:cursor-grabbing transition-all"
+                          className="group flex items-start gap-2 p-1.5 rounded-lg border border-transparent hover:border-neutral-700 hover:bg-[#1a1a1a] cursor-grab active:cursor-grabbing transition-all"
                         >
-                          <div className="p-1 rounded-lg bg-white/[0.04] text-chatgpt-muted group-hover:text-chatgpt-green group-hover:bg-chatgpt-green/10 transition-colors shrink-0 mt-0.5">
+                          <div className={`p-1.5 rounded-md border shrink-0 mt-0.5 transition-colors ${colorStyle}`}>
                             <IconComponent className="h-3.5 w-3.5" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-medium text-chatgpt-text group-hover:text-white truncate">
+                              <span className="text-xs font-medium text-neutral-200 group-hover:text-white truncate">
                                 {item.label}
                               </span>
-                              <GripVertical className="h-3 w-3 text-chatgpt-dimmed opacity-0 group-hover:opacity-100 transition-opacity" />
+                              <GripVertical className="h-3 w-3 text-neutral-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                             </div>
-                            <p className="text-[9px] text-chatgpt-dimmed truncate mt-0.5">
+                            <p className="text-[10px] text-neutral-400 truncate mt-0.5">
                               {item.desc}
                             </p>
                           </div>
@@ -125,7 +138,7 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
             })}
           </div>
 
-          <div className="p-2 border-t border-chatgpt-border bg-chatgpt-main text-[9px] font-mono text-chatgpt-dimmed text-center">
+          <div className="p-2 border-t border-neutral-800 bg-[#121212] text-[11px] text-neutral-500 text-center">
             Drag to canvas or click to add
           </div>
         </>

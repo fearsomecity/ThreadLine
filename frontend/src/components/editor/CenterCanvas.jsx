@@ -15,6 +15,19 @@ const nodeTypes = {
   customNode: CustomNode,
 };
 
+const MINIMAP_COLORS = {
+  database: '#818cf8',
+  cache: '#fb923c',
+  queue: '#fcd34d',
+  gateway: '#c084fc',
+  cdn: '#5eead4',
+  client: '#d4d4d8',
+  storage: '#fda4af',
+  compute: '#6ee7b7',
+  microservice: '#6ee7b7',
+  worker: '#fde047',
+};
+
 export function CenterCanvas({
   nodes,
   setNodes,
@@ -25,7 +38,7 @@ export function CenterCanvas({
   onSelectNode,
   reactFlowInstance,
   setReactFlowInstance,
-  isSimulating,
+  isSimulating = false,
 }) {
   const reactFlowWrapper = useRef(null);
 
@@ -36,7 +49,7 @@ export function CenterCanvas({
           {
             ...params,
             animated: true,
-            style: { stroke: '#10a37f', strokeWidth: 1.5 },
+            style: { stroke: '#737373', strokeWidth: 1.5 },
           },
           eds
         )
@@ -70,10 +83,11 @@ export function CenterCanvas({
         type: 'customNode',
         position,
         data: {
-          label: label || 'Component',
+          label: label || 'New Component',
+          type,
           category: type,
-          technology: 'Standard',
           instances: 1,
+          technology: '',
         },
       };
 
@@ -84,7 +98,7 @@ export function CenterCanvas({
   );
 
   const onNodeClick = useCallback(
-    (_, node) => {
+    (event, node) => {
       onSelectNode(node);
     },
     [onSelectNode]
@@ -95,15 +109,15 @@ export function CenterCanvas({
   }, [onSelectNode]);
 
   return (
-    <div className="flex-1 h-full w-full relative bg-chatgpt-main border-x border-white/[0.08]" ref={reactFlowWrapper}>
+    <div className="flex-1 h-full w-full relative bg-[#121212] border-x border-neutral-800" ref={reactFlowWrapper}>
       {nodes.length === 0 && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-chatgpt-muted pointer-events-none select-none">
-          <div className="p-5 rounded-2xl bg-chatgpt-card/90 backdrop-blur-sm border border-chatgpt-green/30 text-center max-w-sm shadow-chatgpt">
-            <div className="h-10 w-10 rounded-xl bg-chatgpt-green/10 border border-chatgpt-green/25 flex items-center justify-center text-chatgpt-green mx-auto mb-3">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-neutral-400 pointer-events-none select-none">
+          <div className="p-6 rounded-lg bg-[#181818]/90 backdrop-blur-sm border border-neutral-800 text-center max-w-sm">
+            <div className="h-10 w-10 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-neutral-300 mx-auto mb-3">
               <PlusCircle className="h-5 w-5" />
             </div>
             <h3 className="text-xs font-medium text-white">Canvas Ready</h3>
-            <p className="text-[11px] text-chatgpt-dimmed mt-1 leading-relaxed">
+            <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
               Drag primitives from the Left Palette onto the canvas, or click any component to add it.
             </p>
           </div>
@@ -116,8 +130,8 @@ export function CenterCanvas({
           ...edge,
           animated: isSimulating ? true : edge.animated,
           style: {
-            stroke: isSimulating ? '#10a37f' : '#737373',
-            strokeWidth: isSimulating ? 2.5 : 1.5,
+            stroke: isSimulating ? '#fbbf24' : '#616161',
+            strokeWidth: isSimulating ? 2 : 1.5,
           },
         }))}
         onNodesChange={onNodesChange}
@@ -137,13 +151,16 @@ export function CenterCanvas({
           variant={BackgroundVariant.Dots}
           gap={24}
           size={1.4}
-          color="#383838"
+          color="#2e2e2e"
         />
         <Controls showInteractive={false} />
         <MiniMap
-          nodeColor={() => '#10a37f'}
-          maskColor="rgba(23, 23, 23, 0.85)"
-          className="!bottom-4 !right-4 !bg-chatgpt-sidebar !border !border-white/10"
+          nodeColor={(node) => {
+            const type = node.data?.type || node.data?.category || 'microservice';
+            return MINIMAP_COLORS[type] || '#71717a';
+          }}
+          maskColor="rgba(18, 18, 18, 0.85)"
+          className="!bottom-4 !right-4 !bg-[#141414] !border !border-neutral-800"
         />
       </ReactFlow>
     </div>

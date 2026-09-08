@@ -113,7 +113,7 @@ export function TopToolbar({
               : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800 hover:text-white'
           }`}
         >
-          <ShieldCheck className={`h-3.5 w-3.5 ${analysisOpen ? 'text-[#10a37f]' : 'text-neutral-400'}`} />
+          <ShieldCheck className={`h-3.5 w-3.5 ${analysisOpen ? 'text-neutral-200' : 'text-neutral-400'}`} />
           <span>Rules Analysis</span>
           {totalIssues > 0 && (
             <span className="ml-1 px-1.5 py-0.2 rounded text-[10px] font-medium bg-neutral-800 text-neutral-300">
@@ -127,11 +127,11 @@ export function TopToolbar({
           onClick={onSimulate}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
             isSimulating
-              ? 'bg-[#10a37f] text-white animate-pulse'
-              : 'bg-[#10a37f] hover:bg-[#0e8e6e] text-white'
+              ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
+              : 'bg-white hover:bg-neutral-200 text-neutral-900 shadow-sm'
           }`}
         >
-          <Play className="h-3 w-3 fill-white" />
+          <Play className={`h-3 w-3 ${isSimulating ? 'text-amber-300 fill-amber-300' : 'text-neutral-900 fill-neutral-900'}`} />
           <span>{isSimulating ? 'Simulating...' : 'Simulate'}</span>
         </button>
 

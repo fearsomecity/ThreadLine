@@ -42,7 +42,7 @@ export function BottomAnalysisPanel({
       >
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-[#10a37f]" />
+            <ShieldAlert className="h-4 w-4 text-neutral-300" />
             <span className="text-xs font-semibold text-white">
               Reliability Analysis
             </span>
