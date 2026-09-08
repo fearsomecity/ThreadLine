@@ -55,7 +55,7 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
             placeholder="e.g. Distributed Video Transcoding Cluster"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg px-3 py-2 !text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#10a37f] font-medium text-xs"
+            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg px-3 py-2 !text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#e11d48] font-medium text-xs"
           />
         </div>
 
@@ -68,7 +68,7 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
             placeholder="Brief purpose, high-availability targets, expected QPS..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg p-2.5 !text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#10a37f] text-xs font-sans"
+            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg p-2.5 !text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#e11d48] text-xs font-sans"
           />
         </div>
 
@@ -88,15 +88,15 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
                   onClick={() => setSelectedTemplate(tmpl.id)}
                   className={`p-3 rounded-xl border cursor-pointer transition-all ${
                     isSelected
-                      ? 'bg-chatgpt-green/10 border-chatgpt-green ring-1 ring-chatgpt-green/40 shadow-[0_0_12px_rgba(16,163,127,0.15)]'
-                      : 'bg-chatgpt-sidebar border-chatgpt-border hover:border-white/15 hover:bg-chatgpt-hover'
+                      ? 'bg-rose-500/10 border-rose-500 ring-1 ring-rose-500/40 shadow-[0_0_12px_rgba(225,29,72,0.15)]'
+                      : 'bg-neutral-900 border-neutral-800 hover:border-neutral-700'
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <IconComp className={`h-3.5 w-3.5 ${isSelected ? 'text-chatgpt-green' : 'text-chatgpt-muted'}`} />
+                    <IconComp className={`h-3.5 w-3.5 ${isSelected ? 'text-rose-400' : 'text-neutral-400'}`} />
                     <span className="font-medium text-xs text-white truncate">{tmpl.name}</span>
                   </div>
-                  <p className="text-[10px] text-chatgpt-dimmed line-clamp-2">
+                  <p className="text-[10px] text-neutral-400 line-clamp-2">
                     {tmpl.description}
                   </p>
                 </div>
@@ -105,11 +105,11 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
           </div>
         </div>
 
-        <div className="pt-3 border-t border-chatgpt-border flex items-center justify-end gap-2">
+        <div className="pt-3 border-t border-neutral-800 flex items-center justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="gpt" type="submit" icon={Plus}>
+          <Button variant="primary" type="submit" icon={Plus}>
             Initialize Architecture
           </Button>
         </div>

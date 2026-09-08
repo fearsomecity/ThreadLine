@@ -22,9 +22,9 @@ const MINIMAP_COLORS = {
   gateway: '#c084fc',
   cdn: '#5eead4',
   client: '#d4d4d8',
-  storage: '#fda4af',
-  compute: '#6ee7b7',
-  microservice: '#6ee7b7',
+  storage: '#38bdf8',
+  compute: '#f43f5e',
+  microservice: '#f43f5e',
   worker: '#fde047',
 };
 

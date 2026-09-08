@@ -12,15 +12,15 @@ export function Button({
   type = 'button',
   ...props
 }) {
-  const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-150 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed select-none rounded-full';
+  const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-150 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed select-none rounded-lg';
 
   const variants = {
-    primary: 'bg-white hover:bg-neutral-200 text-neutral-900 shadow-sm active:scale-[0.98]',
-    gpt: 'bg-chatgpt-green hover:bg-chatgpt-greenHover text-white shadow-sm active:scale-[0.98]',
-    accent: 'bg-chatgpt-green hover:bg-chatgpt-greenHover text-white shadow-sm active:scale-[0.98]',
-    secondary: 'bg-chatgpt-card hover:bg-chatgpt-hover text-chatgpt-text border border-chatgpt-border active:scale-[0.98]',
-    ghost: 'bg-transparent hover:bg-chatgpt-hover text-chatgpt-muted hover:text-white',
-    danger: 'bg-chatgpt-card hover:bg-chatgpt-hover text-red-400 border border-chatgpt-border hover:border-red-400/40 active:scale-[0.98]',
+    primary: 'bg-[#e11d48] hover:bg-[#be123c] text-white shadow-sm active:scale-[0.98]',
+    gpt: 'bg-[#e11d48] hover:bg-[#be123c] text-white shadow-sm active:scale-[0.98]',
+    accent: 'bg-[#e11d48] hover:bg-[#be123c] text-white shadow-sm active:scale-[0.98]',
+    secondary: 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-800 active:scale-[0.98]',
+    ghost: 'bg-transparent hover:bg-neutral-800 text-neutral-400 hover:text-white',
+    danger: 'bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 active:scale-[0.98]',
   };
 
   const sizes = {

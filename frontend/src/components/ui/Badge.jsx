@@ -3,11 +3,11 @@ import React from 'react';
 export function Badge({ children, variant = 'neutral', size = 'sm', className = '' }) {
   const variants = {
     neutral: 'bg-neutral-800 text-neutral-300 border-neutral-700',
-    gpt: 'bg-[#10a37f]/15 text-[#10a37f] border-[#10a37f]/30',
-    brand: 'bg-[#10a37f]/15 text-[#10a37f] border-[#10a37f]/30',
-    critical: 'bg-red-500/15 text-red-400 border-red-500/30',
-    warning: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-    success: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+    gpt: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    brand: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    critical: 'bg-red-500/20 text-red-300 border-red-500/40',
+    warning: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    success: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
     info: 'bg-neutral-800 text-neutral-300 border-neutral-700',
   };
 

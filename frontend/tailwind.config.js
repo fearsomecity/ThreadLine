@@ -8,7 +8,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Authentic ChatGPT Matte Black & Signature Emerald Palette
+        // Matte Black & Signature Crimson Red Palette
         chatgpt: {
           black: '#0d0d0d',       // Deep matte black layout base & toolbars
           sidebar: '#171717',    // Sleek matte sidebar & header
@@ -16,10 +16,12 @@ export default {
           card: '#2a2a2a',       // Elevated panels, cards & tool docks
           hover: '#383838',      // Interactive hover
           elevated: '#424242',   // Secondary elevated
-          green: '#10a37f',      // Iconic OpenAI / ChatGPT Emerald Green
-          greenHover: '#0e8c6d', // Darker emerald for hover
-          greenSubtle: 'rgba(16, 163, 127, 0.15)', // Soft green glow / pill
-          greenBorder: 'rgba(16, 163, 127, 0.35)', // Crisp green border
+          green: '#e11d48',      // Replaced green with Signature Crimson Red
+          greenHover: '#be123c', // Darker crimson for hover
+          greenSubtle: 'rgba(225, 29, 72, 0.15)', // Soft crimson pill
+          greenBorder: 'rgba(225, 29, 72, 0.35)', // Crisp crimson border
+          red: '#e11d48',        // Signature Red
+          redHover: '#be123c',
           border: 'rgba(255, 255, 255, 0.1)',     // Clean subtle borders
           borderSubtle: 'rgba(255, 255, 255, 0.06)',
           text: '#ececec',       // Primary crisp text
@@ -30,7 +32,6 @@ export default {
       borderRadius: {
         '2xl': '1rem',
         '3xl': '1.5rem',
-        'full': '9999px',
       },
       boxShadow: {
         chatgpt: '0 8px 24px rgba(0, 0, 0, 0.35)',

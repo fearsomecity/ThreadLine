@@ -51,7 +51,7 @@ export function DashboardPage({
 
         <button
           onClick={onOpenNewProject}
-          className="px-4 py-2 rounded-lg bg-[#10a37f] hover:bg-[#0e8e6e] text-white text-xs font-medium flex items-center gap-2 transition-colors shadow-sm"
+          className="px-4 py-2 rounded-lg bg-[#e11d48] hover:bg-[#be123c] text-white text-xs font-medium flex items-center gap-2 transition-colors shadow-sm"
         >
           <Plus className="h-4 w-4" />
           <span>New Architecture</span>
@@ -74,9 +74,9 @@ export function DashboardPage({
         <div className="p-4 rounded-lg border border-neutral-800 bg-[#161616]">
           <div className="flex items-center justify-between text-xs text-neutral-400 mb-2">
             <span>Validated Healthy</span>
-            <CheckCircle2 className="h-4 w-4 text-[#10a37f]" />
+            <CheckCircle2 className="h-4 w-4 text-rose-400" />
           </div>
-          <div className="text-2xl font-semibold text-[#10a37f]">
+          <div className="text-2xl font-semibold text-white">
             {projects.filter((p) => p.status === 'healthy').length}
           </div>
           <div className="text-xs text-neutral-500 mt-1">
@@ -107,7 +107,7 @@ export function DashboardPage({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search architectures..."
-            className="w-full !bg-[#1a1a1a] !text-white border border-neutral-800 rounded-lg pl-9 pr-3 py-2 text-xs placeholder:text-neutral-500 focus:outline-none focus:border-[#10a37f] transition-colors"
+            className="w-full !bg-[#1a1a1a] !text-white border border-neutral-800 rounded-lg pl-9 pr-3 py-2 text-xs placeholder:text-neutral-500 focus:outline-none focus:border-[#e11d48] transition-colors"
           />
         </div>
 
@@ -116,7 +116,7 @@ export function DashboardPage({
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1.5 rounded-md transition-colors font-medium ${
               statusFilter === 'all'
-                ? 'bg-neutral-800 text-white'
+                ? 'bg-[#e11d48] text-white shadow-sm'
                 : 'text-neutral-400 hover:text-white'
             }`}
           >
@@ -126,7 +126,7 @@ export function DashboardPage({
             onClick={() => setStatusFilter('healthy')}
             className={`px-3 py-1.5 rounded-md transition-colors font-medium ${
               statusFilter === 'healthy'
-                ? 'bg-emerald-500/20 text-emerald-300'
+                ? 'bg-rose-500/20 text-rose-300'
                 : 'text-neutral-400 hover:text-white'
             }`}
           >
@@ -167,7 +167,7 @@ export function DashboardPage({
           </p>
           <button
             onClick={onOpenNewProject}
-            className="px-3.5 py-2 rounded-lg bg-[#10a37f] hover:bg-[#0e8e6e] text-white text-xs font-medium flex items-center gap-1.5 transition-colors"
+            className="px-3.5 py-2 rounded-lg bg-[#e11d48] hover:bg-[#be123c] text-white text-xs font-medium flex items-center gap-1.5 transition-colors shadow-sm"
           >
             <Plus className="h-4 w-4" />
             <span>Create New Architecture</span>

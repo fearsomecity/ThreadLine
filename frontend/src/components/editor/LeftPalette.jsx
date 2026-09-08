@@ -32,11 +32,11 @@ const PALETTE_ITEM_COLORS = {
   client: 'text-zinc-300 bg-zinc-500/10 border-zinc-500/20',
   cdn: 'text-teal-400 bg-teal-500/10 border-teal-500/20',
   gateway: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
-  compute: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+  compute: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
   worker: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20',
   database: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
   cache: 'text-orange-400 bg-orange-500/10 border-orange-500/20',
-  storage: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
+  storage: 'text-sky-400 bg-sky-500/10 border-sky-500/20',
   queue: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
 };
 

@@ -47,34 +47,34 @@ export function LandingPage({ onLaunchEditor, onOpenDashboard }) {
       </section>
 
       {/* Feature Section */}
-      <section className="px-6 py-12 border-t border-white/[0.08] bg-chatgpt-sidebar">
+      <section className="px-6 py-12 border-t border-neutral-800 bg-[#141414]">
         <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 rounded-2xl border border-chatgpt-border bg-chatgpt-card shadow-chatgpt">
-            <div className="p-2 rounded-xl bg-chatgpt-green/10 text-chatgpt-green border border-chatgpt-green/20 w-fit mb-2.5">
+          <div className="p-4 rounded-lg border border-neutral-800 bg-[#181818]">
+            <div className="p-2 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 w-fit mb-2.5">
               <Layers className="h-4 w-4" />
             </div>
             <h3 className="text-xs font-medium text-white">System Design Canvas</h3>
-            <p className="text-[11px] text-chatgpt-muted mt-1 leading-relaxed">
+            <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
               Draggable primitives for API gateways, microservices, caches, and relational databases.
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl border border-chatgpt-border bg-chatgpt-card shadow-chatgpt">
-            <div className="p-2 rounded-xl bg-chatgpt-green/10 text-chatgpt-green border border-chatgpt-green/20 w-fit mb-2.5">
+          <div className="p-4 rounded-lg border border-neutral-800 bg-[#181818]">
+            <div className="p-2 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 w-fit mb-2.5">
               <ShieldCheck className="h-4 w-4" />
             </div>
             <h3 className="text-xs font-medium text-white">Deterministic Validation</h3>
-            <p className="text-[11px] text-chatgpt-muted mt-1 leading-relaxed">
+            <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
               Static analysis catching single points of failure, unshielded edges, and deep synchronous chains.
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl border border-chatgpt-border bg-chatgpt-card shadow-chatgpt">
-            <div className="p-2 rounded-xl bg-chatgpt-green/10 text-chatgpt-green border border-chatgpt-green/20 w-fit mb-2.5">
+          <div className="p-4 rounded-lg border border-neutral-800 bg-[#181818]">
+            <div className="p-2 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 w-fit mb-2.5">
               <Play className="h-4 w-4" />
             </div>
             <h3 className="text-xs font-medium text-white">Request Flow Simulation</h3>
-            <p className="text-[11px] text-chatgpt-muted mt-1 leading-relaxed">
+            <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
               Trace request traversal across directed graph edges with animated packets and latency estimation.
             </p>
           </div>
