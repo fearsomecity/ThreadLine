@@ -11,24 +11,10 @@ const ICON_MAP = {
   Database,
 };
 
-const TEMPLATE_CARD_STYLES = {
-  blank: {
-    selected: 'bg-neutral-800/80 border-neutral-400 text-white ring-1 ring-neutral-400/40',
-    iconSelected: 'text-neutral-200',
-  },
-  '3-tier': {
-    selected: 'bg-indigo-500/10 border-indigo-400 text-white ring-1 ring-indigo-400/40',
-    iconSelected: 'text-indigo-400',
-  },
-  'event-driven': {
-    selected: 'bg-amber-500/10 border-amber-400 text-white ring-1 ring-amber-400/40',
-    iconSelected: 'text-amber-400',
-  },
-  cqrs: {
-    selected: 'bg-teal-500/10 border-teal-400 text-white ring-1 ring-teal-400/40',
-    iconSelected: 'text-teal-400',
-  },
-};
+// Clean matte monochrome card styling (white/neutral hover & selection across all templates)
+const CARD_ACTIVE_STYLE = 'bg-neutral-800/80 border-neutral-300 text-white ring-1 ring-neutral-400/30';
+const CARD_IDLE_STYLE = 'bg-neutral-900 border-neutral-800 hover:border-neutral-400 hover:bg-neutral-800/40';
+
 
 export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
   const [name, setName] = useState('');
@@ -100,23 +86,26 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
             {PROJECT_TEMPLATES.map((tmpl) => {
               const IconComp = ICON_MAP[tmpl.icon] || Layers;
               const isSelected = selectedTemplate === tmpl.id;
-              const style = TEMPLATE_CARD_STYLES[tmpl.id] || TEMPLATE_CARD_STYLES['3-tier'];
 
               return (
                 <div
                   key={tmpl.id}
                   onClick={() => setSelectedTemplate(tmpl.id)}
-                  className={`p-3 rounded-xl border cursor-pointer transition-all ${
-                    isSelected
-                      ? style.selected
-                      : 'bg-neutral-900 border-neutral-800 hover:border-neutral-700'
+                  className={`group p-3 rounded-xl border cursor-pointer transition-all duration-150 ${
+                    isSelected ? CARD_ACTIVE_STYLE : CARD_IDLE_STYLE
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <IconComp className={`h-3.5 w-3.5 ${isSelected ? style.iconSelected : 'text-neutral-500'}`} />
+                    <IconComp
+                      className={`h-3.5 w-3.5 transition-colors ${
+                        isSelected
+                          ? 'text-white'
+                          : 'text-neutral-500 group-hover:text-neutral-200'
+                      }`}
+                    />
                     <span className="font-medium text-xs text-white truncate">{tmpl.name}</span>
                   </div>
-                  <p className="text-[10px] text-neutral-400 line-clamp-2">
+                  <p className="text-[10px] text-neutral-400 group-hover:text-neutral-300 line-clamp-2 transition-colors">
                     {tmpl.description}
                   </p>
                 </div>
