@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Layers, LogIn, Sparkles, ArrowRight, Lock, Mail } from 'lucide-react';
+import { Layers, LogIn, Sparkles, Lock, Mail } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 
 export function LoginPage({ onLoginSuccess, onGoToRegister, onGoHome }) {
@@ -32,64 +32,61 @@ export function LoginPage({ onLoginSuccess, onGoToRegister, onGoHome }) {
   };
 
   return (
-    <div className="min-h-full bg-dark-950 flex items-center justify-center p-6 select-none">
-      <div className="w-full max-w-md">
+    <div className="min-h-full bg-chatgpt-main flex items-center justify-center p-6 select-none">
+      <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-6">
           <button
             onClick={onGoHome}
             className="inline-flex items-center gap-2 mb-2 focus:outline-none"
           >
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-brand-600 to-accent-cyan flex items-center justify-center shadow-glow">
-              <Layers className="h-5 w-5 text-white" />
+            <div className="h-8 w-8 rounded-xl bg-chatgpt-card border border-chatgpt-border flex items-center justify-center text-white shadow-sm">
+              <Layers className="h-4 w-4" />
             </div>
-            <span className="text-xl font-bold text-white tracking-tight">Threadline</span>
+            <span className="text-base font-medium text-white tracking-tight">Threadline</span>
           </button>
-          <p className="text-xs text-slate-400 font-mono">Sign in to your system design workspace</p>
+          <p className="text-xs text-chatgpt-dimmed font-mono">Sign in to your architecture workspace</p>
         </div>
 
         {/* Card */}
-        <div className="bg-dark-900 border border-dark-800 rounded-2xl p-6 shadow-2xl">
+        <div className="bg-chatgpt-card border border-chatgpt-border rounded-2xl p-6 shadow-chatgpt">
           {error && (
-            <div className="mb-4 p-3 rounded-lg bg-accent-rose/10 border border-accent-rose/30 text-accent-rose text-xs font-mono">
+            <div className="mb-4 p-2.5 rounded-xl bg-red-400/10 border border-red-400/25 text-red-300 text-xs font-mono">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
             <div>
-              <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">
-                Work Email
+              <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
+                Email
               </label>
               <div className="relative">
-                <Mail className="h-3.5 w-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="h-3.5 w-3.5 text-chatgpt-dimmed absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-dark-950 border border-dark-700 rounded-lg pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-brand-500 transition-colors font-mono"
+                  className="w-full bg-chatgpt-sidebar border border-chatgpt-border rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-white/30 transition-colors font-mono"
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed">
                   Password
                 </label>
-                <a href="#forgot" className="text-[11px] text-brand-400 hover:underline">
-                  Forgot?
-                </a>
               </div>
               <div className="relative">
-                <Lock className="h-3.5 w-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="h-3.5 w-3.5 text-chatgpt-dimmed absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-dark-950 border border-dark-700 rounded-lg pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-brand-500 transition-colors font-mono"
+                  className="w-full bg-chatgpt-sidebar border border-chatgpt-border rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-white/30 transition-colors font-mono"
                 />
               </div>
             </div>
@@ -105,11 +102,11 @@ export function LoginPage({ onLoginSuccess, onGoToRegister, onGoHome }) {
             </Button>
           </form>
 
-          <div className="relative my-6 text-center">
+          <div className="relative my-5 text-center">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-dark-800" />
+              <div className="w-full border-t border-white/[0.06]" />
             </div>
-            <span className="relative bg-dark-900 px-2 text-[10px] uppercase font-mono text-slate-500">
+            <span className="relative bg-chatgpt-card px-2 text-[9px] uppercase font-mono text-chatgpt-dimmed">
               Or quick test
             </span>
           </div>
@@ -123,11 +120,11 @@ export function LoginPage({ onLoginSuccess, onGoToRegister, onGoHome }) {
             One-Click Guest Demo Login
           </Button>
 
-          <div className="mt-6 text-center text-xs text-slate-400">
+          <div className="mt-5 text-center text-xs text-chatgpt-dimmed">
             Don't have an account?{' '}
             <button
               onClick={onGoToRegister}
-              className="text-brand-400 hover:text-brand-300 font-medium hover:underline"
+              className="text-white hover:underline font-medium"
             >
               Create one now
             </button>

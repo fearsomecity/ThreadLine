@@ -55,19 +55,19 @@ export function TopToolbar({
           {/* Autosave Status Pill */}
           <div className="flex items-center gap-1.5 text-xs font-mono pl-2 border-l border-white/[0.08]">
             {saveStatus === 'saved' && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/10 text-emerald-300 text-[10px]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-chatgpt-green/15 border border-chatgpt-green/30 text-chatgpt-green text-[10px] font-medium">
                 <CheckCircle2 className="h-2.5 w-2.5" />
                 <span>Saved</span>
               </span>
             )}
             {saveStatus === 'saving' && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.06] text-chatgpt-muted text-[10px]">
-                <CloudUpload className="h-2.5 w-2.5 animate-pulse" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/[0.06] text-chatgpt-muted text-[10px]">
+                <CloudUpload className="h-2.5 w-2.5 animate-pulse text-chatgpt-green" />
                 <span>Saving...</span>
               </span>
             )}
             {saveStatus === 'unsaved' && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/10 text-amber-300 text-[10px]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/10 text-amber-300 text-[10px]">
                 <span className="h-1 w-1 rounded-full bg-amber-400" />
                 <span>Unsaved</span>
               </span>
@@ -111,17 +111,17 @@ export function TopToolbar({
           onClick={onToggleAnalysis}
           className={`flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition-all ${
             analysisOpen
-              ? 'bg-white text-neutral-900 border-white shadow-sm'
+              ? 'bg-chatgpt-card text-white border-chatgpt-green/40 shadow-sm'
               : 'bg-white/[0.04] border-white/[0.08] text-chatgpt-text hover:bg-white/[0.08]'
           }`}
         >
-          <ShieldCheck className="h-3.5 w-3.5" />
+          <ShieldCheck className={`h-3.5 w-3.5 ${analysisOpen ? 'text-chatgpt-green' : 'text-chatgpt-muted'}`} />
           <span>Rules Analysis</span>
           {totalIssues > 0 && (
             <span
               className={`px-1.5 py-0.2 rounded-full text-[9px] font-mono ${
                 analysisOpen
-                  ? 'bg-neutral-900 text-white'
+                  ? 'bg-chatgpt-green text-white font-medium'
                   : 'bg-white/[0.1] text-chatgpt-text'
               }`}
             >
@@ -133,13 +133,13 @@ export function TopToolbar({
         {/* Simulate */}
         <button
           onClick={onSimulate}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition-all ${
+          className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full border text-xs font-medium transition-all ${
             isSimulating
-              ? 'bg-white text-neutral-900 border-white shadow-sm'
-              : 'bg-white/[0.04] border-white/[0.08] text-chatgpt-text hover:bg-white/[0.08]'
+              ? 'bg-chatgpt-green text-white border-chatgpt-green shadow-[0_0_12px_rgba(16,163,127,0.35)] animate-pulse'
+              : 'bg-white/[0.04] border-white/[0.08] text-white hover:bg-white/[0.08] hover:border-chatgpt-green/30'
           }`}
         >
-          <Play className="h-3 w-3" />
+          <Play className={`h-3 w-3 ${isSimulating ? 'text-white fill-white' : 'text-chatgpt-green fill-chatgpt-green'}`} />
           <span>{isSimulating ? 'Simulating...' : 'Simulate'}</span>
         </button>
 

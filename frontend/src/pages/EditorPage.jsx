@@ -150,7 +150,7 @@ export function EditorPage({ project, onBackToDashboard }) {
   };
 
   return (
-    <div className="h-[calc(100vh-3.5rem)] flex flex-col bg-dark-950 overflow-hidden select-none">
+    <div className="h-[calc(100vh-3.5rem)] flex flex-col bg-chatgpt-black overflow-hidden select-none">
       {/* Top Toolbar */}
       <TopToolbar
         projectName={projectName}

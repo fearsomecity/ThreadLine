@@ -45,7 +45,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-dark-950 text-slate-100 flex flex-col font-sans selection:bg-brand-500 selection:text-white">
+    <div className="min-h-screen bg-chatgpt-black text-chatgpt-text flex flex-col font-sans selection:bg-chatgpt-green/20 selection:text-white">
       {/* Universal Navbar */}
       <Navbar
         currentRoute={currentRoute}

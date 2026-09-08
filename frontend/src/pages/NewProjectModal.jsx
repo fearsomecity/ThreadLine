@@ -39,11 +39,11 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
       isOpen={isOpen}
       onClose={onClose}
       title="Create New Architecture Project"
-      maxWidth="max-w-xl"
+      maxWidth="max-w-lg"
     >
-      <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+      <form onSubmit={handleSubmit} className="space-y-4 text-xs select-none">
         <div>
-          <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
             Architecture Title
           </label>
           <input
@@ -52,12 +52,12 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
             placeholder="e.g. Distributed Video Transcoding Cluster"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-brand-500 font-medium"
+            className="w-full !bg-[#1a1a1a] border border-white/10 rounded-xl px-3 py-2 !text-white placeholder:text-chatgpt-dimmed focus:outline-none focus:border-chatgpt-green font-medium text-xs"
           />
         </div>
 
         <div>
-          <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
             System Description (Optional)
           </label>
           <textarea
@@ -65,16 +65,16 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
             placeholder="Brief purpose, high-availability targets, expected QPS..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full bg-dark-950 border border-dark-700 rounded-lg p-2.5 text-slate-300 focus:outline-none focus:border-brand-500 text-[11px]"
+            className="w-full !bg-[#1a1a1a] border border-white/10 rounded-xl p-2.5 !text-white placeholder:text-chatgpt-dimmed focus:outline-none focus:border-chatgpt-green text-xs font-mono"
           />
         </div>
 
         {/* Template Selector */}
         <div>
-          <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-2">
             Select Starting Template
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {PROJECT_TEMPLATES.map((tmpl) => {
               const IconComp = ICON_MAP[tmpl.icon] || Layers;
               const isSelected = selectedTemplate === tmpl.id;
@@ -83,17 +83,17 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
                 <div
                   key={tmpl.id}
                   onClick={() => setSelectedTemplate(tmpl.id)}
-                  className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                  className={`p-3 rounded-xl border cursor-pointer transition-all ${
                     isSelected
-                      ? 'bg-brand-600/10 border-brand-500 ring-1 ring-brand-500'
-                      : 'bg-dark-950/60 border-dark-800 hover:border-dark-700 hover:bg-dark-950'
+                      ? 'bg-chatgpt-green/10 border-chatgpt-green ring-1 ring-chatgpt-green/40 shadow-[0_0_12px_rgba(16,163,127,0.15)]'
+                      : 'bg-chatgpt-sidebar border-chatgpt-border hover:border-white/15 hover:bg-chatgpt-hover'
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <IconComp className={`h-4 w-4 ${isSelected ? 'text-brand-400' : 'text-slate-400'}`} />
-                    <span className="font-semibold text-white truncate">{tmpl.name}</span>
+                    <IconComp className={`h-3.5 w-3.5 ${isSelected ? 'text-chatgpt-green' : 'text-chatgpt-muted'}`} />
+                    <span className="font-medium text-xs text-white truncate">{tmpl.name}</span>
                   </div>
-                  <p className="text-[11px] text-slate-400 line-clamp-2">
+                  <p className="text-[10px] text-chatgpt-dimmed line-clamp-2">
                     {tmpl.description}
                   </p>
                 </div>
@@ -102,11 +102,11 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
           </div>
         </div>
 
-        <div className="pt-4 border-t border-dark-800 flex items-center justify-end gap-2">
+        <div className="pt-3 border-t border-chatgpt-border flex items-center justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="accent" type="submit" icon={Plus}>
+          <Button variant="gpt" type="submit" icon={Plus}>
             Initialize Architecture
           </Button>
         </div>

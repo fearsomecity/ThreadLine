@@ -19,27 +19,27 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-md' 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 select-none">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/70 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
       {/* Modal Card */}
       <div
-        className={`relative w-full ${maxWidth} rounded-xl bg-dark-900 border border-dark-700 shadow-2xl z-10 overflow-hidden transform transition-all`}
+        className={`relative w-full ${maxWidth} rounded-2xl bg-chatgpt-card border border-chatgpt-border shadow-chatgpt z-10 overflow-hidden`}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-dark-800">
-          <h3 className="text-base font-semibold text-white tracking-tight">{title}</h3>
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-chatgpt-border">
+          <h3 className="text-sm font-medium text-white tracking-tight">{title}</h3>
           <button
             onClick={onClose}
-            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-dark-800 transition-colors"
+            className="h-6 w-6 rounded-full text-chatgpt-dimmed hover:text-white hover:bg-chatgpt-hover flex items-center justify-center transition-colors"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
           </button>
         </div>
-        <div className="p-6">{children}</div>
+        <div className="p-5">{children}</div>
       </div>
     </div>
   );

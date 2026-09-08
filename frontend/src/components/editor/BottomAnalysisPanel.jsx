@@ -43,8 +43,8 @@ export function BottomAnalysisPanel({
       >
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
-            <ShieldAlert className="h-3.5 w-3.5 text-chatgpt-muted" />
-            <span className="text-[11px] font-mono font-medium uppercase tracking-wider text-chatgpt-text">
+            <ShieldAlert className="h-3.5 w-3.5 text-chatgpt-green" />
+            <span className="text-[11px] font-mono font-medium uppercase tracking-wider text-white">
               Rules Engine Analysis
             </span>
           </div>

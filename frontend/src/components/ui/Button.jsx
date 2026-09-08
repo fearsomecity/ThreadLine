@@ -16,9 +16,10 @@ export function Button({
 
   const variants = {
     primary: 'bg-white hover:bg-neutral-200 text-neutral-900 shadow-sm active:scale-[0.98]',
-    accent: 'bg-white hover:bg-neutral-200 text-neutral-900 shadow-sm active:scale-[0.98]',
+    gpt: 'bg-chatgpt-green hover:bg-chatgpt-greenHover text-white shadow-sm active:scale-[0.98]',
+    accent: 'bg-chatgpt-green hover:bg-chatgpt-greenHover text-white shadow-sm active:scale-[0.98]',
     secondary: 'bg-chatgpt-card hover:bg-chatgpt-hover text-chatgpt-text border border-chatgpt-border active:scale-[0.98]',
-    ghost: 'bg-transparent hover:bg-chatgpt-card text-chatgpt-muted hover:text-white',
+    ghost: 'bg-transparent hover:bg-chatgpt-hover text-chatgpt-muted hover:text-white',
     danger: 'bg-chatgpt-card hover:bg-chatgpt-hover text-red-400 border border-chatgpt-border hover:border-red-400/40 active:scale-[0.98]',
   };
 

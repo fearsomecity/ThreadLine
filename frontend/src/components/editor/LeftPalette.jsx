@@ -70,7 +70,7 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search..."
-                className="w-full bg-chatgpt-card border border-chatgpt-border rounded-full pl-7 pr-2.5 py-1 text-xs text-chatgpt-text placeholder:text-chatgpt-dimmed focus:outline-none focus:border-white/20 transition-colors font-mono"
+                className="w-full !bg-[#222222] !text-white border border-white/10 rounded-full pl-7 pr-2.5 py-1 text-xs placeholder:text-chatgpt-dimmed focus:outline-none focus:border-chatgpt-green transition-colors font-mono"
               />
             </div>
           </div>
@@ -87,9 +87,12 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
 
               return (
                 <div key={category.category}>
-                  <h4 className="text-[9px] font-mono text-chatgpt-dimmed uppercase tracking-wider mb-1 px-1">
-                    {category.category}
-                  </h4>
+                  <div className="flex items-center gap-1.5 px-1 mb-1">
+                    <span className="h-1 w-1 rounded-full bg-chatgpt-green/80" />
+                    <h4 className="text-[9px] font-mono text-chatgpt-dimmed uppercase tracking-wider">
+                      {category.category}
+                    </h4>
+                  </div>
                   <div className="space-y-1">
                     {filteredItems.map((item) => {
                       const IconComponent = ICON_MAP[item.icon] || Cpu;
@@ -100,14 +103,14 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
                           draggable
                           onDragStart={(e) => onDragStart(e, item.type, item.label)}
                           onClick={() => onAddComponent(item.type, item.label)}
-                          className="group flex items-start gap-2 p-1.5 rounded-xl border border-transparent hover:border-chatgpt-border hover:bg-chatgpt-card cursor-grab active:cursor-grabbing transition-colors"
+                          className="group flex items-start gap-2 p-1.5 rounded-xl border border-transparent hover:border-chatgpt-green/30 hover:bg-chatgpt-card cursor-grab active:cursor-grabbing transition-all"
                         >
-                          <div className="p-1 rounded-lg bg-white/[0.04] text-chatgpt-muted group-hover:text-white transition-colors shrink-0 mt-0.5">
+                          <div className="p-1 rounded-lg bg-white/[0.04] text-chatgpt-muted group-hover:text-chatgpt-green group-hover:bg-chatgpt-green/10 transition-colors shrink-0 mt-0.5">
                             <IconComponent className="h-3.5 w-3.5" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-medium text-chatgpt-text truncate">
+                              <span className="text-xs font-medium text-chatgpt-text group-hover:text-white truncate">
                                 {item.label}
                               </span>
                               <GripVertical className="h-3 w-3 text-chatgpt-dimmed opacity-0 group-hover:opacity-100 transition-opacity" />

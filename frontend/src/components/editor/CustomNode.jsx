@@ -62,9 +62,7 @@ export const CustomNode = memo(({ data, selected }) => {
           {/* Cylinder Body */}
           <div
             className={`-mt-2.5 pt-3 pb-2.5 px-3 rounded-b-2xl border border-t-0 bg-chatgpt-card shadow-chatgpt ${
-              selected
-                ? 'border-white ring-1 ring-white/20'
-                : hasWarning
+              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : hasWarning
                 ? 'border-red-400/60'
                 : 'border-white/10'
             }`}
@@ -112,7 +110,7 @@ export const CustomNode = memo(({ data, selected }) => {
 
           <div
             className={`rounded-2xl border bg-chatgpt-card p-3 shadow-chatgpt ${
-              selected ? 'border-white ring-1 ring-white/20' : 'border-white/10'
+              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
@@ -161,7 +159,7 @@ export const CustomNode = memo(({ data, selected }) => {
 
           <div
             className={`rounded-2xl border bg-chatgpt-card p-3 shadow-chatgpt ${
-              selected ? 'border-white ring-1 ring-white/20' : 'border-white/10'
+              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
@@ -215,9 +213,7 @@ export const CustomNode = memo(({ data, selected }) => {
             className={`rounded-2xl border bg-chatgpt-card p-3 shadow-chatgpt ${
               hasWarning
                 ? 'border-red-400/60'
-                : selected
-                ? 'border-white ring-1 ring-white/20'
-                : 'border-white/10'
+                : selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
@@ -262,7 +258,7 @@ export const CustomNode = memo(({ data, selected }) => {
 
           <div
             className={`rounded-full border bg-chatgpt-card px-3.5 py-2 shadow-chatgpt ${
-              selected ? 'border-white ring-1 ring-white/20' : 'border-white/10'
+              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
             }`}
           >
             <div className="flex items-center gap-2">
@@ -303,7 +299,7 @@ export const CustomNode = memo(({ data, selected }) => {
 
           <div
             className={`rounded-2xl border bg-chatgpt-card p-3 shadow-chatgpt ${
-              selected ? 'border-white ring-1 ring-white/20' : 'border-white/10'
+              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
             }`}
           >
             <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] mb-1.5">
@@ -340,7 +336,7 @@ export const CustomNode = memo(({ data, selected }) => {
 
           <div
             className={`rounded-2xl border bg-chatgpt-card p-3 shadow-chatgpt ${
-              selected ? 'border-white ring-1 ring-white/20' : 'border-white/10'
+              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
             }`}
           >
             <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] mb-1.5">
@@ -377,7 +373,7 @@ export const CustomNode = memo(({ data, selected }) => {
 
           <div
             className={`rounded-2xl border bg-chatgpt-card p-3 shadow-chatgpt ${
-              selected ? 'border-white ring-1 ring-white/20' : 'border-white/10'
+              selected ? 'border-chatgpt-green ring-2 ring-chatgpt-green/40 shadow-[0_0_16px_rgba(16,163,127,0.3)]' : 'border-white/10'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">

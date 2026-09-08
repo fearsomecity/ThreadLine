@@ -14,22 +14,22 @@ export function RightInspector({
   if (!selectedNode) {
     return (
       <aside className="my-2 mr-4 w-64 rounded-2xl border border-chatgpt-border bg-chatgpt-sidebar shadow-chatgpt flex flex-col items-center justify-center p-5 text-center select-none z-20 overflow-hidden">
-        <div className="h-9 w-9 rounded-full bg-chatgpt-card border border-chatgpt-border flex items-center justify-center text-chatgpt-dimmed mb-2">
+        <div className="h-9 w-9 rounded-full bg-chatgpt-green/10 border border-chatgpt-green/30 flex items-center justify-center text-chatgpt-green mb-2">
           <Sliders className="h-4 w-4" />
         </div>
-        <h3 className="text-xs font-medium text-chatgpt-text">No Selection</h3>
+        <h3 className="text-xs font-medium text-white">No Selection</h3>
         <p className="text-[11px] text-chatgpt-dimmed mt-1 max-w-[170px]">
           Click any component on the canvas to inspect its topology.
         </p>
 
-        <div className="mt-5 p-2 rounded-xl border border-chatgpt-border bg-chatgpt-card text-[10px] font-mono text-left w-full space-y-1 text-chatgpt-dimmed">
-          <div className="flex items-center gap-1.5 text-chatgpt-muted font-medium">
-            <Info className="h-3 w-3" />
+        <div className="mt-5 p-2.5 rounded-xl border border-white/[0.08] bg-chatgpt-card text-[10px] font-mono text-left w-full space-y-1.5 text-chatgpt-dimmed">
+          <div className="flex items-center gap-1.5 text-white font-medium">
+            <Info className="h-3 w-3 text-chatgpt-green" />
             <span>Shortcuts</span>
           </div>
-          <div><kbd className="px-1 rounded bg-chatgpt-sidebar text-chatgpt-text">Del</kbd> Delete node</div>
-          <div><kbd className="px-1 rounded bg-chatgpt-sidebar text-chatgpt-text">Ctrl+Z</kbd> Undo</div>
-          <div><kbd className="px-1 rounded bg-chatgpt-sidebar text-chatgpt-text">Space+Drag</kbd> Pan</div>
+          <div><kbd className="px-1 rounded bg-chatgpt-black text-chatgpt-text border border-white/10">Del</kbd> Delete node</div>
+          <div><kbd className="px-1 rounded bg-chatgpt-black text-chatgpt-text border border-white/10">Ctrl+Z</kbd> Undo</div>
+          <div><kbd className="px-1 rounded bg-chatgpt-black text-chatgpt-text border border-white/10">Space+Drag</kbd> Pan</div>
         </div>
       </aside>
     );
@@ -49,12 +49,12 @@ export function RightInspector({
       {/* Inspector Header */}
       <div className="h-10 border-b border-chatgpt-border px-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sliders className="h-3.5 w-3.5 text-chatgpt-muted" />
-          <span className="text-[11px] font-mono uppercase tracking-wider text-chatgpt-text font-medium">
+          <Sliders className="h-3.5 w-3.5 text-chatgpt-green" />
+          <span className="text-[11px] font-mono uppercase tracking-wider text-white font-medium">
             Inspector
           </span>
         </div>
-        <span className="px-2 py-0.2 rounded-full bg-chatgpt-card border border-chatgpt-border text-[9px] font-mono text-chatgpt-muted uppercase">
+        <span className="px-2 py-0.2 rounded-full bg-chatgpt-green/10 border border-chatgpt-green/30 text-[9px] font-mono text-chatgpt-green uppercase">
           {data.category || 'node'}
         </span>
       </div>

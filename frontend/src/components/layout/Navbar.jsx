@@ -4,21 +4,21 @@ import { Button } from '../ui/Button';
 
 export function Navbar({ currentRoute, setCurrentRoute, user, onOpenNewProject }) {
   return (
-    <header className="h-12 border-b border-chatgpt-border bg-chatgpt-sidebar px-4 flex items-center justify-between sticky top-0 z-40 select-none">
+    <header className="h-12 border-b border-chatgpt-border bg-chatgpt-black px-4 flex items-center justify-between sticky top-0 z-40 select-none">
       {/* Brand & Nav items */}
       <div className="flex items-center gap-5">
         <button
           onClick={() => setCurrentRoute('landing')}
           className="flex items-center gap-2 focus:outline-none group"
         >
-          <div className="h-7 w-7 rounded-lg bg-chatgpt-card border border-chatgpt-border flex items-center justify-center text-chatgpt-text group-hover:border-white/30 transition-colors">
+          <div className="h-7 w-7 rounded-lg bg-chatgpt-green/15 border border-chatgpt-green/30 flex items-center justify-center text-chatgpt-green group-hover:border-chatgpt-green transition-colors">
             <Layers className="h-3.5 w-3.5" />
           </div>
           <div className="flex items-center">
-            <span className="font-medium text-chatgpt-text text-xs tracking-tight group-hover:text-white transition-colors">
+            <span className="font-medium text-white text-xs tracking-tight group-hover:text-chatgpt-green transition-colors">
               Threadline
             </span>
-            <span className="ml-2 px-1.5 py-0.2 text-[9px] font-mono rounded-full bg-white/[0.06] border border-white/[0.08] text-chatgpt-muted">
+            <span className="ml-2 px-1.5 py-0.2 text-[9px] font-mono rounded-full bg-chatgpt-green/10 border border-chatgpt-green/20 text-chatgpt-green">
               v1.0
             </span>
           </div>
@@ -27,25 +27,25 @@ export function Navbar({ currentRoute, setCurrentRoute, user, onOpenNewProject }
         <nav className="hidden md:flex items-center gap-1 border-l border-white/[0.08] pl-4">
           <button
             onClick={() => setCurrentRoute('dashboard')}
-            className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 ${
+            className={`px-2.5 py-1 text-xs font-medium rounded-full transition-colors flex items-center gap-1.5 ${
               currentRoute === 'dashboard'
-                ? 'bg-chatgpt-card text-white border border-white/10'
+                ? 'bg-chatgpt-card text-white border border-chatgpt-green/40 shadow-sm'
                 : 'text-chatgpt-muted hover:text-white hover:bg-chatgpt-card'
             }`}
           >
-            <LayoutDashboard className="h-3.5 w-3.5 text-chatgpt-muted" />
+            <LayoutDashboard className={`h-3.5 w-3.5 ${currentRoute === 'dashboard' ? 'text-chatgpt-green' : 'text-chatgpt-muted'}`} />
             <span>Projects</span>
           </button>
 
           <button
             onClick={() => setCurrentRoute('editor')}
-            className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 ${
+            className={`px-2.5 py-1 text-xs font-medium rounded-full transition-colors flex items-center gap-1.5 ${
               currentRoute === 'editor'
-                ? 'bg-chatgpt-card text-white border border-white/10'
+                ? 'bg-chatgpt-card text-white border border-chatgpt-green/40 shadow-sm'
                 : 'text-chatgpt-muted hover:text-white hover:bg-chatgpt-card'
             }`}
           >
-            <Compass className="h-3.5 w-3.5 text-chatgpt-text" />
+            <Compass className={`h-3.5 w-3.5 ${currentRoute === 'editor' ? 'text-chatgpt-green' : 'text-chatgpt-text'}`} />
             <span>Visualizer</span>
           </button>
         </nav>
@@ -56,7 +56,7 @@ export function Navbar({ currentRoute, setCurrentRoute, user, onOpenNewProject }
         {currentRoute !== 'editor' && (
           <Button
             size="sm"
-            variant="primary"
+            variant="gpt"
             icon={Plus}
             onClick={onOpenNewProject}
           >

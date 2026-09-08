@@ -51,7 +51,7 @@ export function DashboardPage({
         </div>
 
         <Button
-          variant="primary"
+          variant="gpt"
           size="sm"
           icon={Plus}
           onClick={onOpenNewProject}
@@ -76,9 +76,9 @@ export function DashboardPage({
         <div className="p-3.5 rounded-2xl border border-chatgpt-border bg-chatgpt-card shadow-chatgpt">
           <div className="flex items-center justify-between text-[11px] text-chatgpt-dimmed font-mono mb-1">
             <span>VALIDATED HEALTHY</span>
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-chatgpt-green" />
           </div>
-          <div className="text-xl font-semibold text-white">
+          <div className="text-xl font-semibold text-chatgpt-green">
             {projects.filter((p) => p.status === 'healthy').length}
           </div>
           <div className="text-[11px] text-chatgpt-dimmed font-mono mt-0.5">
@@ -109,7 +109,7 @@ export function DashboardPage({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search..."
-            className="w-full bg-chatgpt-card border border-chatgpt-border rounded-full pl-8 pr-3 py-1.5 text-xs text-chatgpt-text placeholder:text-chatgpt-dimmed focus:outline-none focus:border-white/20 transition-colors font-mono"
+            className="w-full !bg-[#222222] !text-white border border-white/10 rounded-full pl-8 pr-3 py-1.5 text-xs placeholder:text-chatgpt-dimmed focus:outline-none focus:border-chatgpt-green transition-colors font-mono"
           />
         </div>
 
@@ -118,7 +118,7 @@ export function DashboardPage({
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1 rounded-full transition-colors ${
               statusFilter === 'all'
-                ? 'bg-white text-black font-medium'
+                ? 'bg-chatgpt-green text-white font-medium shadow-sm'
                 : 'text-chatgpt-muted hover:text-white'
             }`}
           >
@@ -128,7 +128,7 @@ export function DashboardPage({
             onClick={() => setStatusFilter('healthy')}
             className={`px-3 py-1 rounded-full transition-colors ${
               statusFilter === 'healthy'
-                ? 'bg-white text-black font-medium'
+                ? 'bg-chatgpt-green text-white font-medium shadow-sm'
                 : 'text-chatgpt-muted hover:text-white'
             }`}
           >
@@ -138,7 +138,7 @@ export function DashboardPage({
             onClick={() => setStatusFilter('warning')}
             className={`px-3 py-1 rounded-full transition-colors ${
               statusFilter === 'warning'
-                ? 'bg-white text-black font-medium'
+                ? 'bg-amber-400/20 text-amber-300 font-medium'
                 : 'text-chatgpt-muted hover:text-white'
             }`}
           >
@@ -148,7 +148,7 @@ export function DashboardPage({
             onClick={() => setStatusFilter('critical')}
             className={`px-3 py-1 rounded-full transition-colors ${
               statusFilter === 'critical'
-                ? 'bg-white text-black font-medium'
+                ? 'bg-red-400/20 text-red-300 font-medium'
                 : 'text-chatgpt-muted hover:text-white'
             }`}
           >
