@@ -11,6 +11,25 @@ const ICON_MAP = {
   Database,
 };
 
+const TEMPLATE_CARD_STYLES = {
+  blank: {
+    selected: 'bg-neutral-800/80 border-neutral-400 text-white ring-1 ring-neutral-400/40',
+    iconSelected: 'text-neutral-200',
+  },
+  '3-tier': {
+    selected: 'bg-indigo-500/10 border-indigo-400 text-white ring-1 ring-indigo-400/40',
+    iconSelected: 'text-indigo-400',
+  },
+  'event-driven': {
+    selected: 'bg-amber-500/10 border-amber-400 text-white ring-1 ring-amber-400/40',
+    iconSelected: 'text-amber-400',
+  },
+  cqrs: {
+    selected: 'bg-teal-500/10 border-teal-400 text-white ring-1 ring-teal-400/40',
+    iconSelected: 'text-teal-400',
+  },
+};
+
 export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -55,7 +74,7 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
             placeholder="e.g. Distributed Video Transcoding Cluster"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg px-3 py-2 !text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#e11d48] font-medium text-xs"
+            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg px-3 py-2 !text-white placeholder:text-neutral-500 focus:outline-none focus:border-neutral-500 font-medium text-xs"
           />
         </div>
 
@@ -68,7 +87,7 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
             placeholder="Brief purpose, high-availability targets, expected QPS..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg p-2.5 !text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#e11d48] text-xs font-sans"
+            className="w-full !bg-[#1c1c1c] border border-neutral-800 rounded-lg p-2.5 !text-white placeholder:text-neutral-500 focus:outline-none focus:border-neutral-500 text-xs font-sans"
           />
         </div>
 
@@ -81,6 +100,7 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
             {PROJECT_TEMPLATES.map((tmpl) => {
               const IconComp = ICON_MAP[tmpl.icon] || Layers;
               const isSelected = selectedTemplate === tmpl.id;
+              const style = TEMPLATE_CARD_STYLES[tmpl.id] || TEMPLATE_CARD_STYLES['3-tier'];
 
               return (
                 <div
@@ -88,12 +108,12 @@ export function NewProjectModal({ isOpen, onClose, onCreateProject }) {
                   onClick={() => setSelectedTemplate(tmpl.id)}
                   className={`p-3 rounded-xl border cursor-pointer transition-all ${
                     isSelected
-                      ? 'bg-rose-500/10 border-rose-500 ring-1 ring-rose-500/40 shadow-[0_0_12px_rgba(225,29,72,0.15)]'
+                      ? style.selected
                       : 'bg-neutral-900 border-neutral-800 hover:border-neutral-700'
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-1">
-                    <IconComp className={`h-3.5 w-3.5 ${isSelected ? 'text-rose-400' : 'text-neutral-400'}`} />
+                    <IconComp className={`h-3.5 w-3.5 ${isSelected ? style.iconSelected : 'text-neutral-500'}`} />
                     <span className="font-medium text-xs text-white truncate">{tmpl.name}</span>
                   </div>
                   <p className="text-[10px] text-neutral-400 line-clamp-2">

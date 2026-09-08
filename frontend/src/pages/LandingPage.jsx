@@ -50,7 +50,7 @@ export function LandingPage({ onLaunchEditor, onOpenDashboard }) {
       <section className="px-6 py-12 border-t border-neutral-800 bg-[#141414]">
         <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="p-4 rounded-lg border border-neutral-800 bg-[#181818]">
-            <div className="p-2 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 w-fit mb-2.5">
+            <div className="p-2 rounded-md bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 w-fit mb-2.5">
               <Layers className="h-4 w-4" />
             </div>
             <h3 className="text-xs font-medium text-white">System Design Canvas</h3>
@@ -60,7 +60,7 @@ export function LandingPage({ onLaunchEditor, onOpenDashboard }) {
           </div>
 
           <div className="p-4 rounded-lg border border-neutral-800 bg-[#181818]">
-            <div className="p-2 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 w-fit mb-2.5">
+            <div className="p-2 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 w-fit mb-2.5">
               <ShieldCheck className="h-4 w-4" />
             </div>
             <h3 className="text-xs font-medium text-white">Deterministic Validation</h3>
@@ -70,7 +70,7 @@ export function LandingPage({ onLaunchEditor, onOpenDashboard }) {
           </div>
 
           <div className="p-4 rounded-lg border border-neutral-800 bg-[#181818]">
-            <div className="p-2 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 w-fit mb-2.5">
+            <div className="p-2 rounded-md bg-teal-500/10 text-teal-400 border border-teal-500/20 w-fit mb-2.5">
               <Play className="h-4 w-4" />
             </div>
             <h3 className="text-xs font-medium text-white">Request Flow Simulation</h3>
