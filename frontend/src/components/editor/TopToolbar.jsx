@@ -5,7 +5,6 @@ import {
   Maximize2,
   Share2,
   ShieldCheck,
-  Play,
   ArrowLeft,
   Cloud,
   Check,
@@ -26,8 +25,6 @@ export function TopToolbar({
   onToggleAnalysis,
   analysisOpen,
   issuesCount = { critical: 0, warning: 0, info: 0 },
-  onSimulate,
-  isSimulating = false,
   onBackToDashboard,
 }) {
   const totalIssues = issuesCount.critical + issuesCount.warning + issuesCount.info;
@@ -137,21 +134,6 @@ export function TopToolbar({
             </span>
           )}
         </button>
-
-        {/* Simulate */}
-        <button
-          onClick={onSimulate}
-          title="Simulate request flow"
-          className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-            isSimulating
-              ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
-              : 'bg-white hover:bg-neutral-200 text-neutral-900 shadow-sm'
-          }`}
-        >
-          <Play className={`h-3 w-3 ${isSimulating ? 'text-amber-300 fill-amber-300' : 'text-neutral-900 fill-neutral-900'}`} />
-          <span className="hidden sm:inline">{isSimulating ? 'Simulating...' : 'Simulate'}</span>
-        </button>
-
         {/* Share */}
         <button
           onClick={onOpenShare}

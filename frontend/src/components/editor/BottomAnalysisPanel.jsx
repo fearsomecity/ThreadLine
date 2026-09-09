@@ -8,15 +8,20 @@ import {
   ChevronUp,
   Wrench,
   Eye,
-  XCircle,
+  EyeOff,
+  Check,
+  RotateCcw,
 } from 'lucide-react';
 
 export function BottomAnalysisPanel({
   isOpen,
   onToggle,
   findings = [],
+  ignoredCount = 0,
+  onRestoreIgnored,
   onSelectFindingNode,
   onDismissFinding,
+  onApplyFix,
 }) {
   const [filterSeverity, setFilterSeverity] = useState('all');
 
@@ -61,6 +66,20 @@ export function BottomAnalysisPanel({
               <span className="text-neutral-500">
                 {infoCount} suggestions
               </span>
+            )}
+            {ignoredCount > 0 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRestoreIgnored?.();
+                }}
+                className="flex items-center gap-1 px-2 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-[10px] text-neutral-300 transition-colors border border-neutral-700"
+                title="Restore all ignored warnings"
+              >
+                <RotateCcw className="h-2.5 w-2.5 text-neutral-400" />
+                <span>{ignoredCount} ignored (Restore)</span>
+              </button>
             )}
           </div>
         </div>
@@ -174,29 +193,50 @@ export function BottomAnalysisPanel({
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2 mt-2 text-xs text-neutral-300 bg-[#121212] border border-neutral-800 p-2 rounded-md">
-                          <Wrench className="h-3.5 w-3.5 text-[#10a37f] shrink-0" />
-                          <span>Fix: {finding.suggestedFix}</span>
+                        {/* Recommended Solution Box */}
+                        <div className="flex items-start gap-2 mt-2.5 text-xs text-neutral-200 bg-black/60 border border-neutral-800 p-2.5 rounded-lg">
+                          <Wrench className="h-3.5 w-3.5 text-[#10a37f] shrink-0 mt-0.5" />
+                          <div className="flex-1 leading-relaxed">
+                            <span className="text-[#10a37f] font-semibold mr-1.5">Recommended Solution:</span>
+                            <span className="text-neutral-300">{finding.suggestedFix}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
+                      {onApplyFix && (
+                        <button
+                          type="button"
+                          onClick={() => onApplyFix(finding)}
+                          className="px-2.5 py-1 rounded-md bg-[#10a37f] hover:bg-[#0e8e6e] text-white text-xs font-semibold transition-colors flex items-center gap-1 shadow-sm"
+                          title="Apply recommended fix automatically"
+                        >
+                          <Check className="h-3 w-3" />
+                          <span>Apply Fix</span>
+                        </button>
+                      )}
+
                       {finding.relatedNodeIds && finding.relatedNodeIds.length > 0 && (
                         <button
+                          type="button"
                           onClick={() => onSelectFindingNode(finding.relatedNodeIds[0])}
                           className="px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-white text-xs font-medium transition-colors flex items-center gap-1.5"
+                          title="Focus component on canvas"
                         >
                           <Eye className="h-3 w-3" />
                           <span>Focus</span>
                         </button>
                       )}
+
                       <button
+                        type="button"
                         onClick={() => onDismissFinding(finding.id)}
-                        title="Dismiss"
-                        className="h-6 w-6 rounded-md text-neutral-500 hover:text-white hover:bg-neutral-800 flex items-center justify-center transition-colors"
+                        title="Ignore this warning"
+                        className="px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-300 hover:text-white text-xs font-medium transition-colors flex items-center gap-1.5"
                       >
-                        <XCircle className="h-3.5 w-3.5" />
+                        <EyeOff className="h-3 w-3 text-neutral-400" />
+                        <span>Ignore</span>
                       </button>
                     </div>
                   </div>

@@ -3,7 +3,6 @@ import {
   ReactFlow,
   Background,
   Controls,
-  MiniMap,
   addEdge,
   BackgroundVariant,
 } from '@xyflow/react';
@@ -13,19 +12,6 @@ import { PlusCircle } from 'lucide-react';
 
 const nodeTypes = {
   customNode: CustomNode,
-};
-
-const MINIMAP_COLORS = {
-  database: '#818cf8',
-  cache: '#fb923c',
-  queue: '#fcd34d',
-  gateway: '#c084fc',
-  cdn: '#5eead4',
-  client: '#d4d4d8',
-  storage: '#38bdf8',
-  compute: '#f43f5e',
-  microservice: '#f43f5e',
-  worker: '#fde047',
 };
 
 export function CenterCanvas({
@@ -38,7 +24,6 @@ export function CenterCanvas({
   onSelectNode,
   reactFlowInstance,
   setReactFlowInstance,
-  isSimulating = false,
 }) {
   const reactFlowWrapper = useRef(null);
 
@@ -79,17 +64,48 @@ export function CenterCanvas({
       });
 
       const defaultTech = {
-        database: 'PostgreSQL 16',
-        cache: 'Redis 7',
-        queue: 'Apache Kafka',
-        gateway: 'Kong Gateway',
-        cdn: 'Cloudflare Edge',
+        // Edge & Ingress
         client: 'Web / Mobile Client',
-        storage: 'AWS S3',
-        worker: 'Go Background Worker',
+        dns: 'Route 53 / Cloudflare DNS',
+        cdn: 'Cloudflare Edge CDN',
+        waf: 'Cloudflare WAF / AWS WAF',
+        gateway: 'Kong / Envoy Gateway',
+        loadbalancer: 'AWS ALB / NGINX Plus',
+        websocket: 'Socket.io / AWS API GW WS',
+
+        // Compute & Orchestration
         compute: 'Node.js Express',
-        microservice: 'Node.js Express',
+        microservice: 'Go Microservice',
+        serverless: 'AWS Lambda (Node/Python)',
+        k8s: 'Kubernetes (EKS)',
+        graphql: 'Apollo GraphQL Federation',
+        worker: 'Temporal / Celery Worker',
+        ai: 'OpenAI / Claude / vLLM',
+
+        // Data & State
+        database: 'PostgreSQL 16',
+        nosql: 'MongoDB Atlas',
+        cache: 'Redis 7 Cluster',
+        vectordb: 'Pinecone / Milvus',
+        storage: 'AWS S3 Glacier',
+        analytics: 'ClickHouse / Snowflake',
+        search: 'Elasticsearch 8',
+        timeseries: 'TimescaleDB / InfluxDB',
+
+        // Messaging & Streaming
+        queue: 'RabbitMQ / SQS',
+        streaming: 'Apache Kafka / Redpanda',
+        notification: 'Twilio / Firebase FCM',
+
+        // Security & Observability
+        auth: 'Auth0 / Clerk OIDC',
+        observability: 'Datadog / OpenTelemetry',
+        vault: 'HashiCorp Vault / AWS KMS',
       };
+
+      const isDatastore = ['database', 'nosql', 'storage', 'timeseries'].includes(type);
+      const isStatelessLarge = type === 'client';
+      const isServerless = type === 'serverless';
 
       const newNode = {
         id: `node_${Date.now()}`,
@@ -99,9 +115,9 @@ export function CenterCanvas({
           label: label || 'New Component',
           type,
           category: type,
-          instances: type === 'database' ? 1 : type === 'client' ? 5000 : 2,
+          instances: isDatastore ? 1 : isStatelessLarge ? 5000 : isServerless ? 100 : 2,
           technology: defaultTech[type] || 'Standard',
-          rateLimited: type === 'gateway',
+          rateLimited: type === 'gateway' || type === 'waf',
         },
       };
 
@@ -141,14 +157,7 @@ export function CenterCanvas({
       <ReactFlow
         style={{ width: '100%', height: '100%' }}
         nodes={nodes}
-        edges={edges.map((edge) => ({
-          ...edge,
-          animated: isSimulating ? true : edge.animated,
-          style: {
-            stroke: isSimulating ? '#fbbf24' : '#616161',
-            strokeWidth: isSimulating ? 2 : 1.5,
-          },
-        }))}
+        edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
@@ -161,6 +170,7 @@ export function CenterCanvas({
         fitView
         deleteKeyCode={['Backspace', 'Delete']}
         className="touch-none"
+        proOptions={{ hideAttribution: true }}
       >
         <Background
           variant={BackgroundVariant.Dots}
@@ -169,14 +179,6 @@ export function CenterCanvas({
           color="#2e2e2e"
         />
         <Controls showInteractive={false} />
-        <MiniMap
-          nodeColor={(node) => {
-            const type = node.data?.type || node.data?.category || 'microservice';
-            return MINIMAP_COLORS[type] || '#71717a';
-          }}
-          maskColor="rgba(18, 18, 18, 0.85)"
-          className="!bottom-4 !right-4 !bg-[#141414] !border !border-neutral-800"
-        />
       </ReactFlow>
     </div>
   );

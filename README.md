@@ -1,7 +1,7 @@
 # Threadline 🧵
 
 > **A Developer-First Distributed System Visualizer & Architecture Validation Platform**  
-> Build, validate, simulate, and share distributed system topologies using structured schemas, deterministic reliability rules, and interactive canvas simulation.
+> Build, validate, and share distributed system topologies using structured schemas and deterministic reliability rules.
 
 ---
 
@@ -12,7 +12,6 @@
 Unlike generic diagram tools, Threadline understands distributed system semantics:
 - **Versioned Architecture Schemas**: Diagrams are serialized to typed JSON (`schemaVersion: 1`) allowing version migrations, imports, and exports.
 - **Deterministic Rules Engine**: Real-time static analysis detecting Single Points of Failure (SPOFs), missing caching tiers on high-read paths, unshielded public endpoints, and cascading synchronous latency bottlenecks.
-- **Request Flow Simulation**: Graph pathing visualizer demonstrating request life cycles and packet transit through services.
 - **Read-Only Sharing**: Secure read-only tokens for team reviews and portfolio showcases.
 
 ---

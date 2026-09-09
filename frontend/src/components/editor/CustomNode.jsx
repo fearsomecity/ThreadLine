@@ -13,52 +13,88 @@ import {
   AlertCircle,
   Network,
   Cog,
+  Radio,
+  ShieldCheck,
+  GitFork,
+  Sparkles,
+  Boxes,
+  Workflow,
+  Brain,
+  BarChart3,
+  Search,
+  Waves,
+  Bell,
+  KeyRound,
+  Activity,
+  Lock,
+  Wifi,
+  Bot,
+  Clock,
 } from 'lucide-react';
 
+export const NODE_ICONS = {
+  // Edge & Ingress
+  client: Globe,
+  dns: Radio,
+  cdn: Zap,
+  waf: ShieldCheck,
+  gateway: Network,
+  loadbalancer: GitFork,
+  websocket: Wifi,
+
+  // Compute & Orchestration
+  compute: Cpu,
+  microservice: Cpu,
+  serverless: Sparkles,
+  k8s: Boxes,
+  graphql: Workflow,
+  worker: Cog,
+  ai: Bot,
+
+  // Data & State
+  database: Database,
+  nosql: Layers,
+  cache: Flame,
+  vectordb: Brain,
+  storage: HardDrive,
+  analytics: BarChart3,
+  search: Search,
+  timeseries: Clock,
+
+  // Messaging & Streaming
+  queue: MessageSquare,
+  streaming: Waves,
+  notification: Bell,
+
+  // Security & Observability
+  auth: KeyRound,
+  observability: Activity,
+  vault: Lock,
+};
+
 export const COMPONENT_THEMES = {
-  database: {
-    name: 'Database',
-    bg: 'bg-[#181824]',
-    border: 'border-indigo-500/30',
-    selectedBorder: 'border-indigo-400 ring-1 ring-indigo-400/50',
-    accentText: 'text-indigo-300',
-    iconColor: 'text-indigo-400',
-    subtleBorder: 'border-indigo-500/20',
-    dot: 'bg-indigo-400',
-    handle: '!bg-[#1a1a2e] !border-indigo-400/60',
+  // Edge & Ingress
+  client: {
+    name: 'Client',
+    bg: 'bg-[#1c1c20]',
+    border: 'border-zinc-500/30',
+    selectedBorder: 'border-zinc-300 ring-1 ring-zinc-300/50',
+    accentText: 'text-zinc-300',
+    iconColor: 'text-zinc-300',
+    subtleBorder: 'border-zinc-500/20',
+    dot: 'bg-zinc-400',
+    handle: '!bg-[#27272e] !border-zinc-400/60',
   },
-  cache: {
-    name: 'Cache',
-    bg: 'bg-[#221a16]',
-    border: 'border-orange-500/30',
-    selectedBorder: 'border-orange-400 ring-1 ring-orange-400/50',
-    accentText: 'text-orange-300',
-    iconColor: 'text-orange-400',
-    subtleBorder: 'border-orange-500/20',
-    dot: 'bg-orange-400',
-    handle: '!bg-[#2b1f1a] !border-orange-400/60',
-  },
-  queue: {
-    name: 'Queue',
-    bg: 'bg-[#221e14]',
-    border: 'border-amber-500/30',
-    selectedBorder: 'border-amber-400 ring-1 ring-amber-400/50',
-    accentText: 'text-amber-300',
-    iconColor: 'text-amber-400',
-    subtleBorder: 'border-amber-500/20',
-    dot: 'bg-amber-400',
-    handle: '!bg-[#2b2518] !border-amber-400/60',
-  },
-  gateway: {
-    name: 'Gateway',
-    bg: 'bg-[#1e1726]',
-    border: 'border-purple-500/30',
-    selectedBorder: 'border-purple-400 ring-1 ring-purple-400/50',
-    accentText: 'text-purple-300',
-    iconColor: 'text-purple-400',
-    subtleBorder: 'border-purple-500/20',
-    dot: 'bg-purple-400',
-    handle: '!bg-[#261c33] !border-purple-400/60',
+  dns: {
+    name: 'DNS',
+    bg: 'bg-[#121c22]',
+    border: 'border-cyan-500/30',
+    selectedBorder: 'border-cyan-400 ring-1 ring-cyan-400/50',
+    accentText: 'text-cyan-300',
+    iconColor: 'text-cyan-400',
+    subtleBorder: 'border-cyan-500/20',
+    dot: 'bg-cyan-400',
+    handle: '!bg-[#14232c] !border-cyan-400/60',
   },
   cdn: {
     name: 'Edge CDN',
@@ -71,30 +107,54 @@ export const COMPONENT_THEMES = {
     dot: 'bg-teal-400',
     handle: '!bg-[#192b2a] !border-teal-400/60',
   },
-  client: {
-    name: 'Client',
-    bg: 'bg-[#1c1c20]',
-    border: 'border-zinc-500/30',
-    selectedBorder: 'border-zinc-300 ring-1 ring-zinc-300/50',
-    accentText: 'text-zinc-300',
-    iconColor: 'text-zinc-300',
-    subtleBorder: 'border-zinc-500/20',
-    dot: 'bg-zinc-400',
-    handle: '!bg-[#27272e] !border-zinc-400/60',
+  waf: {
+    name: 'WAF',
+    bg: 'bg-[#12201a]',
+    border: 'border-emerald-500/30',
+    selectedBorder: 'border-emerald-400 ring-1 ring-emerald-400/50',
+    accentText: 'text-emerald-300',
+    iconColor: 'text-emerald-400',
+    subtleBorder: 'border-emerald-500/20',
+    dot: 'bg-emerald-400',
+    handle: '!bg-[#162920] !border-emerald-400/60',
   },
-  storage: {
-    name: 'Storage',
-    bg: 'bg-[#151a22]',
+  gateway: {
+    name: 'API Gateway',
+    bg: 'bg-[#1e1726]',
+    border: 'border-purple-500/30',
+    selectedBorder: 'border-purple-400 ring-1 ring-purple-400/50',
+    accentText: 'text-purple-300',
+    iconColor: 'text-purple-400',
+    subtleBorder: 'border-purple-500/20',
+    dot: 'bg-purple-400',
+    handle: '!bg-[#261c33] !border-purple-400/60',
+  },
+  loadbalancer: {
+    name: 'Load Balancer',
+    bg: 'bg-[#131b26]',
+    border: 'border-blue-500/30',
+    selectedBorder: 'border-blue-400 ring-1 ring-blue-400/50',
+    accentText: 'text-blue-300',
+    iconColor: 'text-blue-400',
+    subtleBorder: 'border-blue-500/20',
+    dot: 'bg-blue-400',
+    handle: '!bg-[#172538] !border-blue-400/60',
+  },
+  websocket: {
+    name: 'WebSocket',
+    bg: 'bg-[#141b24]',
     border: 'border-sky-500/30',
     selectedBorder: 'border-sky-400 ring-1 ring-sky-400/50',
     accentText: 'text-sky-300',
     iconColor: 'text-sky-400',
     subtleBorder: 'border-sky-500/20',
     dot: 'bg-sky-400',
-    handle: '!bg-[#1b222c] !border-sky-400/60',
+    handle: '!bg-[#182332] !border-sky-400/60',
   },
+
+  // Compute & Orchestration
   compute: {
-    name: 'Service',
+    name: 'Microservice',
     bg: 'bg-[#221519]',
     border: 'border-rose-500/30',
     selectedBorder: 'border-rose-400 ring-1 ring-rose-400/50',
@@ -105,7 +165,7 @@ export const COMPONENT_THEMES = {
     handle: '!bg-[#2b181d] !border-rose-400/60',
   },
   microservice: {
-    name: 'Service',
+    name: 'Microservice',
     bg: 'bg-[#221519]',
     border: 'border-rose-500/30',
     selectedBorder: 'border-rose-400 ring-1 ring-rose-400/50',
@@ -114,6 +174,39 @@ export const COMPONENT_THEMES = {
     subtleBorder: 'border-rose-500/20',
     dot: 'bg-rose-400',
     handle: '!bg-[#2b181d] !border-rose-400/60',
+  },
+  serverless: {
+    name: 'Serverless',
+    bg: 'bg-[#221c12]',
+    border: 'border-amber-500/30',
+    selectedBorder: 'border-amber-400 ring-1 ring-amber-400/50',
+    accentText: 'text-amber-300',
+    iconColor: 'text-amber-400',
+    subtleBorder: 'border-amber-500/20',
+    dot: 'bg-amber-400',
+    handle: '!bg-[#2d2315] !border-amber-400/60',
+  },
+  k8s: {
+    name: 'Kubernetes',
+    bg: 'bg-[#171926]',
+    border: 'border-indigo-500/30',
+    selectedBorder: 'border-indigo-400 ring-1 ring-indigo-400/50',
+    accentText: 'text-indigo-300',
+    iconColor: 'text-indigo-400',
+    subtleBorder: 'border-indigo-500/20',
+    dot: 'bg-indigo-400',
+    handle: '!bg-[#1f2238] !border-indigo-400/60',
+  },
+  graphql: {
+    name: 'GraphQL / BFF',
+    bg: 'bg-[#23151f]',
+    border: 'border-pink-500/30',
+    selectedBorder: 'border-pink-400 ring-1 ring-pink-400/50',
+    accentText: 'text-pink-300',
+    iconColor: 'text-pink-400',
+    subtleBorder: 'border-pink-500/20',
+    dot: 'bg-pink-400',
+    handle: '!bg-[#301a2a] !border-pink-400/60',
   },
   worker: {
     name: 'Worker',
@@ -126,6 +219,177 @@ export const COMPONENT_THEMES = {
     dot: 'bg-yellow-400',
     handle: '!bg-[#2a261d] !border-yellow-400/60',
   },
+  ai: {
+    name: 'AI / LLM',
+    bg: 'bg-[#13221c]',
+    border: 'border-emerald-500/30',
+    selectedBorder: 'border-emerald-400 ring-1 ring-emerald-400/50',
+    accentText: 'text-emerald-300',
+    iconColor: 'text-emerald-400',
+    subtleBorder: 'border-emerald-500/20',
+    dot: 'bg-emerald-400',
+    handle: '!bg-[#172e25] !border-emerald-400/60',
+  },
+
+  // Data & State
+  database: {
+    name: 'Database',
+    bg: 'bg-[#181824]',
+    border: 'border-indigo-500/30',
+    selectedBorder: 'border-indigo-400 ring-1 ring-indigo-400/50',
+    accentText: 'text-indigo-300',
+    iconColor: 'text-indigo-400',
+    subtleBorder: 'border-indigo-500/20',
+    dot: 'bg-indigo-400',
+    handle: '!bg-[#1a1a2e] !border-indigo-400/60',
+  },
+  nosql: {
+    name: 'NoSQL DB',
+    bg: 'bg-[#132119]',
+    border: 'border-emerald-500/30',
+    selectedBorder: 'border-emerald-400 ring-1 ring-emerald-400/50',
+    accentText: 'text-emerald-300',
+    iconColor: 'text-emerald-400',
+    subtleBorder: 'border-emerald-500/20',
+    dot: 'bg-emerald-400',
+    handle: '!bg-[#172b20] !border-emerald-400/60',
+  },
+  cache: {
+    name: 'Cache',
+    bg: 'bg-[#221a16]',
+    border: 'border-orange-500/30',
+    selectedBorder: 'border-orange-400 ring-1 ring-orange-400/50',
+    accentText: 'text-orange-300',
+    iconColor: 'text-orange-400',
+    subtleBorder: 'border-orange-500/20',
+    dot: 'bg-orange-400',
+    handle: '!bg-[#2b1f1a] !border-orange-400/60',
+  },
+  vectordb: {
+    name: 'Vector DB',
+    bg: 'bg-[#1c1626]',
+    border: 'border-violet-500/30',
+    selectedBorder: 'border-violet-400 ring-1 ring-violet-400/50',
+    accentText: 'text-violet-300',
+    iconColor: 'text-violet-400',
+    subtleBorder: 'border-violet-500/20',
+    dot: 'bg-violet-400',
+    handle: '!bg-[#261d36] !border-violet-400/60',
+  },
+  storage: {
+    name: 'Storage',
+    bg: 'bg-[#151a22]',
+    border: 'border-sky-500/30',
+    selectedBorder: 'border-sky-400 ring-1 ring-sky-400/50',
+    accentText: 'text-sky-300',
+    iconColor: 'text-sky-400',
+    subtleBorder: 'border-sky-500/20',
+    dot: 'bg-sky-400',
+    handle: '!bg-[#1b222c] !border-sky-400/60',
+  },
+  analytics: {
+    name: 'Analytics / OLAP',
+    bg: 'bg-[#131f21]',
+    border: 'border-teal-500/30',
+    selectedBorder: 'border-teal-400 ring-1 ring-teal-400/50',
+    accentText: 'text-teal-300',
+    iconColor: 'text-teal-400',
+    subtleBorder: 'border-teal-500/20',
+    dot: 'bg-teal-400',
+    handle: '!bg-[#18292c] !border-teal-400/60',
+  },
+  search: {
+    name: 'Search Engine',
+    bg: 'bg-[#221524]',
+    border: 'border-fuchsia-500/30',
+    selectedBorder: 'border-fuchsia-400 ring-1 ring-fuchsia-400/50',
+    accentText: 'text-fuchsia-300',
+    iconColor: 'text-fuchsia-400',
+    subtleBorder: 'border-fuchsia-500/20',
+    dot: 'bg-fuchsia-400',
+    handle: '!bg-[#2e1a31] !border-fuchsia-400/60',
+  },
+  timeseries: {
+    name: 'Time-Series DB',
+    bg: 'bg-[#121f24]',
+    border: 'border-cyan-500/30',
+    selectedBorder: 'border-cyan-400 ring-1 ring-cyan-400/50',
+    accentText: 'text-cyan-300',
+    iconColor: 'text-cyan-400',
+    subtleBorder: 'border-cyan-500/20',
+    dot: 'bg-cyan-400',
+    handle: '!bg-[#162b32] !border-cyan-400/60',
+  },
+
+  // Messaging & Streaming
+  queue: {
+    name: 'Queue',
+    bg: 'bg-[#221e14]',
+    border: 'border-amber-500/30',
+    selectedBorder: 'border-amber-400 ring-1 ring-amber-400/50',
+    accentText: 'text-amber-300',
+    iconColor: 'text-amber-400',
+    subtleBorder: 'border-amber-500/20',
+    dot: 'bg-amber-400',
+    handle: '!bg-[#2b2518] !border-amber-400/60',
+  },
+  streaming: {
+    name: 'Event Stream',
+    bg: 'bg-[#111f24]',
+    border: 'border-cyan-500/30',
+    selectedBorder: 'border-cyan-400 ring-1 ring-cyan-400/50',
+    accentText: 'text-cyan-300',
+    iconColor: 'text-cyan-400',
+    subtleBorder: 'border-cyan-500/20',
+    dot: 'bg-cyan-400',
+    handle: '!bg-[#162a32] !border-cyan-400/60',
+  },
+  notification: {
+    name: 'Notifications',
+    bg: 'bg-[#241517]',
+    border: 'border-red-500/30',
+    selectedBorder: 'border-red-400 ring-1 ring-red-400/50',
+    accentText: 'text-red-300',
+    iconColor: 'text-red-400',
+    subtleBorder: 'border-red-500/20',
+    dot: 'bg-red-400',
+    handle: '!bg-[#331a1d] !border-red-400/60',
+  },
+
+  // Security & Observability
+  auth: {
+    name: 'Auth / IAM',
+    bg: 'bg-[#221f13]',
+    border: 'border-yellow-500/30',
+    selectedBorder: 'border-yellow-400 ring-1 ring-yellow-400/50',
+    accentText: 'text-yellow-300',
+    iconColor: 'text-yellow-400',
+    subtleBorder: 'border-yellow-500/20',
+    dot: 'bg-yellow-400',
+    handle: '!bg-[#2d2816] !border-yellow-400/60',
+  },
+  observability: {
+    name: 'APM / Observability',
+    bg: 'bg-[#192212]',
+    border: 'border-lime-500/30',
+    selectedBorder: 'border-lime-400 ring-1 ring-lime-400/50',
+    accentText: 'text-lime-300',
+    iconColor: 'text-lime-400',
+    subtleBorder: 'border-lime-500/20',
+    dot: 'bg-lime-400',
+    handle: '!bg-[#222e17] !border-lime-400/60',
+  },
+  vault: {
+    name: 'Secrets / Vault',
+    bg: 'bg-[#221a12]',
+    border: 'border-amber-500/30',
+    selectedBorder: 'border-amber-400 ring-1 ring-amber-400/50',
+    accentText: 'text-amber-300',
+    iconColor: 'text-amber-400',
+    subtleBorder: 'border-amber-500/20',
+    dot: 'bg-amber-400',
+    handle: '!bg-[#2d2115] !border-amber-400/60',
+  },
 };
 
 export const CustomNode = memo(({ data, selected }) => {
@@ -134,400 +398,192 @@ export const CustomNode = memo(({ data, selected }) => {
   const instances = data.instances || 1;
   const hasWarning = data.hasWarning;
   const theme = COMPONENT_THEMES[type] || COMPONENT_THEMES.microservice;
+  const IconComponent = NODE_ICONS[type] || Cpu;
 
-  // Render node body based on architectural component type
-  switch (type) {
-    // 1. DATABASE: Matte Slate-Indigo Architectural Cylinder
-    case 'database':
-      return (
+  // 1. DATABASE CYLINDER DESIGN
+  if (type === 'database') {
+    return (
+      <div
+        className={`relative w-44 select-none transition-all duration-150 ${
+          selected ? 'scale-[1.01]' : ''
+        }`}
+      >
+        <Handle
+          type="target"
+          position={Position.Left}
+          className={`!w-2 !h-2 ${theme.handle} !-left-1`}
+        />
+        <Handle
+          type="source"
+          position={Position.Right}
+          className={`!w-2 !h-2 ${theme.handle} !-right-1`}
+        />
+
+        {/* Cylinder Top Cap */}
         <div
-          className={`relative w-44 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.01]' : ''
-          }`}
+          className={`h-4 w-full rounded-[50%] border ${
+            selected
+              ? 'border-indigo-400 bg-[#242436]'
+              : hasWarning
+              ? 'border-red-500/80 bg-[#221a22]'
+              : `${theme.border} bg-[#202030]`
+          } flex items-center justify-center relative z-10`}
         >
-          <Handle
-            type="target"
-            position={Position.Left}
-            className={`!w-2 !h-2 ${theme.handle} !-left-1`}
-          />
-          <Handle
-            type="source"
-            position={Position.Right}
-            className={`!w-2 !h-2 ${theme.handle} !-right-1`}
-          />
-
-          {/* Cylinder Top Cap */}
-          <div
-            className={`h-4 w-full rounded-[50%] border ${
-              selected
-                ? 'border-indigo-400 bg-[#242436]'
-                : hasWarning
-                ? 'border-red-500/80 bg-[#221a22]'
-                : `${theme.border} bg-[#202030]`
-            } flex items-center justify-center relative z-10`}
-          >
-            <div className="flex items-center gap-1.5">
-              <Database className={`h-3 w-3 ${theme.iconColor}`} />
-              <span className={`text-[11px] font-medium ${theme.accentText}`}>
-                Database
-              </span>
-              {hasWarning && <AlertCircle className="h-3 w-3 text-red-400" />}
-            </div>
-          </div>
-
-          {/* Cylinder Body */}
-          <div
-            className={`-mt-2 pt-3 pb-2 px-3 rounded-b-lg border border-t-0 ${theme.bg} ${
-              selected
-                ? theme.selectedBorder
-                : hasWarning
-                ? 'border-red-500/60'
-                : theme.border
-            }`}
-          >
-            <div className="font-medium text-xs text-white truncate text-center pt-1" title={label}>
-              {label}
-            </div>
-
-            <div className={`flex items-center justify-between text-[11px] text-neutral-400 mt-2 pt-1.5 border-t ${theme.subtleBorder}`}>
-              <span className="truncate">{data.technology || 'PostgreSQL'}</span>
-              <span className="text-neutral-400">
-                {instances} {instances > 1 ? 'nodes' : 'node'}
-              </span>
-            </div>
+          <div className="flex items-center gap-1.5">
+            <Database className={`h-3 w-3 ${theme.iconColor}`} />
+            <span className={`text-[11px] font-medium ${theme.accentText}`}>
+              Database
+            </span>
+            {hasWarning && <AlertCircle className="h-3 w-3 text-red-400" />}
           </div>
         </div>
-      );
 
-    // 2. QUEUE: Matte Amber / Warm Ochre
-    case 'queue':
-      return (
+        {/* Cylinder Body */}
         <div
-          className={`relative w-44 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.01]' : ''
+          className={`-mt-2 pt-3 pb-2 px-3 rounded-b-lg border border-t-0 ${theme.bg} ${
+            selected
+              ? theme.selectedBorder
+              : hasWarning
+              ? 'border-red-500/60 ring-1 ring-red-500/40'
+              : theme.border
           }`}
         >
-          <Handle
-            type="target"
-            position={Position.Left}
-            className={`!w-2 !h-2 ${theme.handle} !-left-1`}
-          />
-          <Handle
-            type="source"
-            position={Position.Right}
-            className={`!w-2 !h-2 ${theme.handle} !-right-1`}
-          />
+          <div className="font-medium text-xs text-white truncate text-center pt-1" title={label}>
+            {label}
+          </div>
 
-          <div
-            className={`rounded-lg border ${theme.bg} p-3 ${
-              selected ? theme.selectedBorder : theme.border
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1.5">
-              <div className={`flex items-center gap-1.5 ${theme.accentText}`}>
-                <MessageSquare className={`h-3.5 w-3.5 ${theme.iconColor}`} />
-                <span className="text-xs font-medium">Queue</span>
-              </div>
-              <span className="text-[11px] text-neutral-400">{instances}p</span>
-            </div>
-
-            {/* Subtle FIFO slots indicator */}
-            <div className="flex items-center gap-1 my-1.5 py-1 px-2 rounded bg-[#17140e] border border-amber-500/20">
-              <div className="h-1.5 w-2 rounded-sm bg-amber-400/80" />
-              <div className="h-1.5 w-2 rounded-sm bg-amber-400/50" />
-              <div className="h-1.5 w-2 rounded-sm bg-amber-400/25" />
-              <div className="flex-1 text-[10px] text-right text-amber-300/70 font-medium">FIFO</div>
-            </div>
-
-            <div className="font-medium text-xs text-white truncate text-center" title={label}>
-              {label}
-            </div>
+          <div className={`flex items-center justify-between text-[11px] text-neutral-400 mt-2 pt-1.5 border-t ${theme.subtleBorder}`}>
+            <span className="truncate">{data.technology || 'PostgreSQL'}</span>
+            <span className="text-neutral-400">
+              {instances} {instances > 1 ? 'nodes' : 'node'}
+            </span>
           </div>
         </div>
-      );
-
-    // 3. GATEWAY: Matte Purple / Plum
-    case 'gateway':
-      return (
-        <div
-          className={`relative w-44 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.01]' : ''
-          }`}
-        >
-          <Handle
-            type="target"
-            position={Position.Left}
-            className={`!w-2 !h-2 ${theme.handle} !-left-1`}
-          />
-          <Handle
-            type="source"
-            position={Position.Right}
-            className={`!w-2 !h-2 ${theme.handle} !-right-1`}
-          />
-
-          <div
-            className={`rounded-lg border ${theme.bg} p-3 ${
-              selected ? theme.selectedBorder : theme.border
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1.5">
-              <div className={`flex items-center gap-1.5 ${theme.accentText}`}>
-                <Network className={`h-3.5 w-3.5 ${theme.iconColor}`} />
-                <span className="text-xs font-medium">Gateway</span>
-              </div>
-              {data.rateLimited && (
-                <Shield className="h-3.5 w-3.5 text-purple-300" title="Rate Limited" />
-              )}
-            </div>
-
-            <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
-              {label}
-            </div>
-
-            <div className={`flex items-center justify-between text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t ${theme.subtleBorder}`}>
-              <span className="truncate">{data.technology || 'Envoy'}</span>
-              <span>{instances}x</span>
-            </div>
-          </div>
-        </div>
-      );
-
-    // 4. CACHE: Matte Warm Terracotta / Burnt Peach
-    case 'cache':
-      return (
-        <div
-          className={`relative w-44 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.01]' : ''
-          }`}
-        >
-          <Handle
-            type="target"
-            position={Position.Left}
-            className={`!w-2 !h-2 ${theme.handle} !-left-1`}
-          />
-          <Handle
-            type="source"
-            position={Position.Right}
-            className={`!w-2 !h-2 ${theme.handle} !-right-1`}
-          />
-
-          <div
-            className={`rounded-lg border ${theme.bg} p-3 ${
-              hasWarning
-                ? 'border-red-500/60'
-                : selected ? theme.selectedBorder : theme.border
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1.5">
-              <div className={`flex items-center gap-1.5 ${theme.accentText}`}>
-                <Flame className={`h-3.5 w-3.5 ${theme.iconColor}`} />
-                <span className="text-xs font-medium">Cache</span>
-              </div>
-              <span className="text-[10px] text-orange-300/80 font-medium">&lt;1ms</span>
-            </div>
-
-            <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
-              {label}
-            </div>
-
-            <div className={`flex items-center justify-between text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t ${theme.subtleBorder}`}>
-              <span className="truncate">{data.technology || 'Redis'}</span>
-              <span>{instances}x</span>
-            </div>
-          </div>
-        </div>
-      );
-
-    // 5. CLIENT: Matte Cool Titanium / Platinum
-    case 'client':
-      return (
-        <div
-          className={`relative w-40 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.01]' : ''
-          }`}
-        >
-          <Handle
-            type="source"
-            position={Position.Right}
-            className={`!w-2 !h-2 ${theme.handle} !-right-1`}
-          />
-
-          <div
-            className={`rounded-lg border ${theme.bg} p-3 ${
-              selected ? theme.selectedBorder : theme.border
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <Globe className={`h-4 w-4 ${theme.iconColor} shrink-0`} />
-              <div className="min-w-0 flex-1">
-                <div className={`text-[10px] font-medium ${theme.accentText}`}>Client</div>
-                <div className="font-medium text-xs text-white truncate" title={label}>
-                  {label}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-
-    // 6. CDN / EDGE: Matte Soft Teal / Verdigris
-    case 'cdn':
-      return (
-        <div
-          className={`relative w-40 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.01]' : ''
-          }`}
-        >
-          <Handle
-            type="target"
-            position={Position.Left}
-            className={`!w-2 !h-2 ${theme.handle} !-left-1`}
-          />
-          <Handle
-            type="source"
-            position={Position.Right}
-            className={`!w-2 !h-2 ${theme.handle} !-right-1`}
-          />
-
-          <div
-            className={`rounded-lg border ${theme.bg} p-3 ${
-              selected ? theme.selectedBorder : theme.border
-            }`}
-          >
-            <div className={`flex items-center gap-1.5 ${theme.accentText} mb-1.5`}>
-              <Zap className={`h-3.5 w-3.5 ${theme.iconColor}`} />
-              <span className="text-xs font-medium">Edge CDN</span>
-            </div>
-            <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
-              {label}
-            </div>
-          </div>
-        </div>
-      );
-
-    // 7. OBJECT STORAGE: Matte Dusky Rose / Mauve
-    case 'storage':
-      return (
-        <div
-          className={`relative w-40 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.01]' : ''
-          }`}
-        >
-          <Handle
-            type="target"
-            position={Position.Left}
-            className={`!w-2 !h-2 ${theme.handle} !-left-1`}
-          />
-          <Handle
-            type="source"
-            position={Position.Right}
-            className={`!w-2 !h-2 ${theme.handle} !-right-1`}
-          />
-
-          <div
-            className={`rounded-lg border ${theme.bg} p-3 ${
-              selected ? theme.selectedBorder : theme.border
-            }`}
-          >
-            <div className={`flex items-center gap-1.5 ${theme.accentText} mb-1.5`}>
-              <HardDrive className={`h-3.5 w-3.5 ${theme.iconColor}`} />
-              <span className="text-xs font-medium">Storage</span>
-            </div>
-            <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
-              {label}
-            </div>
-          </div>
-        </div>
-      );
-
-    // 8. BACKGROUND WORKER: Matte Warm Bronze
-    case 'worker':
-      return (
-        <div
-          className={`relative w-44 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.01]' : ''
-          }`}
-        >
-          <Handle
-            type="target"
-            position={Position.Left}
-            className={`!w-2 !h-2 ${theme.handle} !-left-1`}
-          />
-          <Handle
-            type="source"
-            position={Position.Right}
-            className={`!w-2 !h-2 ${theme.handle} !-right-1`}
-          />
-
-          <div
-            className={`rounded-lg border ${theme.bg} p-3 ${
-              selected ? theme.selectedBorder : theme.border
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1.5">
-              <div className={`flex items-center gap-1.5 ${theme.accentText}`}>
-                <Cog className={`h-3.5 w-3.5 ${theme.iconColor}`} />
-                <span className="text-xs font-medium">Worker</span>
-              </div>
-              <span className={`h-1.5 w-1.5 rounded-full ${theme.dot}`} />
-            </div>
-
-            <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
-              {label}
-            </div>
-
-            <div className={`flex items-center justify-between text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t ${theme.subtleBorder}`}>
-              <span className="truncate">{data.technology || 'Async Queue'}</span>
-              <span>{instances}x</span>
-            </div>
-          </div>
-        </div>
-      );
-
-    // 9. COMPUTE / MICROSERVICE (Default): Matte Eucalyptus / Sage
-    default:
-      return (
-        <div
-          className={`relative w-44 select-none transition-all duration-150 ${
-            selected ? 'scale-[1.01]' : ''
-          }`}
-        >
-          <Handle
-            type="target"
-            position={Position.Left}
-            className={`!w-2 !h-2 ${theme.handle} !-left-1`}
-          />
-          <Handle
-            type="source"
-            position={Position.Right}
-            className={`!w-2 !h-2 ${theme.handle} !-right-1`}
-          />
-
-          <div
-            className={`rounded-lg border ${theme.bg} p-3 ${
-              selected ? theme.selectedBorder : theme.border
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1.5">
-              <div className={`flex items-center gap-1.5 ${theme.accentText}`}>
-                <Cpu className={`h-3.5 w-3.5 ${theme.iconColor}`} />
-                <span className="text-xs font-medium">Service</span>
-              </div>
-              <span className={`h-1.5 w-1.5 rounded-full ${theme.dot}`} />
-            </div>
-
-            <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
-              {label}
-            </div>
-
-            <div className={`flex items-center justify-between text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t ${theme.subtleBorder}`}>
-              <span className="truncate">{data.technology || 'Node / Go'}</span>
-              <span>{instances}x</span>
-            </div>
-          </div>
-        </div>
-      );
+      </div>
+    );
   }
+
+  // 2. QUEUE & EVENT STREAMING FIFO SLOTS DESIGN
+  if (type === 'queue' || type === 'streaming') {
+    return (
+      <div
+        className={`relative w-44 select-none transition-all duration-150 ${
+          selected ? 'scale-[1.01]' : ''
+        }`}
+      >
+        <Handle
+          type="target"
+          position={Position.Left}
+          className={`!w-2 !h-2 ${theme.handle} !-left-1`}
+        />
+        <Handle
+          type="source"
+          position={Position.Right}
+          className={`!w-2 !h-2 ${theme.handle} !-right-1`}
+        />
+
+        <div
+          className={`rounded-lg border ${theme.bg} p-3 ${
+            selected
+              ? theme.selectedBorder
+              : hasWarning
+              ? 'border-red-500/60 ring-1 ring-red-500/40'
+              : theme.border
+          }`}
+        >
+          <div className="flex items-center justify-between mb-1.5">
+            <div className={`flex items-center gap-1.5 ${theme.accentText}`}>
+              <IconComponent className={`h-3.5 w-3.5 ${theme.iconColor}`} />
+              <span className="text-xs font-medium">{theme.name}</span>
+            </div>
+            {hasWarning ? (
+              <AlertCircle className="h-3 w-3 text-red-400" />
+            ) : (
+              <span className="text-[11px] text-neutral-400">{instances}p</span>
+            )}
+          </div>
+
+          {/* FIFO/Stream slots indicator */}
+          <div className="flex items-center gap-1 my-1.5 py-1 px-2 rounded bg-black/40 border border-white/5">
+            <div className={`h-1.5 w-2 rounded-sm ${theme.dot}`} />
+            <div className={`h-1.5 w-2 rounded-sm ${theme.dot} opacity-60`} />
+            <div className={`h-1.5 w-2 rounded-sm ${theme.dot} opacity-30`} />
+            <div className={`flex-1 text-[10px] text-right font-mono ${theme.accentText}`}>
+              {type === 'streaming' ? 'LOG STREAM' : 'FIFO'}
+            </div>
+          </div>
+
+          <div className="font-medium text-xs text-white truncate text-center" title={label}>
+            {label}
+          </div>
+
+          <div className={`flex items-center justify-between text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t ${theme.subtleBorder}`}>
+            <span className="truncate">{data.technology || (type === 'streaming' ? 'Kafka' : 'RabbitMQ')}</span>
+            <span>{instances}x</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 3. UNIFIED ARCHITECTURAL COMPONENT DESIGN (Edge, Compute, Storage, AI, Security)
+  return (
+    <div
+      className={`relative w-44 select-none transition-all duration-150 ${
+        selected ? 'scale-[1.01]' : ''
+      }`}
+    >
+      <Handle
+        type="target"
+        position={Position.Left}
+        className={`!w-2 !h-2 ${theme.handle} !-left-1`}
+      />
+      <Handle
+        type="source"
+        position={Position.Right}
+        className={`!w-2 !h-2 ${theme.handle} !-right-1`}
+      />
+
+      <div
+        className={`rounded-lg border ${theme.bg} p-3 ${
+          selected
+            ? theme.selectedBorder
+            : hasWarning
+            ? 'border-red-500/60 ring-1 ring-red-500/40'
+            : theme.border
+        }`}
+      >
+        {/* Component Header with Icon and Category */}
+        <div className="flex items-center justify-between mb-1.5">
+          <div className={`flex items-center gap-1.5 ${theme.accentText}`}>
+            <IconComponent className={`h-3.5 w-3.5 ${theme.iconColor}`} />
+            <span className="text-xs font-medium">{theme.name}</span>
+          </div>
+
+          <div className="flex items-center gap-1">
+            {hasWarning && <AlertCircle className="h-3 w-3 text-red-400" title="Reliability Warning" />}
+            {data.rateLimited && (
+              <Shield className="h-3 w-3 text-purple-300" title="Rate Limited" />
+            )}
+            {!hasWarning && !data.rateLimited && (
+              <span className={`h-1.5 w-1.5 rounded-full ${theme.dot}`} />
+            )}
+          </div>
+        </div>
+
+        {/* Component Label */}
+        <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
+          {label}
+        </div>
+
+        {/* Component Footer with Technology & Specs */}
+        <div className={`flex items-center justify-between text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t ${theme.subtleBorder}`}>
+          <span className="truncate">{data.technology || 'Standard'}</span>
+          <span>{type === 'client' ? `${instances}` : `${instances}x`}</span>
+        </div>
+      </div>
+    </div>
+  );
 });
 
 CustomNode.displayName = 'CustomNode';

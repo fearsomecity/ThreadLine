@@ -203,29 +203,52 @@ export const PALETTE_CATEGORIES = [
     category: 'Edge & Ingress',
     items: [
       { type: 'client', label: 'Client / Browser', icon: 'Globe', desc: 'Web apps, mobile clients, IoT devices' },
+      { type: 'dns', label: 'DNS & Traffic Director', icon: 'Radio', desc: 'Geo-routing, latency-based routing, health checks' },
       { type: 'cdn', label: 'CDN Edge', icon: 'Zap', desc: 'Edge caching, DDoS mitigation, SSL termination' },
-      { type: 'gateway', label: 'API Gateway / LB', icon: 'Network', desc: 'Reverse proxy, routing, rate limiting' },
+      { type: 'waf', label: 'WAF & Security Shield', icon: 'ShieldCheck', desc: 'Web application firewall, rate limit, bot protection' },
+      { type: 'gateway', label: 'API Gateway', icon: 'Network', desc: 'Reverse proxy, auth validation, routing' },
+      { type: 'loadbalancer', label: 'Load Balancer (L4/L7)', icon: 'GitFork', desc: 'High availability traffic distributor (ALB, NGINX)' },
+      { type: 'websocket', label: 'WebSocket / Realtime', icon: 'Wifi', desc: 'Bi-directional persistent connections & push' },
     ],
   },
   {
-    category: 'Compute & Processing',
+    category: 'Compute & Orchestration',
     items: [
       { type: 'compute', label: 'Microservice', icon: 'Cpu', desc: 'Stateless application service (Go, Node, Java)' },
+      { type: 'serverless', label: 'Serverless Function', icon: 'Sparkles', desc: 'Event-driven FaaS (AWS Lambda, Cloud Run)' },
+      { type: 'k8s', label: 'Kubernetes Cluster', icon: 'Boxes', desc: 'Container orchestration, pods, service mesh' },
+      { type: 'graphql', label: 'GraphQL / BFF Gateway', icon: 'Workflow', desc: 'Backend-for-Frontend schema aggregation' },
       { type: 'worker', label: 'Background Worker', icon: 'Cog', desc: 'Asynchronous task runner, job processor' },
+      { type: 'ai', label: 'AI Model / LLM Inference', icon: 'Bot', desc: 'Generative AI API & fine-tuned LLM inference' },
     ],
   },
   {
     category: 'Data & State',
     items: [
-      { type: 'database', label: 'Relational Database', icon: 'Database', desc: 'ACID storage (PostgreSQL, MySQL)' },
+      { type: 'database', label: 'Relational Database', icon: 'Database', desc: 'ACID storage (PostgreSQL, MySQL, CockroachDB)' },
+      { type: 'nosql', label: 'NoSQL / Document DB', icon: 'Layers', desc: 'Flexible schema datastore (MongoDB, DynamoDB)' },
       { type: 'cache', label: 'In-Memory Cache', icon: 'Flame', desc: 'Sub-millisecond reads (Redis, Memcached)' },
-      { type: 'storage', label: 'Object Storage', icon: 'HardDrive', desc: 'Blob storage for assets (S3, GCS)' },
+      { type: 'vectordb', label: 'Vector AI Database', icon: 'Brain', desc: 'Embedding search for LLM & RAG (Pinecone, Milvus)' },
+      { type: 'storage', label: 'Object Storage', icon: 'HardDrive', desc: 'Blob storage for assets (S3, GCS, MinIO)' },
+      { type: 'analytics', label: 'Data Warehouse / OLAP', icon: 'BarChart3', desc: 'Analytical queries (ClickHouse, Snowflake, BigQuery)' },
+      { type: 'search', label: 'Search Engine', icon: 'Search', desc: 'Full-text search & indexing (Elasticsearch, OpenSearch)' },
+      { type: 'timeseries', label: 'Time-Series Database', icon: 'Clock', desc: 'Metrics & IoT sensor logs (InfluxDB, TimescaleDB)' },
     ],
   },
   {
-    category: 'Messaging & Async',
+    category: 'Messaging & Streaming',
     items: [
-      { type: 'queue', label: 'Message Queue / PubSub', icon: 'MessageSquare', desc: 'Decoupled event pipeline (Kafka, RabbitMQ)' },
+      { type: 'queue', label: 'Message Queue', icon: 'MessageSquare', desc: 'FIFO buffer & decoupled tasks (RabbitMQ, SQS)' },
+      { type: 'streaming', label: 'Event Streaming', icon: 'Waves', desc: 'High-throughput event log (Apache Kafka, Kinesis)' },
+      { type: 'notification', label: 'Notification Hub', icon: 'Bell', desc: 'Push notifications, SMS, emails (Firebase, Twilio)' },
+    ],
+  },
+  {
+    category: 'Security & Observability',
+    items: [
+      { type: 'auth', label: 'Auth & Identity (IAM)', icon: 'KeyRound', desc: 'OIDC, JWT authentication (Auth0, Clerk, Cognito)' },
+      { type: 'observability', label: 'APM & Observability', icon: 'Activity', desc: 'Distributed tracing & metrics (Datadog, Prometheus)' },
+      { type: 'vault', label: 'Secrets & Key Vault', icon: 'Lock', desc: 'Encryption key management & secrets (Vault, KMS)' },
     ],
   },
 ];

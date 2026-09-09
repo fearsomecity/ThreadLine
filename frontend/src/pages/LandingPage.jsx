@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   Layers,
   ShieldCheck,
-  Play,
+  Share2,
   ArrowRight,
   Github,
   Linkedin,
@@ -64,7 +64,7 @@ export function LandingPage({
 
         <p className="mt-5 text-sm md:text-base text-neutral-300 max-w-lg leading-relaxed drop-shadow-sm">
           Design microservices, databases, caches, and queues on an infinite canvas.
-          Validate architectures against deterministic reliability rules and simulate request flows.
+          Validate architectures against deterministic reliability rules and distributed system best practices.
         </p>
 
         {/* Action CTAs */}
@@ -125,8 +125,8 @@ export function LandingPage({
             <span className="text-[11px] text-neutral-400 mt-0.5">Automated architecture audit</span>
           </div>
           <div className="flex flex-col items-center">
-            <span className="text-xs font-semibold text-neutral-200 tracking-wide">Packet Simulation</span>
-            <span className="text-[11px] text-neutral-400 mt-0.5">Real-time latency tracer</span>
+            <span className="text-xs font-semibold text-neutral-200 tracking-wide">Topology Sharing</span>
+            <span className="text-[11px] text-neutral-400 mt-0.5">Read-only team tokens</span>
           </div>
         </div>
       </section>
@@ -157,11 +157,11 @@ export function LandingPage({
 
           <div className="p-4 rounded-xl border border-neutral-800/90 bg-neutral-900/60 backdrop-blur-sm hover:border-neutral-700/80 transition-all duration-200">
             <div className="p-2 rounded-md bg-teal-500/10 text-teal-400 border border-teal-500/20 w-fit mb-2.5">
-              <Play className="h-4 w-4" />
+              <Share2 className="h-4 w-4" />
             </div>
-            <h3 className="text-xs font-medium text-white">Request Flow Simulation</h3>
+            <h3 className="text-xs font-medium text-white">Shareable Architecture</h3>
             <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-              Trace request traversal across directed graph edges with animated packets and latency estimation.
+              Share diagrams with team members and reviewers using secure read-only links and versioned schemas.
             </p>
           </div>
         </div>

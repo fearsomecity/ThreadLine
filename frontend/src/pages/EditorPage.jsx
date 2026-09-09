@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { useNodesState, useEdgesState } from '@xyflow/react';
 import { TopToolbar } from '../components/editor/TopToolbar';
 import { LeftPalette } from '../components/editor/LeftPalette';
@@ -6,10 +6,10 @@ import { CenterCanvas } from '../components/editor/CenterCanvas';
 import { RightInspector } from '../components/editor/RightInspector';
 import { BottomAnalysisPanel } from '../components/editor/BottomAnalysisPanel';
 import { ShareModal } from '../components/editor/ShareModal';
+import { analyzeArchitecture } from '../services/rulesEngine';
 import {
   INITIAL_SAMPLE_NODES,
   INITIAL_SAMPLE_EDGES,
-  SAMPLE_RULES_FINDINGS,
 } from '../mock/sampleData';
 import { projectsApi } from '../services/projectsApi';
 
@@ -29,9 +29,14 @@ export function EditorPage({ project, onBackToDashboard }) {
   );
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
-  const [isSimulating, setIsSimulating] = useState(false);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
-  const [findings, setFindings] = useState(project?.findings || []);
+  const [dismissedFindingIds, setDismissedFindingIds] = useState(new Set());
+
+  // Real-time deterministic reliability rules engine evaluation
+  const findings = useMemo(() => {
+    const raw = analyzeArchitecture(nodes, edges);
+    return raw.filter((f) => !dismissedFindingIds.has(f.id));
+  }, [nodes, edges, dismissedFindingIds]);
 
   // Synchronize when active project changes
   useEffect(() => {
@@ -41,12 +46,12 @@ export function EditorPage({ project, onBackToDashboard }) {
       const pEdges = project.diagram?.edges || project.edges || [];
       setNodes(pNodes);
       setEdges(pEdges);
-      setFindings(project.findings || []);
+      setDismissedFindingIds(new Set());
     } else {
       setProjectName('Untitled Architecture');
       setNodes([]);
       setEdges([]);
-      setFindings([]);
+      setDismissedFindingIds(new Set());
     }
   }, [project, setNodes, setEdges]);
 
@@ -116,17 +121,48 @@ export function EditorPage({ project, onBackToDashboard }) {
   // Add node from Left Palette click
   const handleAddComponent = (type, label) => {
     const defaultTech = {
-      database: 'PostgreSQL 16',
-      cache: 'Redis 7',
-      queue: 'Apache Kafka',
-      gateway: 'Kong Gateway',
-      cdn: 'Cloudflare Edge',
+      // Edge & Ingress
       client: 'Web / Mobile Client',
-      storage: 'AWS S3',
-      worker: 'Go Background Worker',
+      dns: 'Route 53 / Cloudflare DNS',
+      cdn: 'Cloudflare Edge CDN',
+      waf: 'Cloudflare WAF / AWS WAF',
+      gateway: 'Kong / Envoy Gateway',
+      loadbalancer: 'AWS ALB / NGINX Plus',
+      websocket: 'Socket.io / AWS API GW WS',
+
+      // Compute & Orchestration
       compute: 'Node.js Express',
-      microservice: 'Node.js Express',
+      microservice: 'Go Microservice',
+      serverless: 'AWS Lambda (Node/Python)',
+      k8s: 'Kubernetes (EKS)',
+      graphql: 'Apollo GraphQL Federation',
+      worker: 'Temporal / Celery Worker',
+      ai: 'OpenAI / Claude / vLLM',
+
+      // Data & State
+      database: 'PostgreSQL 16',
+      nosql: 'MongoDB Atlas',
+      cache: 'Redis 7 Cluster',
+      vectordb: 'Pinecone / Milvus',
+      storage: 'AWS S3 Glacier',
+      analytics: 'ClickHouse / Snowflake',
+      search: 'Elasticsearch 8',
+      timeseries: 'TimescaleDB / InfluxDB',
+
+      // Messaging & Streaming
+      queue: 'RabbitMQ / SQS',
+      streaming: 'Apache Kafka / Redpanda',
+      notification: 'Twilio / Firebase FCM',
+
+      // Security & Observability
+      auth: 'Auth0 / Clerk OIDC',
+      observability: 'Datadog / OpenTelemetry',
+      vault: 'HashiCorp Vault / AWS KMS',
     };
+
+    const isDatastore = ['database', 'nosql', 'storage', 'timeseries'].includes(type);
+    const isStatelessLarge = type === 'client';
+    const isServerless = type === 'serverless';
 
     const newNode = {
       id: `node_${Date.now()}`,
@@ -140,8 +176,8 @@ export function EditorPage({ project, onBackToDashboard }) {
         type: type,
         category: type,
         technology: defaultTech[type] || 'Standard',
-        instances: type === 'database' ? 1 : type === 'client' ? 5000 : 2,
-        rateLimited: type === 'gateway',
+        instances: isDatastore ? 1 : isStatelessLarge ? 5000 : isServerless ? 100 : 2,
+        rateLimited: type === 'gateway' || type === 'waf',
       },
     };
     setNodes((nds) => [...nds, newNode]);
@@ -186,15 +222,42 @@ export function EditorPage({ project, onBackToDashboard }) {
     }
   };
 
-  // Dismiss finding locally
+  // Ignore/Dismiss finding locally so user can customize freely
   const handleDismissFinding = (findingId) => {
-    setFindings((prev) => prev.filter((f) => f.id !== findingId));
+    setDismissedFindingIds((prev) => new Set([...prev, findingId]));
   };
 
-  // Toggle request simulation
-  const handleSimulate = () => {
-    setIsSimulating((prev) => !prev);
-  };
+  // Restore all ignored warnings
+  const handleRestoreIgnored = useCallback(() => {
+    setDismissedFindingIds(new Set());
+  }, []);
+
+  // One-click apply recommended fix
+  const handleApplyFix = useCallback(
+    (finding) => {
+      if (!finding.relatedNodeIds || finding.relatedNodeIds.length === 0) return;
+      const targetNodeId = finding.relatedNodeIds[0];
+
+      if (finding.ruleId === 'SPOF_DATABASE' || finding.ruleId === 'SINGLE_INSTANCE_COMPUTE') {
+        setNodes((nds) =>
+          nds.map((n) =>
+            n.id === targetNodeId ? { ...n, data: { ...n.data, instances: 2 } } : n
+          )
+        );
+        setSaveStatus('unsaved');
+      } else if (finding.ruleId === 'UNSHIELDED_INGRESS_RATE_LIMIT') {
+        setNodes((nds) =>
+          nds.map((n) =>
+            n.id === targetNodeId ? { ...n, data: { ...n.data, rateLimited: true } } : n
+          )
+        );
+        setSaveStatus('unsaved');
+      } else {
+        handleDismissFinding(finding.id);
+      }
+    },
+    [setNodes]
+  );
 
   // Zoom to fit
   const handleFitView = () => {
@@ -221,6 +284,22 @@ export function EditorPage({ project, onBackToDashboard }) {
     info: findings.filter((f) => f.severity === 'info').length,
   };
 
+  // Visually flag nodes with warnings so they display alert styling
+  const annotatedNodes = useMemo(() => {
+    const warningNodeIds = new Set(
+      findings
+        .filter((f) => f.severity === 'critical' || f.severity === 'warning')
+        .flatMap((f) => f.relatedNodeIds || [])
+    );
+    return nodes.map((node) => ({
+      ...node,
+      data: {
+        ...node.data,
+        hasWarning: warningNodeIds.has(node.id),
+      },
+    }));
+  }, [nodes, findings]);
+
   return (
     <div className="h-full w-full flex-1 flex flex-col bg-[#0d0d0d] overflow-hidden select-none">
       {/* Top Toolbar */}
@@ -238,8 +317,6 @@ export function EditorPage({ project, onBackToDashboard }) {
         onToggleAnalysis={() => setAnalysisOpen((prev) => !prev)}
         analysisOpen={analysisOpen}
         issuesCount={issuesCount}
-        onSimulate={handleSimulate}
-        isSimulating={isSimulating}
         onBackToDashboard={handleBackToDashboardWrapped}
       />
 
@@ -254,7 +331,7 @@ export function EditorPage({ project, onBackToDashboard }) {
 
         {/* Center Infinite Canvas */}
         <CenterCanvas
-          nodes={nodes}
+          nodes={annotatedNodes}
           setNodes={setNodes}
           onNodesChange={handleNodesChangeWrapped}
           edges={edges}
@@ -263,7 +340,6 @@ export function EditorPage({ project, onBackToDashboard }) {
           onSelectNode={setSelectedNode}
           reactFlowInstance={reactFlowInstance}
           setReactFlowInstance={setReactFlowInstance}
-          isSimulating={isSimulating}
         />
 
         {/* Right Node Inspector — hidden on mobile when nothing selected */}
@@ -274,6 +350,9 @@ export function EditorPage({ project, onBackToDashboard }) {
             onDeleteNode={handleDeleteNode}
             isCollapsed={false}
             onToggleCollapse={() => { }}
+            findings={findings}
+            onDismissFinding={handleDismissFinding}
+            onApplyFix={handleApplyFix}
           />
         </div>
       </div>
@@ -283,8 +362,11 @@ export function EditorPage({ project, onBackToDashboard }) {
         isOpen={analysisOpen}
         onToggle={() => setAnalysisOpen((prev) => !prev)}
         findings={findings}
+        ignoredCount={dismissedFindingIds.size}
+        onRestoreIgnored={handleRestoreIgnored}
         onSelectFindingNode={handleSelectFindingNode}
         onDismissFinding={handleDismissFinding}
+        onApplyFix={handleApplyFix}
       />
 
       {/* Share Modal */}
