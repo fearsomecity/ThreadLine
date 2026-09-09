@@ -204,7 +204,10 @@ export function PixelHeroHeading() {
       />
 
       {/* Heading Text */}
-      <h1 className="text-4xl md:text-6xl font-semibold tracking-tight leading-[1.15]">
+      <h1
+        className="font-semibold tracking-tight leading-[1.15] w-full"
+        style={{ fontSize: 'clamp(1.35rem, 7vw, 3.75rem)' }}
+      >
         {/* Line 1 */}
         <span className="inline-block text-white transition-colors whitespace-nowrap">
           {line1.split('').map((char, idx) => {

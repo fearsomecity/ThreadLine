@@ -23,7 +23,10 @@ export function EditorPage({ project, onBackToDashboard }) {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selectedNode, setSelectedNode] = useState(null);
-  const [paletteCollapsed, setPaletteCollapsed] = useState(false);
+  // Auto-collapse palette on small screens
+  const [paletteCollapsed, setPaletteCollapsed] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768
+  );
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [isSimulating, setIsSimulating] = useState(false);
@@ -263,14 +266,16 @@ export function EditorPage({ project, onBackToDashboard }) {
           isSimulating={isSimulating}
         />
 
-        {/* Right Node Inspector */}
-        <RightInspector
-          selectedNode={selectedNode}
-          onUpdateNodeData={handleUpdateNodeData}
-          onDeleteNode={handleDeleteNode}
-          isCollapsed={false}
-          onToggleCollapse={() => {}}
-        />
+        {/* Right Node Inspector — hidden on mobile when nothing selected */}
+        <div className={`${selectedNode ? 'flex' : 'hidden md:flex'} flex-col`}>
+          <RightInspector
+            selectedNode={selectedNode}
+            onUpdateNodeData={handleUpdateNodeData}
+            onDeleteNode={handleDeleteNode}
+            isCollapsed={false}
+            onToggleCollapse={() => { }}
+          />
+        </div>
       </div>
 
       {/* Bottom Deterministic Analysis Panel */}

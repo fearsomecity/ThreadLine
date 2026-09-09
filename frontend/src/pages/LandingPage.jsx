@@ -58,7 +58,7 @@ export function LandingPage({
       </div>
 
       {/* Hero Section */}
-      <section className="relative z-10 px-6 pt-20 pb-16 md:pt-32 md:pb-24 max-w-4xl mx-auto text-center flex flex-col items-center">
+      <section className="relative z-10 px-5 sm:px-6 pt-20 pb-16 md:pt-32 md:pb-24 max-w-4xl mx-auto text-center flex flex-col items-center w-full">
         {/* Interactive Pixel Hover Heading */}
         <PixelHeroHeading />
 
@@ -115,7 +115,7 @@ export function LandingPage({
         </div>
 
         {/* Seamless Feature Indicators (No Box) */}
-        <div className="mt-14 pt-8 border-t border-white/5 w-full grid grid-cols-3 gap-4 text-center max-w-2xl">
+        <div className="mt-10 pt-8 border-t border-white/5 w-full grid grid-cols-1 sm:grid-cols-3 gap-4 text-center max-w-2xl">
           <div className="flex flex-col items-center">
             <span className="text-xs font-semibold text-neutral-200 tracking-wide">Interactive Canvas</span>
             <span className="text-[11px] text-neutral-400 mt-0.5">Drag-and-drop node graph</span>
@@ -169,13 +169,13 @@ export function LandingPage({
         {/* Developer connect strip */}
         <div className="max-w-4xl mx-auto border-t border-neutral-800/60 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           {/* Left: name + tagline */}
-          <div>
+          <div className="text-center sm:text-left">
             <p className="text-sm font-semibold text-white">Aditya Sharma</p>
             <p className="text-xs text-neutral-500 mt-0.5">Want to connect?</p>
           </div>
 
           {/* Right: links */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <a
               href="https://github.com/fearsomecity"
               target="_blank"

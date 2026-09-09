@@ -39,7 +39,7 @@ export function DashboardPage({
   }, 0);
 
   return (
-    <div className="max-w-5xl w-full mx-auto px-6 pt-16 pb-8 flex-1 flex flex-col overflow-y-auto select-none">
+    <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-16 pb-8 flex-1 flex flex-col overflow-y-auto select-none">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-neutral-800">
         <div>
@@ -113,7 +113,7 @@ export function DashboardPage({
           />
         </div>
 
-        <div className="flex items-center gap-1 bg-[#161616] border border-neutral-800 rounded-lg p-1 text-xs">
+        <div className="flex flex-wrap items-center gap-1 bg-[#161616] border border-neutral-800 rounded-lg p-1 text-xs w-full sm:w-auto">
           <button
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1.5 rounded-md transition-colors font-medium ${

@@ -56,15 +56,15 @@ export function TopToolbar({
             value={projectName}
             onChange={(e) => setProjectName(e.target.value)}
             placeholder="Architecture Title..."
-            className="bg-transparent text-white font-medium text-xs hover:bg-white/5 focus:bg-white/10 px-2 py-1 rounded-md border border-transparent hover:border-neutral-700 focus:border-neutral-600 focus:outline-none transition-colors w-48"
+            className="bg-transparent text-white font-medium text-xs hover:bg-white/5 focus:bg-white/10 px-2 py-1 rounded-md border border-transparent hover:border-neutral-700 focus:border-neutral-600 focus:outline-none transition-colors w-28 sm:w-48"
           />
 
           {/* Autosave Status / Cloud Save Button */}
-          <div className="flex items-center gap-2 pl-3 text-xs border-l border-neutral-800">
+          <div className="hidden sm:flex items-center gap-2 pl-3 text-xs border-l border-neutral-800">
             {saveStatus === 'saved' && (
               <span className="flex items-center gap-1.5 text-xs text-neutral-400" title="All changes saved to MongoDB Atlas">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                <span className="text-[11px] text-neutral-400">Saved to Cloud</span>
+                <span className="text-[11px] text-neutral-400">Saved</span>
               </span>
             )}
             {saveStatus === 'saving' && (
@@ -81,7 +81,7 @@ export function TopToolbar({
                 className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 text-[11px] font-medium transition-colors cursor-pointer"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping" />
-                <span>Save to Cloud</span>
+                <span>Save</span>
               </button>
             )}
           </div>
@@ -89,8 +89,8 @@ export function TopToolbar({
       </div>
 
 
-      {/* Middle: Canvas Controls */}
-      <div className="flex items-center gap-0.5 bg-neutral-900 border border-neutral-800 rounded-md p-0.5">
+      {/* Middle: Canvas Controls — hidden on very small screens */}
+      <div className="hidden xs:flex sm:flex items-center gap-0.5 bg-neutral-900 border border-neutral-800 rounded-md p-0.5">
         <button
           onClick={onUndo}
           disabled={!canUndo}
@@ -118,20 +118,21 @@ export function TopToolbar({
       </div>
 
       {/* Right: Validation, Simulation & Share */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         {/* Rules Analysis */}
         <button
           onClick={onToggleAnalysis}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium transition-all ${
+          className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md border text-xs font-medium transition-all ${
             analysisOpen
               ? 'bg-neutral-800 text-white border-neutral-700'
               : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800 hover:text-white'
           }`}
+          title="Rules Analysis"
         >
           <ShieldCheck className={`h-3.5 w-3.5 ${analysisOpen ? 'text-neutral-200' : 'text-neutral-400'}`} />
-          <span>Rules Analysis</span>
+          <span className="hidden sm:inline">Rules Analysis</span>
           {totalIssues > 0 && (
-            <span className="ml-1 px-1.5 py-0.2 rounded text-[10px] font-medium bg-neutral-800 text-neutral-300">
+            <span className="ml-0.5 px-1.5 py-0.2 rounded text-[10px] font-medium bg-neutral-800 text-neutral-300">
               {totalIssues}
             </span>
           )}
@@ -140,23 +141,25 @@ export function TopToolbar({
         {/* Simulate */}
         <button
           onClick={onSimulate}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+          title="Simulate request flow"
+          className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
             isSimulating
               ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
               : 'bg-white hover:bg-neutral-200 text-neutral-900 shadow-sm'
           }`}
         >
           <Play className={`h-3 w-3 ${isSimulating ? 'text-amber-300 fill-amber-300' : 'text-neutral-900 fill-neutral-900'}`} />
-          <span>{isSimulating ? 'Simulating...' : 'Simulate'}</span>
+          <span className="hidden sm:inline">{isSimulating ? 'Simulating...' : 'Simulate'}</span>
         </button>
 
         {/* Share */}
         <button
           onClick={onOpenShare}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white text-xs font-medium transition-colors"
+          title="Share"
+          className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white text-xs font-medium transition-colors"
         >
           <Share2 className="h-3.5 w-3.5" />
-          <span>Share</span>
+          <span className="hidden sm:inline">Share</span>
         </button>
       </div>
     </div>
