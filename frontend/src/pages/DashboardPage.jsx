@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
+import { Modal } from '../components/ui/Modal';
 
 export function DashboardPage({
   projects = [],
@@ -22,6 +23,7 @@ export function DashboardPage({
 }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [projectToDelete, setProjectToDelete] = useState(null);
 
   const filteredProjects = projects.filter((project) => {
     const matchesSearch =
@@ -37,7 +39,7 @@ export function DashboardPage({
   }, 0);
 
   return (
-    <div className="max-w-5xl w-full mx-auto px-6 py-8 flex-1 flex flex-col select-none">
+    <div className="max-w-5xl w-full mx-auto px-6 pt-16 pb-8 flex-1 flex flex-col overflow-y-auto select-none">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-neutral-800">
         <div>
@@ -73,7 +75,7 @@ export function DashboardPage({
 
         <div className="p-4 rounded-lg border border-neutral-800 bg-[#161616]">
           <div className="flex items-center justify-between text-xs text-neutral-400 mb-2">
-            <span>Validated Healthy</span>
+            <span>Validated Systems</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-400/90" />
           </div>
           <div className="text-2xl font-semibold text-white">
@@ -130,7 +132,7 @@ export function DashboardPage({
                 : 'text-neutral-400 hover:text-white'
             }`}
           >
-            Healthy
+            Validated
           </button>
           <button
             onClick={() => setStatusFilter('warning')}
@@ -181,22 +183,17 @@ export function DashboardPage({
               className="group rounded-lg border border-neutral-800 bg-[#161616] hover:border-neutral-700 transition-colors flex flex-col justify-between overflow-hidden"
             >
               <div className="p-4">
-                <div className="flex items-start justify-between gap-2 mb-2">
+                <div className="flex items-start justify-between gap-3 mb-2">
                   <h3 className="font-medium text-sm text-white line-clamp-1">
                     {project.name}
                   </h3>
-                  <Badge
-                    variant={
-                      project.status === 'healthy'
-                        ? 'success'
-                        : project.status === 'warning'
-                        ? 'warning'
-                        : 'critical'
-                    }
-                    size="xs"
-                  >
-                    {project.status}
-                  </Badge>
+                  <span className="text-[11px] font-mono text-neutral-400 tracking-tight shrink-0 select-none">
+                    {project.status === 'healthy'
+                      ? '0 issues'
+                      : project.status === 'warning'
+                      ? '1 warning'
+                      : 'SPOF risk'}
+                  </span>
                 </div>
 
                 <p className="text-xs text-neutral-400 line-clamp-2 leading-relaxed mb-3">
@@ -226,9 +223,9 @@ export function DashboardPage({
                     <Copy className="h-3.5 w-3.5" />
                   </button>
                   <button
-                    onClick={() => onDeleteProject(project.id)}
-                    title="Delete"
-                    className="h-7 w-7 rounded-md text-neutral-400 hover:text-red-400 hover:bg-neutral-800 flex items-center justify-center transition-colors"
+                    onClick={() => setProjectToDelete(project)}
+                    title="Delete Architecture"
+                    className="h-7 w-7 rounded-md text-neutral-400 hover:text-red-400 hover:bg-neutral-800 flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -245,6 +242,57 @@ export function DashboardPage({
           ))}
         </div>
       )}
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        isOpen={Boolean(projectToDelete)}
+        onClose={() => setProjectToDelete(null)}
+        title="Confirm Deletion"
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-4 text-xs select-none">
+          <div className="flex items-start gap-3 p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl text-neutral-300">
+            <div className="p-2 rounded-lg bg-red-500/20 text-red-400 shrink-0">
+              <Trash2 className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-white">
+                Are you sure you want to delete this project?
+              </p>
+              <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
+                You are about to delete{' '}
+                <span className="text-white font-medium">
+                  "{projectToDelete?.name}"
+                </span>
+                .
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-3 flex items-center justify-end gap-2 border-t border-neutral-800">
+            <Button
+              variant="ghost"
+              onClick={() => setProjectToDelete(null)}
+              className="text-neutral-400 hover:text-white"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                if (projectToDelete) {
+                  onDeleteProject(projectToDelete.id);
+                  setProjectToDelete(null);
+                }
+              }}
+              className="!bg-red-600 hover:!bg-red-500 !text-white font-medium"
+              icon={Trash2}
+            >
+              Yes, Delete
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

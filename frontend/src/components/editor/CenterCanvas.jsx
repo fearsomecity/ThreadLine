@@ -123,7 +123,7 @@ export function CenterCanvas({
   }, [onSelectNode]);
 
   return (
-    <div className="flex-1 h-full w-full relative bg-[#121212] border-x border-neutral-800" ref={reactFlowWrapper}>
+    <div className="flex-1 min-h-0 h-full w-full relative bg-[#121212] border-x border-neutral-800 overflow-hidden" ref={reactFlowWrapper}>
       {nodes.length === 0 && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-neutral-400 pointer-events-none select-none">
           <div className="p-6 rounded-lg bg-[#181818]/90 backdrop-blur-sm border border-neutral-800 text-center max-w-sm">
@@ -139,6 +139,7 @@ export function CenterCanvas({
       )}
 
       <ReactFlow
+        style={{ width: '100%', height: '100%' }}
         nodes={nodes}
         edges={edges.map((edge) => ({
           ...edge,

@@ -1,10 +1,13 @@
 import mongoose from 'mongoose';
-import { config } from './env.js';
+
+const DEFAULT_MONGO_URI =
+  'mongodb+srv://sharmaadityaa977_db_user:mSOQSRyFHUeM6Gz9@threadline-mark1.sctohuu.mongodb.net/threadline?retryWrites=true&w=majority&appName=threadline-mark1';
 
 export async function connectDB() {
   try {
-    const conn = await mongoose.connect(config.mongoUri, {
-      serverSelectionTimeoutMS: 3000,
+    const mongoUri = process.env.MONGO_URI || DEFAULT_MONGO_URI;
+    const conn = await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 10000,
     });
     console.log(`[DB] Connected to MongoDB: ${conn.connection.host}/${conn.connection.name}`);
     return conn;

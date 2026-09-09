@@ -7,6 +7,9 @@ import {
   ShieldCheck,
   Play,
   ArrowLeft,
+  Cloud,
+  Check,
+  Save,
 } from 'lucide-react';
 
 export function TopToolbar({
@@ -36,10 +39,16 @@ export function TopToolbar({
         <button
           onClick={onBackToDashboard}
           title="Back to Projects"
-          className="h-7 w-7 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 flex items-center justify-center text-neutral-400 hover:text-white transition-colors"
+          className="h-7 w-7 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 flex items-center justify-center text-neutral-400 hover:text-white transition-colors cursor-pointer"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
         </button>
+
+        <img
+          src="/logo-icon.png"
+          alt="Threadline"
+          className="h-6 w-6 object-contain shrink-0 filter drop-shadow-sm"
+        />
 
         <div className="flex items-center gap-2">
           <input
@@ -50,29 +59,35 @@ export function TopToolbar({
             className="bg-transparent text-white font-medium text-xs hover:bg-white/5 focus:bg-white/10 px-2 py-1 rounded-md border border-transparent hover:border-neutral-700 focus:border-neutral-600 focus:outline-none transition-colors w-48"
           />
 
-          {/* Autosave Status */}
+          {/* Autosave Status / Cloud Save Button */}
           <div className="flex items-center gap-2 pl-3 text-xs border-l border-neutral-800">
             {saveStatus === 'saved' && (
-              <span className="flex items-center gap-1.5 text-xs text-neutral-400">
+              <span className="flex items-center gap-1.5 text-xs text-neutral-400" title="All changes saved to MongoDB Atlas">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                <span>Saved</span>
+                <span className="text-[11px] text-neutral-400">Saved to Cloud</span>
               </span>
             )}
             {saveStatus === 'saving' && (
               <span className="flex items-center gap-1.5 text-xs text-neutral-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-neutral-400 animate-pulse" />
-                <span>Saving...</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse" />
+                <span className="text-[11px] text-neutral-300">Saving...</span>
               </span>
             )}
             {saveStatus === 'unsaved' && (
-              <span className="flex items-center gap-1.5 text-xs text-amber-400 font-medium">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                <span>Unsaved</span>
-              </span>
+              <button
+                type="button"
+                onClick={onSave}
+                title="Click to save immediately to MongoDB Atlas"
+                className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 text-[11px] font-medium transition-colors cursor-pointer"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping" />
+                <span>Save to Cloud</span>
+              </button>
             )}
           </div>
         </div>
       </div>
+
 
       {/* Middle: Canvas Controls */}
       <div className="flex items-center gap-0.5 bg-neutral-900 border border-neutral-800 rounded-md p-0.5">

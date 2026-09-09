@@ -1,0 +1,78 @@
+import express from 'express';
+import mongoose from 'mongoose';
+import { Project } from '../models/Project.js';
+import { authenticateToken } from './auth.js';
+
+const router = express.Router();
+
+// Helper to match userId stored as either ObjectId or string
+const toUserFilter = (uid) => {
+  if (mongoose.Types.ObjectId.isValid(uid)) {
+    return { $in: [uid, new mongoose.Types.ObjectId(uid)] };
+  }
+  return uid;
+};
+
+// Get all projects for current user
+router.get('/', authenticateToken, async (req, res) => {
+  try {
+    const projects = await Project.find({ userId: toUserFilter(req.user.id) }).sort({ updatedAt: -1 });
+    return res.json({ success: true, projects: projects.map((p) => p.toJSON()) });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: 'ServerError', message: err.message });
+  }
+});
+
+// Create project
+router.post('/', authenticateToken, async (req, res) => {
+  try {
+    const { name, description, nodes, edges, template } = req.body;
+    const project = await Project.create({
+      userId: mongoose.Types.ObjectId.isValid(req.user.id)
+        ? new mongoose.Types.ObjectId(req.user.id)
+        : req.user.id,
+      name: name || 'Untitled Architecture',
+      description: description || '',
+      nodes: nodes || [],
+      edges: edges || [],
+      template: template || 'blank',
+    });
+    return res.status(201).json({ success: true, project: project.toJSON() });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: 'ServerError', message: err.message });
+  }
+});
+
+// Update project
+router.put('/:id', authenticateToken, async (req, res) => {
+  try {
+    const { name, description, nodes, edges } = req.body;
+    const project = await Project.findOneAndUpdate(
+      { _id: req.params.id, userId: toUserFilter(req.user.id) },
+      { $set: { ...(name && { name }), ...(description !== undefined && { description }), ...(nodes && { nodes }), ...(edges && { edges }) } },
+      { new: true }
+    );
+    if (!project) {
+      return res.status(404).json({ success: false, error: 'NotFound', message: 'Project not found' });
+    }
+    return res.json({ success: true, project: project.toJSON() });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: 'ServerError', message: err.message });
+  }
+});
+
+// Delete project
+router.delete('/:id', authenticateToken, async (req, res) => {
+  try {
+    const project = await Project.findOneAndDelete({ _id: req.params.id, userId: toUserFilter(req.user.id) });
+    if (!project) {
+      return res.status(404).json({ success: false, error: 'NotFound', message: 'Project not found' });
+    }
+    return res.json({ success: true, message: 'Project deleted' });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: 'ServerError', message: err.message });
+  }
+});
+
+export default router;
+

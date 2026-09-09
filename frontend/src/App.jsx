@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
@@ -6,87 +6,285 @@ import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EditorPage } from './pages/EditorPage';
 import { NewProjectModal } from './pages/NewProjectModal';
-import { SAMPLE_PROJECTS } from './mock/sampleData';
+import { Modal } from './components/ui/Modal';
+import { Button } from './components/ui/Button';
+import { Layers, Plus, Compass } from 'lucide-react';
+import { projectsApi } from './services/projectsApi';
 
 export default function App() {
-  const [currentRoute, setCurrentRoute] = useState('landing'); // 'landing' | 'login' | 'register' | 'dashboard' | 'editor'
-  const [user, setUser] = useState({
-    id: 'user_1',
-    name: 'Staff Architect',
-    email: 'architect@threadline.dev',
+  const [currentRoute, setCurrentRoute] = useState(() => {
+    try {
+      const savedRoute = sessionStorage.getItem('threadline_route');
+      const cached = localStorage.getItem('threadline_user');
+      if (cached && (savedRoute === 'dashboard' || savedRoute === 'editor')) {
+        return savedRoute;
+      }
+      return cached ? 'dashboard' : 'landing';
+    } catch {
+      return 'landing';
+    }
   });
+
+  const [user, setUser] = useState(() => {
+    try {
+      const cached = localStorage.getItem('threadline_user');
+      return cached ? JSON.parse(cached) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [authNotice, setAuthNotice] = useState('');
   const [projects, setProjects] = useState([]);
-  const [activeProject, setActiveProject] = useState(null);
+  const [projectsLoading, setProjectsLoading] = useState(false);
+  const [activeProject, setActiveProject] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('threadline_active_project');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
   const [newProjectModalOpen, setNewProjectModalOpen] = useState(false);
+  const [noProjectsModalOpen, setNoProjectsModalOpen] = useState(false);
+
+  // Synchronize route and active project
+  useEffect(() => {
+    sessionStorage.setItem('threadline_route', currentRoute);
+  }, [currentRoute]);
+
+  useEffect(() => {
+    if (activeProject) {
+      sessionStorage.setItem('threadline_active_project', JSON.stringify(activeProject));
+    } else {
+      sessionStorage.removeItem('threadline_active_project');
+    }
+  }, [activeProject]);
+
+  // Synchronize user to localStorage
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem('threadline_user', JSON.stringify(user));
+    } else {
+      localStorage.removeItem('threadline_user');
+      localStorage.removeItem('threadline_token');
+    }
+  }, [user]);
+
+  // Load projects from MongoDB Atlas
+  const loadProjectsFromAtlas = useCallback(async () => {
+    if (!localStorage.getItem('threadline_token')) return;
+    setProjectsLoading(true);
+    try {
+      const atlasProjects = await projectsApi.getAll();
+      setProjects(atlasProjects);
+      // If we have an active project open in editor, refresh it with latest from DB
+      setActiveProject((currentActive) => {
+        if (!currentActive) return currentActive;
+        const fresh = atlasProjects.find((p) => p.id === currentActive.id);
+        return fresh || currentActive;
+      });
+    } catch (err) {
+      console.warn('[Projects] Could not load from Atlas:', err.message);
+    } finally {
+      setProjectsLoading(false);
+    }
+  }, []);
+
+  // On page refresh: reload user projects from Atlas
+  useEffect(() => {
+    if (user && localStorage.getItem('threadline_token')) {
+      loadProjectsFromAtlas();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Visualizer launcher: opens most recent project or prompts to create one first
+  const handleLaunchVisualizer = () => {
+    if (!user) {
+      navigateTo('login', 'Please sign in to launch the Visualizer.');
+      return;
+    }
+    if (!projects || projects.length === 0) {
+      setNoProjectsModalOpen(true);
+      return;
+    }
+    // If user has multiple projects, open the most recent used one
+    const mostRecent =
+      activeProject && projects.some((p) => p.id === activeProject.id)
+        ? activeProject
+        : projects[0];
+    setActiveProject(mostRecent);
+    setCurrentRoute('editor');
+  };
+
+  // Auth Guard navigation helper
+  const navigateTo = (route, notice = '') => {
+    if (!user && (route === 'dashboard' || route === 'editor')) {
+      setAuthNotice(notice || 'Please sign in to access your workspace.');
+      setCurrentRoute('login');
+      return;
+    }
+    if (route === 'editor') {
+      handleLaunchVisualizer();
+      return;
+    }
+    setAuthNotice('');
+    setCurrentRoute(route);
+  };
+
+  const handleLoginSuccess = (loggedInUser) => {
+    setUser(loggedInUser);
+    setAuthNotice('');
+    setCurrentRoute('dashboard');
+    loadProjectsFromAtlas();
+  };
+
+  const handleRegisterSuccess = (registeredUser) => {
+    setUser(registeredUser);
+    setAuthNotice('');
+    setProjects([]);
+    setCurrentRoute('dashboard');
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setProjects([]);
+    setActiveProject(null);
+    localStorage.removeItem('threadline_token');
+    localStorage.removeItem('threadline_user');
+    sessionStorage.removeItem('threadline_route');
+    sessionStorage.removeItem('threadline_active_project');
+    setCurrentRoute('landing');
+  };
 
   const handleOpenProject = (project) => {
+    if (!user) {
+      navigateTo('login', 'Please sign in to open and edit architectures.');
+      return;
+    }
     setActiveProject(project);
     setCurrentRoute('editor');
   };
 
-  const handleCreateProject = (newProject) => {
-    setProjects([newProject, ...projects]);
-    setActiveProject(newProject);
-    setCurrentRoute('editor');
+
+  // Create project -> save to MongoDB Atlas first, then show in dashboard
+  const handleCreateProject = async (newProjectData) => {
+    try {
+      const saved = await projectsApi.create({
+        name: newProjectData.name,
+        description: newProjectData.description,
+        nodes: newProjectData.nodes || [],
+        edges: newProjectData.edges || [],
+        template: newProjectData.template || 'blank',
+      });
+      setProjects((prev) => [saved, ...prev]);
+      setActiveProject(saved);
+      setCurrentRoute('editor');
+    } catch (err) {
+      console.warn('[Projects] Atlas save failed, using local fallback:', err.message);
+      // Fallback: still open the editor even if save fails
+      const local = { ...newProjectData, id: `local_${Date.now()}` };
+      setProjects((prev) => [local, ...prev]);
+      setActiveProject(local);
+      setCurrentRoute('editor');
+    }
   };
 
-  const handleDeleteProject = (projectId) => {
-    setProjects(projects.filter((p) => p.id !== projectId));
+  // Delete project from Atlas
+  const handleDeleteProject = async (projectId) => {
+    setProjects((prev) => prev.filter((p) => p.id !== projectId));
+    try {
+      await projectsApi.remove(projectId);
+    } catch (err) {
+      console.warn('[Projects] Could not delete from Atlas:', err.message);
+    }
   };
 
-  const handleDuplicateProject = (project) => {
-    const duplicated = {
-      ...project,
-      id: `proj_${Date.now()}`,
-      name: `${project.name} (Copy)`,
-      updatedAt: 'Just now',
-    };
-    setProjects([duplicated, ...projects]);
+  // Duplicate project -> save the copy to Atlas
+  const handleDuplicateProject = async (project) => {
+    try {
+      const copy = await projectsApi.create({
+        name: `${project.name} (Copy)`,
+        description: project.description || '',
+        nodes: project.nodes || [],
+        edges: project.edges || [],
+        template: project.template || 'blank',
+      });
+      setProjects((prev) => [copy, ...prev]);
+    } catch (err) {
+      console.warn('[Projects] Could not duplicate to Atlas:', err.message);
+      const local = {
+        ...project,
+        id: `local_${Date.now()}`,
+        name: `${project.name} (Copy)`,
+      };
+      setProjects((prev) => [local, ...prev]);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-chatgpt-black text-chatgpt-text flex flex-col font-sans selection:bg-chatgpt-green/20 selection:text-white">
-      {/* Universal Navbar */}
-      <Navbar
-        currentRoute={currentRoute}
-        setCurrentRoute={setCurrentRoute}
-        user={user}
-        onOpenNewProject={() => setNewProjectModalOpen(true)}
-      />
+    <div className="h-screen w-screen overflow-hidden bg-[#0d0d0d] text-neutral-100 flex flex-col font-sans selection:bg-neutral-700 selection:text-white">
+      {/* Universal Floating Glass Navbar */}
+      {currentRoute !== 'editor' && (
+        <Navbar
+          currentRoute={currentRoute}
+          setCurrentRoute={navigateTo}
+          user={user}
+          onLogout={handleLogout}
+          onOpenNewProject={() => {
+            if (!user) {
+              navigateTo('login', 'Please sign in to create a new architecture.');
+            } else {
+              setNewProjectModalOpen(true);
+            }
+          }}
+          onOpenVisualizer={handleLaunchVisualizer}
+          onRequireAuth={(msg) => navigateTo('login', msg)}
+        />
+      )}
 
-      {/* Dynamic View Routing */}
-      <main className="flex-1 flex flex-col">
+      {/* Dynamic View Routing with Access Guard */}
+      <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
         {currentRoute === 'landing' && (
           <LandingPage
-            onLaunchEditor={() => setCurrentRoute('editor')}
-            onOpenDashboard={() => setCurrentRoute('dashboard')}
-            onGoToLogin={() => setCurrentRoute('login')}
+            user={user}
+            onLaunchEditor={handleLaunchVisualizer}
+            onOpenDashboard={() => navigateTo('dashboard', 'Please sign in to view your projects.')}
+            onGoToLogin={() => {
+              setAuthNotice('');
+              setCurrentRoute('login');
+            }}
+            onGoToRegister={() => {
+              setAuthNotice('');
+              setCurrentRoute('register');
+            }}
           />
         )}
 
         {currentRoute === 'login' && (
           <LoginPage
-            onLoginSuccess={(loggedInUser) => {
-              setUser(loggedInUser);
-              setCurrentRoute('dashboard');
+            authNotice={authNotice}
+            onLoginSuccess={handleLoginSuccess}
+            onGoToRegister={() => {
+              setAuthNotice('');
+              setCurrentRoute('register');
             }}
-            onGoToRegister={() => setCurrentRoute('register')}
             onGoHome={() => setCurrentRoute('landing')}
           />
         )}
 
         {currentRoute === 'register' && (
           <RegisterPage
-            onRegisterSuccess={(registeredUser) => {
-              setUser(registeredUser);
-              setCurrentRoute('dashboard');
+            onRegisterSuccess={handleRegisterSuccess}
+            onGoToLogin={() => {
+              setAuthNotice('');
+              setCurrentRoute('login');
             }}
-            onGoToLogin={() => setCurrentRoute('login')}
             onGoHome={() => setCurrentRoute('landing')}
           />
         )}
 
-        {currentRoute === 'dashboard' && (
+        {currentRoute === 'dashboard' && user && (
           <DashboardPage
             projects={projects}
             onOpenProject={handleOpenProject}
@@ -96,7 +294,7 @@ export default function App() {
           />
         )}
 
-        {currentRoute === 'editor' && (
+        {currentRoute === 'editor' && user && (
           <EditorPage
             project={activeProject}
             onBackToDashboard={() => setCurrentRoute('dashboard')}
@@ -105,11 +303,58 @@ export default function App() {
       </main>
 
       {/* New Project Modal */}
-      <NewProjectModal
-        isOpen={newProjectModalOpen}
-        onClose={() => setNewProjectModalOpen(false)}
-        onCreateProject={handleCreateProject}
-      />
+      {user && (
+        <NewProjectModal
+          isOpen={newProjectModalOpen}
+          onClose={() => setNewProjectModalOpen(false)}
+          onCreateProject={handleCreateProject}
+        />
+      )}
+
+      {/* No Projects Found Modal */}
+      <Modal
+        isOpen={noProjectsModalOpen}
+        onClose={() => setNoProjectsModalOpen(false)}
+        title="Create a Project First"
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-4 text-xs select-none">
+          <div className="flex items-start gap-3.5 p-4 bg-neutral-900 border border-neutral-800 rounded-xl text-neutral-300">
+            <div className="p-2.5 rounded-xl bg-white/10 text-white shrink-0">
+              <Compass className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-white">
+                No Architecture Projects Found
+              </p>
+              <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
+                You haven't created any architecture projects yet. Please create a project first before opening the Visualizer canvas.
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-3 flex items-center justify-end gap-2 border-t border-neutral-800">
+            <Button
+              variant="ghost"
+              onClick={() => setNoProjectsModalOpen(false)}
+              className="text-neutral-400 hover:text-white"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="gpt"
+              onClick={() => {
+                setNoProjectsModalOpen(false);
+                setNewProjectModalOpen(true);
+              }}
+              icon={Plus}
+              className="!bg-white !text-neutral-900 hover:!bg-neutral-200 font-medium"
+            >
+              Create New Project
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

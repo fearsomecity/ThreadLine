@@ -2,24 +2,39 @@ import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
 import healthRouter from './routes/health.js';
-import { config } from './config/env.js';
+import authRouter from './routes/auth.js';
+import projectsRouter from './routes/projects.js';
 
 const app = express();
 
 // Middlewares
+// Support comma-separated CORS_ORIGIN for multiple production domains
+// e.g. CORS_ORIGIN=https://threadline.vercel.app,https://www.mythreadline.com
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 app.use(cors({
-  origin: config.corsOrigin,
+  origin: (origin, callback) => {
+    // Allow requests with no origin (e.g. curl, Render health checks, mobile apps)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error(`CORS: origin '${origin}' is not allowed`));
+  },
   credentials: true,
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-if (config.nodeEnv !== 'test') {
+if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
 
 // Routes
 app.use('/api', healthRouter);
+app.use('/api/auth', authRouter);
+app.use('/api/projects', projectsRouter);
 
 // Root fallback
 app.get('/', (req, res) => {

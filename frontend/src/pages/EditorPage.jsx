@@ -11,14 +11,15 @@ import {
   INITIAL_SAMPLE_EDGES,
   SAMPLE_RULES_FINDINGS,
 } from '../mock/sampleData';
+import { projectsApi } from '../services/projectsApi';
 
 export function EditorPage({ project, onBackToDashboard }) {
   const [projectName, setProjectName] = useState(
     project ? project.name : 'Untitled Architecture'
   );
   const [saveStatus, setSaveStatus] = useState('saved'); // 'saved' | 'saving' | 'unsaved'
-  const initialNodes = project?.diagram?.nodes || project?.nodes || (project ? [] : INITIAL_SAMPLE_NODES);
-  const initialEdges = project?.diagram?.edges || project?.edges || (project ? [] : INITIAL_SAMPLE_EDGES);
+  const initialNodes = project?.diagram?.nodes || project?.nodes || [];
+  const initialEdges = project?.diagram?.edges || project?.edges || [];
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selectedNode, setSelectedNode] = useState(null);
@@ -27,7 +28,7 @@ export function EditorPage({ project, onBackToDashboard }) {
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [isSimulating, setIsSimulating] = useState(false);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
-  const [findings, setFindings] = useState(initialNodes.length > 0 ? SAMPLE_RULES_FINDINGS : []);
+  const [findings, setFindings] = useState(project?.findings || []);
 
   // Synchronize when active project changes
   useEffect(() => {
@@ -37,12 +38,12 @@ export function EditorPage({ project, onBackToDashboard }) {
       const pEdges = project.diagram?.edges || project.edges || [];
       setNodes(pNodes);
       setEdges(pEdges);
-      setFindings(project.findings || (pNodes.length > 0 ? SAMPLE_RULES_FINDINGS : []));
+      setFindings(project.findings || []);
     } else {
-      setProjectName('Scalable 3-Tier Architecture');
-      setNodes(INITIAL_SAMPLE_NODES);
-      setEdges(INITIAL_SAMPLE_EDGES);
-      setFindings(SAMPLE_RULES_FINDINGS);
+      setProjectName('Untitled Architecture');
+      setNodes([]);
+      setEdges([]);
+      setFindings([]);
     }
   }, [project, setNodes, setEdges]);
 
@@ -67,13 +68,47 @@ export function EditorPage({ project, onBackToDashboard }) {
     [onEdgesChange]
   );
 
-  // Manual or Autosave
-  const handleSave = useCallback(() => {
+  // Save diagram to MongoDB Atlas
+  const handleSave = useCallback(async () => {
     setSaveStatus('saving');
-    setTimeout(() => {
-      setSaveStatus('saved');
-    }, 600);
-  }, []);
+    if (project?.id && !String(project.id).startsWith('local_')) {
+      try {
+        await projectsApi.update(project.id, {
+          name: projectName,
+          nodes,
+          edges,
+        });
+        setSaveStatus('saved');
+      } catch (err) {
+        console.warn('[Editor] Save to Atlas failed:', err.message);
+        setSaveStatus('saved');
+      }
+    } else {
+      setTimeout(() => setSaveStatus('saved'), 600);
+    }
+  }, [project, projectName, nodes, edges]);
+
+  // Debounced Autosave: automatically save to Atlas 1.2s after last modification
+  useEffect(() => {
+    if (saveStatus !== 'unsaved') return;
+    const timer = setTimeout(() => {
+      handleSave();
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [saveStatus, handleSave]);
+
+  const handleProjectNameChange = (name) => {
+    setProjectName(name);
+    setSaveStatus('unsaved');
+  };
+
+  const handleBackToDashboardWrapped = async () => {
+    if (saveStatus === 'unsaved') {
+      await handleSave();
+    }
+    onBackToDashboard();
+  };
+
 
   // Add node from Left Palette click
   const handleAddComponent = (type, label) => {
@@ -184,11 +219,11 @@ export function EditorPage({ project, onBackToDashboard }) {
   };
 
   return (
-    <div className="h-[calc(100vh-3rem)] flex flex-col bg-chatgpt-black overflow-hidden select-none">
+    <div className="h-full w-full flex-1 flex flex-col bg-[#0d0d0d] overflow-hidden select-none">
       {/* Top Toolbar */}
       <TopToolbar
         projectName={projectName}
-        setProjectName={setProjectName}
+        setProjectName={handleProjectNameChange}
         saveStatus={saveStatus}
         onSave={handleSave}
         onUndo={() => {}}
@@ -202,11 +237,11 @@ export function EditorPage({ project, onBackToDashboard }) {
         issuesCount={issuesCount}
         onSimulate={handleSimulate}
         isSimulating={isSimulating}
-        onBackToDashboard={onBackToDashboard}
+        onBackToDashboard={handleBackToDashboardWrapped}
       />
 
       {/* Main Workspace Area (Left Palette + Center Canvas + Right Inspector) */}
-      <div className="flex-1 flex overflow-hidden relative">
+      <div className="flex-1 min-h-0 h-[calc(100%-44px)] flex overflow-hidden relative">
         {/* Left Component Palette */}
         <LeftPalette
           onAddComponent={handleAddComponent}

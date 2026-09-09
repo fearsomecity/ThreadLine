@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: threadline-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false   # Set this in the Render dashboard — do NOT commit the real URI
+      - key: JWT_SECRET
+        sync: false   # Set this in the Render dashboard — generate a long random secret
+      - key: CORS_ORIGIN
+        sync: false   # Set to your Vercel frontend URL after deploying, e.g. https://threadline.vercel.app
+    healthCheckPath: /api/health
+    autoDeploy: true
