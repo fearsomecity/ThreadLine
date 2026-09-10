@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Sliders,
   Trash2,
@@ -9,8 +9,21 @@ import {
   Wrench,
   Check,
   EyeOff,
+  RotateCw,
 } from 'lucide-react';
 import { COMPONENT_THEMES } from './CustomNode';
+
+const STATEFUL_TYPES = new Set([
+  'database',
+  'nosql',
+  'cache',
+  'vectordb',
+  'storage',
+  'analytics',
+  'timeseries',
+]);
+
+const RATE_LIMIT_TYPES = new Set(['gateway', 'waf', 'loadbalancer', 'websocket']);
 
 export function RightInspector({
   selectedNode,
@@ -36,7 +49,7 @@ export function RightInspector({
             <Info className="h-3.5 w-3.5 text-neutral-300" />
             <span>Shortcuts</span>
           </div>
-          <div className="text-[11px]"><kbd className="px-1 py-0.5 rounded bg-[#111111] text-neutral-300 border border-neutral-700 font-sans">Del</kbd> Delete node</div>
+          <div className="text-[11px]"><kbd className="px-1 py-0.5 rounded bg-[#111111] text-neutral-300 border border-neutral-700 font-sans">Del</kbd> Delete node or wire</div>
           <div className="text-[11px]"><kbd className="px-1 py-0.5 rounded bg-[#111111] text-neutral-300 border border-neutral-700 font-sans">Ctrl+Z</kbd> Undo</div>
           <div className="text-[11px]"><kbd className="px-1 py-0.5 rounded bg-[#111111] text-neutral-300 border border-neutral-700 font-sans">Space+Drag</kbd> Pan</div>
         </div>
@@ -48,8 +61,9 @@ export function RightInspector({
   const nodeType = data.type || data.category || 'microservice';
   const theme = COMPONENT_THEMES[nodeType] || COMPONENT_THEMES.microservice;
 
-  const nodeFindings = findings.filter(
-    (f) => f.relatedNodeIds && f.relatedNodeIds.includes(selectedNode.id)
+  const nodeFindings = useMemo(
+    () => findings.filter((f) => f.relatedNodeIds && f.relatedNodeIds.includes(selectedNode.id)),
+    [findings, selectedNode?.id]
   );
 
   const handleChange = (field, value) => {
@@ -59,17 +73,8 @@ export function RightInspector({
     });
   };
 
-  const isStateful = [
-    'database',
-    'nosql',
-    'cache',
-    'vectordb',
-    'storage',
-    'analytics',
-    'timeseries',
-  ].includes(nodeType);
-
-  const canRateLimit = ['gateway', 'waf', 'loadbalancer', 'websocket'].includes(nodeType);
+  const isStateful = STATEFUL_TYPES.has(nodeType);
+  const canRateLimit = RATE_LIMIT_TYPES.has(nodeType);
 
   return (
     <aside className="h-full w-72 border-l border-neutral-800 bg-[#141414] flex flex-col z-20 select-none shrink-0 overflow-hidden">
@@ -128,7 +133,7 @@ export function RightInspector({
                     <button
                       type="button"
                       onClick={() => onApplyFix(finding)}
-                      className="flex-1 py-1.5 px-2 rounded-lg bg-[#10a37f] hover:bg-[#0e8e6e] text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+                      className="flex-1 py-1.5 px-2.5 rounded-lg bg-[#10a37f] hover:bg-[#0e8e6e] text-white font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer tactile-btn shadow-sm"
                     >
                       <Check className="h-3.5 w-3.5" />
                       <span>Apply Fix</span>
@@ -139,7 +144,7 @@ export function RightInspector({
                     <button
                       type="button"
                       onClick={() => onDismissFinding(finding.id)}
-                      className="py-1.5 px-2.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors border border-neutral-700"
+                      className="py-1.5 px-2.5 rounded-lg bg-neutral-900 border border-neutral-700 text-neutral-300 hover:text-white font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer toolbar-action-btn"
                       title="Ignore this warning if you want a custom architecture"
                     >
                       <EyeOff className="h-3.5 w-3.5 text-neutral-400" />
@@ -165,6 +170,54 @@ export function RightInspector({
           />
         </div>
 
+        {/* Card Layout & Orientation */}
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label className="text-xs font-medium text-neutral-400">
+              Card Orientation
+            </label>
+            <button
+              type="button"
+              onClick={() =>
+                handleChange(
+                  'orientation',
+                  data.orientation === 'vertical' ? 'horizontal' : 'vertical'
+                )
+              }
+              className="text-[11px] text-neutral-400 hover:text-white flex items-center gap-1 px-1.5 py-0.5 rounded border border-transparent hover:border-neutral-700 cursor-pointer toolbar-action-btn"
+              title="Flip layout 90°"
+            >
+              <RotateCw className="h-3 w-3" />
+              <span>Flip</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-1 bg-[#1c1c1c] border border-neutral-800 rounded-lg p-1 shadow-inner">
+            <button
+              type="button"
+              onClick={() => handleChange('orientation', 'horizontal')}
+              className={`py-1 text-xs font-medium rounded cursor-pointer tactile-btn ${
+                (data.orientation || 'horizontal') === 'horizontal'
+                  ? 'bg-neutral-800 text-white shadow-sm border border-white/10'
+                  : 'text-neutral-400 hover:text-neutral-200'
+              }`}
+            >
+              Horizontal (Wide)
+            </button>
+            <button
+              type="button"
+              onClick={() => handleChange('orientation', 'vertical')}
+              className={`py-1 text-xs font-medium rounded cursor-pointer tactile-btn ${
+                data.orientation === 'vertical'
+                  ? 'bg-neutral-800 text-white shadow-sm border border-white/10'
+                  : 'text-neutral-400 hover:text-neutral-200'
+              }`}
+            >
+              Vertical (Tall)
+            </button>
+          </div>
+        </div>
+
+
         {/* Technology */}
         <div>
           <label className="block text-xs font-medium text-neutral-400 mb-1">
@@ -187,10 +240,11 @@ export function RightInspector({
             </label>
             <span className="text-xs font-medium text-white">{data.instances || 1}</span>
           </div>
-          <div className="flex items-center gap-1 bg-[#1c1c1c] border border-neutral-800 rounded-lg p-1">
+          <div className="flex items-center gap-1 bg-[#1c1c1c] border border-neutral-800 rounded-lg p-1 shadow-inner">
             <button
+              type="button"
               onClick={() => handleChange('instances', Math.max(1, (data.instances || 1) - 1))}
-              className="h-6 w-6 rounded bg-neutral-800 hover:bg-neutral-700 text-white font-medium flex items-center justify-center transition-colors"
+              className="h-6 w-6 rounded bg-neutral-800 text-white font-medium flex items-center justify-center cursor-pointer toolbar-action-btn"
             >
               -
             </button>
@@ -199,11 +253,12 @@ export function RightInspector({
               min="1"
               value={data.instances || 1}
               onChange={(e) => handleChange('instances', parseInt(e.target.value, 10) || 1)}
-              className="flex-1 text-center bg-transparent text-white text-xs focus:outline-none"
+              className="flex-1 text-center bg-transparent text-white text-xs focus:outline-none font-medium"
             />
             <button
+              type="button"
               onClick={() => handleChange('instances', (data.instances || 1) + 1)}
-              className="h-6 w-6 rounded bg-neutral-800 hover:bg-neutral-700 text-white font-medium flex items-center justify-center transition-colors"
+              className="h-6 w-6 rounded bg-neutral-800 text-white font-medium flex items-center justify-center cursor-pointer toolbar-action-btn"
             >
               +
             </button>
@@ -269,8 +324,9 @@ export function RightInspector({
         {/* Actions */}
         <div className="pt-2 border-t border-neutral-800">
           <button
+            type="button"
             onClick={() => onDeleteNode(selectedNode.id)}
-            className="w-full py-2 rounded-lg bg-neutral-900 hover:bg-red-500/20 border border-neutral-800 hover:border-red-500/30 text-neutral-400 hover:text-red-300 flex items-center justify-center gap-2 transition-colors text-xs font-medium"
+            className="w-full py-2 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-red-500/40 text-neutral-400 hover:text-red-300 hover:bg-red-950/30 flex items-center justify-center gap-2 text-xs font-medium cursor-pointer tactile-btn"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>Remove Component</span>

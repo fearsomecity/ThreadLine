@@ -1,17 +1,60 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   ReactFlow,
   Background,
   Controls,
+  MiniMap,
+  Panel,
   addEdge,
   BackgroundVariant,
+  ConnectionMode,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { CustomNode } from './CustomNode';
-import { PlusCircle } from 'lucide-react';
+import { RemovableEdge } from './RemovableEdge';
+import { PlusCircle, Map, Minimize2 } from 'lucide-react';
 
 const nodeTypes = {
   customNode: CustomNode,
+};
+
+const edgeTypes = {
+  default: RemovableEdge,
+  removable: RemovableEdge,
+};
+
+const getNodeColor = (node) => {
+  const type = node.data?.type || node.data?.category;
+  switch (type) {
+    case 'database':
+    case 'nosql':
+    case 'storage':
+    case 'timeseries':
+      return '#6366f1'; // indigo
+    case 'cache':
+      return '#f97316'; // orange
+    case 'queue':
+    case 'streaming':
+      return '#f59e0b'; // amber
+    case 'gateway':
+    case 'waf':
+    case 'loadbalancer':
+    case 'websocket':
+      return '#a855f7'; // purple
+    case 'client':
+      return '#71717a'; // zinc
+    case 'worker':
+      return '#eab308'; // yellow
+    case 'ai':
+      return '#10b981'; // emerald
+    case 'auth':
+    case 'vault':
+      return '#eab308'; // yellow/amber
+    case 'observability':
+      return '#84cc16'; // lime
+    default:
+      return '#ffffff';
+  }
 };
 
 export function CenterCanvas({
@@ -26,6 +69,7 @@ export function CenterCanvas({
   setReactFlowInstance,
 }) {
   const reactFlowWrapper = useRef(null);
+  const [showMiniMap, setShowMiniMap] = useState(true);
 
   const onConnect = useCallback(
     (params) =>
@@ -167,8 +211,10 @@ export function CenterCanvas({
         onNodeClick={onNodeClick}
         onPaneClick={onPaneClick}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         fitView
         deleteKeyCode={['Backspace', 'Delete']}
+        connectionMode={ConnectionMode.Loose}
         className="touch-none"
         proOptions={{ hideAttribution: true }}
       >
@@ -179,6 +225,47 @@ export function CenterCanvas({
           color="#2e2e2e"
         />
         <Controls showInteractive={false} />
+
+        {/* Minimizable Architectural Navigator Map */}
+        {showMiniMap ? (
+          <>
+            <MiniMap
+              position="bottom-right"
+              nodeColor={getNodeColor}
+              maskColor="rgba(0, 0, 0, 0.75)"
+              zoomable
+              pannable
+              ariaLabel="Architecture Navigator Map"
+              className="!bg-[#161616] !border !border-white/10 !rounded-xl !shadow-2xl overflow-hidden !m-3.5"
+            />
+            <Panel position="bottom-right" className="!mb-[156px] !mr-3.5 pointer-events-auto">
+              <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#1a1a1a] border border-white/10 shadow-lg select-none">
+                <Map className="h-3 w-3 text-neutral-400" />
+                <span className="text-[10px] font-medium text-neutral-300">Navigator</span>
+                <button
+                  type="button"
+                  onClick={() => setShowMiniMap(false)}
+                  title="Minimize Map"
+                  className="ml-1 p-0.5 rounded hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                >
+                  <Minimize2 className="h-2.5 w-2.5" />
+                </button>
+              </div>
+            </Panel>
+          </>
+        ) : (
+          <Panel position="bottom-right" className="!m-3.5 pointer-events-auto">
+            <button
+              type="button"
+              onClick={() => setShowMiniMap(true)}
+              title="Show Navigator Map"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/10 bg-[#1a1a1a] hover:bg-[#242424] text-neutral-300 hover:text-white text-xs font-medium shadow-lg transition-all cursor-pointer select-none"
+            >
+              <Map className="h-3.5 w-3.5 text-neutral-400" />
+              <span>Map</span>
+            </button>
+          </Panel>
+        )}
       </ReactFlow>
     </div>
   );

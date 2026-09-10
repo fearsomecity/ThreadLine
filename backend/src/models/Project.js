@@ -38,6 +38,9 @@ const projectSchema = new mongoose.Schema(
   }
 );
 
+// Compound index for high-performance sorted dashboard listings
+projectSchema.index({ userId: 1, updatedAt: -1 });
+
 projectSchema.methods.toJSON = function () {
   const proj = this.toObject();
   proj.id = proj._id.toString();

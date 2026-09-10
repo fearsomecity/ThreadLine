@@ -16,8 +16,18 @@ const toUserFilter = (uid) => {
 // Get all projects for current user
 router.get('/', authenticateToken, async (req, res) => {
   try {
-    const projects = await Project.find({ userId: toUserFilter(req.user.id) }).sort({ updatedAt: -1 });
-    return res.json({ success: true, projects: projects.map((p) => p.toJSON()) });
+    const projects = await Project.find({ userId: toUserFilter(req.user.id) })
+      .sort({ updatedAt: -1 })
+      .lean();
+    return res.json({
+      success: true,
+      projects: projects.map((p) => ({
+        ...p,
+        id: p._id.toString(),
+        nodeCount: Array.isArray(p.nodes) ? p.nodes.length : 0,
+        edgeCount: Array.isArray(p.edges) ? p.edges.length : 0,
+      })),
+    });
   } catch (err) {
     return res.status(500).json({ success: false, error: 'ServerError', message: err.message });
   }

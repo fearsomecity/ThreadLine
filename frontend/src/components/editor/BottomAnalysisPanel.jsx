@@ -55,11 +55,9 @@ export function BottomAnalysisPanel({
 
           <div className="flex items-center gap-3 pl-3 border-l border-neutral-800 text-xs font-normal">
             <span className={`flex items-center gap-1.5 ${criticalCount > 0 ? 'text-red-400 font-medium' : 'text-neutral-500'}`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${criticalCount > 0 ? 'bg-red-400' : 'bg-neutral-600'}`} />
               {criticalCount} critical
             </span>
             <span className={`flex items-center gap-1.5 ${warningCount > 0 ? 'text-amber-400 font-medium' : 'text-neutral-500'}`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${warningCount > 0 ? 'bg-amber-400' : 'bg-neutral-600'}`} />
               {warningCount} warnings
             </span>
             {infoCount > 0 && (

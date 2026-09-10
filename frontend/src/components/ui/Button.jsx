@@ -15,12 +15,12 @@ export function Button({
   const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-150 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed select-none rounded-lg';
 
   const variants = {
-    primary: 'bg-[#e11d48] hover:bg-[#be123c] text-white shadow-sm active:scale-[0.98]',
-    gpt: 'bg-[#e11d48] hover:bg-[#be123c] text-white shadow-sm active:scale-[0.98]',
-    accent: 'bg-[#e11d48] hover:bg-[#be123c] text-white shadow-sm active:scale-[0.98]',
-    secondary: 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-800 active:scale-[0.98]',
-    ghost: 'bg-transparent hover:bg-neutral-800 text-neutral-400 hover:text-white',
-    danger: 'bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 active:scale-[0.98]',
+    primary: 'bg-white text-neutral-950 font-semibold primary-pill-btn shadow-sm',
+    gpt: 'bg-white text-neutral-950 font-semibold primary-pill-btn shadow-sm',
+    accent: 'bg-white text-neutral-950 font-semibold primary-pill-btn shadow-sm',
+    secondary: 'bg-neutral-900 text-neutral-200 border border-neutral-800 hover:border-neutral-600 tactile-btn',
+    ghost: 'bg-transparent text-neutral-400 hover:text-white toolbar-action-btn',
+    danger: 'bg-red-950/40 text-red-300 border border-red-500/30 hover:border-red-500/60 tactile-btn',
   };
 
   const sizes = {

@@ -392,11 +392,51 @@ export const COMPONENT_THEMES = {
   },
 };
 
+// Modern Ghost Handles: Clean & invisible by default, gracefully revealed on hover or selection
+const NodeHandles = memo(({ selected }) => (
+  <>
+    <Handle
+      type="target"
+      position={Position.Left}
+      id="left"
+      className={`!w-2.5 !h-2.5 !rounded-full !bg-[#1c1c22] !border !border-neutral-400/80 hover:!border-white hover:!bg-white opacity-0 group-hover:opacity-100 ${
+        selected ? '!opacity-100' : ''
+      } transition-all duration-150 !-left-1.5 hover:!scale-125 cursor-crosshair after:content-[''] after:absolute after:-inset-2.5 after:rounded-full`}
+    />
+    <Handle
+      type="source"
+      position={Position.Right}
+      id="right"
+      className={`!w-2.5 !h-2.5 !rounded-full !bg-[#1c1c22] !border !border-neutral-400/80 hover:!border-white hover:!bg-white opacity-0 group-hover:opacity-100 ${
+        selected ? '!opacity-100' : ''
+      } transition-all duration-150 !-right-1.5 hover:!scale-125 cursor-crosshair after:content-[''] after:absolute after:-inset-2.5 after:rounded-full`}
+    />
+    <Handle
+      type="target"
+      position={Position.Top}
+      id="top"
+      className={`!w-2.5 !h-2.5 !rounded-full !bg-[#1c1c22] !border !border-neutral-400/80 hover:!border-white hover:!bg-white opacity-0 group-hover:opacity-100 ${
+        selected ? '!opacity-100' : ''
+      } transition-all duration-150 !-top-1.5 hover:!scale-125 cursor-crosshair after:content-[''] after:absolute after:-inset-2.5 after:rounded-full`}
+    />
+    <Handle
+      type="source"
+      position={Position.Bottom}
+      id="bottom"
+      className={`!w-2.5 !h-2.5 !rounded-full !bg-[#1c1c22] !border !border-neutral-400/80 hover:!border-white hover:!bg-white opacity-0 group-hover:opacity-100 ${
+        selected ? '!opacity-100' : ''
+      } transition-all duration-150 !-bottom-1.5 hover:!scale-125 cursor-crosshair after:content-[''] after:absolute after:-inset-2.5 after:rounded-full`}
+    />
+  </>
+));
+NodeHandles.displayName = 'NodeHandles';
+
 export const CustomNode = memo(({ data, selected }) => {
   const type = data.type || data.category || 'microservice';
   const label = data.label || 'Component';
   const instances = data.instances || 1;
   const hasWarning = data.hasWarning;
+  const isVertical = data.orientation === 'vertical';
   const theme = COMPONENT_THEMES[type] || COMPONENT_THEMES.microservice;
   const IconComponent = NODE_ICONS[type] || Cpu;
 
@@ -404,20 +444,11 @@ export const CustomNode = memo(({ data, selected }) => {
   if (type === 'database') {
     return (
       <div
-        className={`relative w-44 select-none transition-all duration-150 ${
+        className={`group relative ${isVertical ? 'w-32' : 'w-44'} select-none transition-all duration-150 ${
           selected ? 'scale-[1.01]' : ''
         }`}
       >
-        <Handle
-          type="target"
-          position={Position.Left}
-          className={`!w-2 !h-2 ${theme.handle} !-left-1`}
-        />
-        <Handle
-          type="source"
-          position={Position.Right}
-          className={`!w-2 !h-2 ${theme.handle} !-right-1`}
-        />
+        <NodeHandles selected={selected} />
 
         {/* Cylinder Top Cap */}
         <div
@@ -452,7 +483,7 @@ export const CustomNode = memo(({ data, selected }) => {
             {label}
           </div>
 
-          <div className={`flex items-center justify-between text-[11px] text-neutral-400 mt-2 pt-1.5 border-t ${theme.subtleBorder}`}>
+          <div className={`flex ${isVertical ? 'flex-col items-center gap-0.5' : 'items-center justify-between'} text-[11px] text-neutral-400 mt-2 pt-1.5 border-t ${theme.subtleBorder}`}>
             <span className="truncate">{data.technology || 'PostgreSQL'}</span>
             <span className="text-neutral-400">
               {instances} {instances > 1 ? 'nodes' : 'node'}
@@ -467,23 +498,14 @@ export const CustomNode = memo(({ data, selected }) => {
   if (type === 'queue' || type === 'streaming') {
     return (
       <div
-        className={`relative w-44 select-none transition-all duration-150 ${
+        className={`group relative ${isVertical ? 'w-32' : 'w-44'} select-none transition-all duration-150 ${
           selected ? 'scale-[1.01]' : ''
         }`}
       >
-        <Handle
-          type="target"
-          position={Position.Left}
-          className={`!w-2 !h-2 ${theme.handle} !-left-1`}
-        />
-        <Handle
-          type="source"
-          position={Position.Right}
-          className={`!w-2 !h-2 ${theme.handle} !-right-1`}
-        />
+        <NodeHandles selected={selected} />
 
         <div
-          className={`rounded-lg border ${theme.bg} p-3 ${
+          className={`rounded-lg border ${theme.bg} ${isVertical ? 'p-2.5' : 'p-3'} ${
             selected
               ? theme.selectedBorder
               : hasWarning
@@ -509,7 +531,7 @@ export const CustomNode = memo(({ data, selected }) => {
             <div className={`h-1.5 w-2 rounded-sm ${theme.dot} opacity-60`} />
             <div className={`h-1.5 w-2 rounded-sm ${theme.dot} opacity-30`} />
             <div className={`flex-1 text-[10px] text-right font-mono ${theme.accentText}`}>
-              {type === 'streaming' ? 'LOG STREAM' : 'FIFO'}
+              {type === 'streaming' ? 'STREAM' : 'FIFO'}
             </div>
           </div>
 
@@ -517,7 +539,7 @@ export const CustomNode = memo(({ data, selected }) => {
             {label}
           </div>
 
-          <div className={`flex items-center justify-between text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t ${theme.subtleBorder}`}>
+          <div className={`flex ${isVertical ? 'flex-col items-center gap-0.5' : 'items-center justify-between'} text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t ${theme.subtleBorder}`}>
             <span className="truncate">{data.technology || (type === 'streaming' ? 'Kafka' : 'RabbitMQ')}</span>
             <span>{instances}x</span>
           </div>
@@ -529,23 +551,14 @@ export const CustomNode = memo(({ data, selected }) => {
   // 3. UNIFIED ARCHITECTURAL COMPONENT DESIGN (Edge, Compute, Storage, AI, Security)
   return (
     <div
-      className={`relative w-44 select-none transition-all duration-150 ${
+      className={`group relative ${isVertical ? 'w-32' : 'w-44'} select-none transition-all duration-150 ${
         selected ? 'scale-[1.01]' : ''
       }`}
     >
-      <Handle
-        type="target"
-        position={Position.Left}
-        className={`!w-2 !h-2 ${theme.handle} !-left-1`}
-      />
-      <Handle
-        type="source"
-        position={Position.Right}
-        className={`!w-2 !h-2 ${theme.handle} !-right-1`}
-      />
+      <NodeHandles selected={selected} />
 
       <div
-        className={`rounded-lg border ${theme.bg} p-3 ${
+        className={`rounded-lg border ${theme.bg} ${isVertical ? 'p-2.5' : 'p-3'} ${
           selected
             ? theme.selectedBorder
             : hasWarning
@@ -565,19 +578,16 @@ export const CustomNode = memo(({ data, selected }) => {
             {data.rateLimited && (
               <Shield className="h-3 w-3 text-purple-300" title="Rate Limited" />
             )}
-            {!hasWarning && !data.rateLimited && (
-              <span className={`h-1.5 w-1.5 rounded-full ${theme.dot}`} />
-            )}
           </div>
         </div>
 
         {/* Component Label */}
-        <div className="font-medium text-xs text-white truncate text-center py-1" title={label}>
+        <div className={`font-medium text-xs text-white truncate text-center ${isVertical ? 'py-1.5' : 'py-1'}`} title={label}>
           {label}
         </div>
 
         {/* Component Footer with Technology & Specs */}
-        <div className={`flex items-center justify-between text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t ${theme.subtleBorder}`}>
+        <div className={`flex ${isVertical ? 'flex-col items-center gap-0.5' : 'items-center justify-between'} text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t ${theme.subtleBorder}`}>
           <span className="truncate">{data.technology || 'Standard'}</span>
           <span>{type === 'client' ? `${instances}` : `${instances}x`}</span>
         </div>

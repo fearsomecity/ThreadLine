@@ -36,7 +36,7 @@ export function TopToolbar({
         <button
           onClick={onBackToDashboard}
           title="Back to Projects"
-          className="h-7 w-7 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 flex items-center justify-center text-neutral-400 hover:text-white transition-colors cursor-pointer"
+          className="h-7 w-7 rounded-md bg-neutral-900 border border-neutral-800 flex items-center justify-center text-neutral-400 hover:text-white cursor-pointer toolbar-action-btn"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
         </button>
@@ -44,7 +44,7 @@ export function TopToolbar({
         <img
           src="/logo-icon.png"
           alt="Threadline"
-          className="h-6 w-6 object-contain shrink-0 filter drop-shadow-sm"
+          className="h-6 w-6 object-contain shrink-0 filter drop-shadow-sm transition-transform duration-200 hover:scale-105"
         />
 
         <div className="flex items-center gap-2">
@@ -60,13 +60,13 @@ export function TopToolbar({
           <div className="hidden sm:flex items-center gap-2 pl-3 text-xs border-l border-neutral-800">
             {saveStatus === 'saved' && (
               <span className="flex items-center gap-1.5 text-xs text-neutral-400" title="All changes saved to MongoDB Atlas">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <Check className="h-3 w-3 text-neutral-500" />
                 <span className="text-[11px] text-neutral-400">Saved</span>
               </span>
             )}
             {saveStatus === 'saving' && (
               <span className="flex items-center gap-1.5 text-xs text-neutral-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse" />
+                <Cloud className="h-3 w-3 text-neutral-400 animate-pulse" />
                 <span className="text-[11px] text-neutral-300">Saving...</span>
               </span>
             )}
@@ -75,9 +75,9 @@ export function TopToolbar({
                 type="button"
                 onClick={onSave}
                 title="Click to save immediately to MongoDB Atlas"
-                className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 text-[11px] font-medium transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/10 border border-white/15 text-neutral-200 hover:bg-white/15 text-[11px] font-medium cursor-pointer tactile-btn"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping" />
+                <Save className="h-3 w-3 text-neutral-300" />
                 <span>Save</span>
               </button>
             )}
@@ -87,12 +87,12 @@ export function TopToolbar({
 
 
       {/* Middle: Canvas Controls — hidden on very small screens */}
-      <div className="hidden xs:flex sm:flex items-center gap-0.5 bg-neutral-900 border border-neutral-800 rounded-md p-0.5">
+      <div className="hidden xs:flex sm:flex items-center gap-0.5 bg-neutral-900/90 border border-neutral-800 rounded-md p-0.5 shadow-inner">
         <button
           onClick={onUndo}
           disabled={!canUndo}
           title="Undo (Ctrl+Z)"
-          className="h-6 w-6 rounded text-neutral-400 hover:text-white hover:bg-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent flex items-center justify-center transition-colors"
+          className="h-6 w-6 rounded text-neutral-400 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent flex items-center justify-center toolbar-action-btn"
         >
           <Undo2 className="h-3.5 w-3.5" />
         </button>
@@ -100,7 +100,7 @@ export function TopToolbar({
           onClick={onRedo}
           disabled={!canRedo}
           title="Redo (Ctrl+Y)"
-          className="h-6 w-6 rounded text-neutral-400 hover:text-white hover:bg-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent flex items-center justify-center transition-colors"
+          className="h-6 w-6 rounded text-neutral-400 hover:text-white disabled:opacity-30 disabled:hover:bg-transparent flex items-center justify-center toolbar-action-btn"
         >
           <Redo2 className="h-3.5 w-3.5" />
         </button>
@@ -108,7 +108,7 @@ export function TopToolbar({
         <button
           onClick={onFitView}
           title="Fit View"
-          className="h-6 w-6 rounded text-neutral-400 hover:text-white hover:bg-neutral-800 flex items-center justify-center transition-colors"
+          className="h-6 w-6 rounded text-neutral-400 hover:text-white flex items-center justify-center toolbar-action-btn"
         >
           <Maximize2 className="h-3.5 w-3.5" />
         </button>
@@ -119,17 +119,17 @@ export function TopToolbar({
         {/* Rules Analysis */}
         <button
           onClick={onToggleAnalysis}
-          className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md border text-xs font-medium transition-all ${
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer tactile-btn ${
             analysisOpen
-              ? 'bg-neutral-800 text-white border-neutral-700'
-              : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:bg-neutral-800 hover:text-white'
+              ? 'bg-neutral-800 text-white border-neutral-600 shadow-sm'
+              : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:text-white'
           }`}
           title="Rules Analysis"
         >
-          <ShieldCheck className={`h-3.5 w-3.5 ${analysisOpen ? 'text-neutral-200' : 'text-neutral-400'}`} />
+          <ShieldCheck className={`h-3.5 w-3.5 ${analysisOpen ? 'text-neutral-100' : 'text-neutral-400'}`} />
           <span className="hidden sm:inline">Rules Analysis</span>
           {totalIssues > 0 && (
-            <span className="ml-0.5 px-1.5 py-0.2 rounded text-[10px] font-medium bg-neutral-800 text-neutral-300">
+            <span className="ml-0.5 px-1.5 py-0.2 rounded text-[10px] font-medium bg-neutral-800 text-neutral-300 border border-white/5">
               {totalIssues}
             </span>
           )}
@@ -138,7 +138,7 @@ export function TopToolbar({
         <button
           onClick={onOpenShare}
           title="Share"
-          className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white text-xs font-medium transition-colors"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white text-xs font-medium cursor-pointer toolbar-action-btn"
         >
           <Share2 className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Share</span>

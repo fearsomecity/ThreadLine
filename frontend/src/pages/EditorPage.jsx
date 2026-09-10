@@ -13,6 +13,46 @@ import {
 } from '../mock/sampleData';
 import { projectsApi } from '../services/projectsApi';
 
+const DEFAULT_TECH = {
+  // Edge & Ingress
+  client: 'Web / Mobile Client',
+  dns: 'Route 53 / Cloudflare DNS',
+  cdn: 'Cloudflare Edge CDN',
+  waf: 'Cloudflare WAF / AWS WAF',
+  gateway: 'Kong / Envoy Gateway',
+  loadbalancer: 'AWS ALB / NGINX Plus',
+  websocket: 'Socket.io / AWS API GW WS',
+
+  // Compute & Orchestration
+  compute: 'Node.js Express',
+  microservice: 'Go Microservice',
+  serverless: 'AWS Lambda (Node/Python)',
+  k8s: 'Kubernetes (EKS)',
+  graphql: 'Apollo GraphQL Federation',
+  worker: 'Temporal / Celery Worker',
+  ai: 'OpenAI / Claude / vLLM',
+
+  // Data & State
+  database: 'PostgreSQL 16',
+  nosql: 'MongoDB Atlas',
+  cache: 'Redis 7 Cluster',
+  vectordb: 'Pinecone / Milvus',
+  storage: 'AWS S3 Glacier',
+  analytics: 'ClickHouse / Snowflake',
+  search: 'Elasticsearch 8',
+  timeseries: 'TimescaleDB / InfluxDB',
+
+  // Messaging & Streaming
+  queue: 'RabbitMQ / SQS',
+  streaming: 'Apache Kafka / Redpanda',
+  notification: 'Twilio / Firebase FCM',
+
+  // Security & Observability
+  auth: 'Auth0 / Clerk OIDC',
+  observability: 'Datadog / OpenTelemetry',
+  vault: 'HashiCorp Vault / AWS KMS',
+};
+
 export function EditorPage({ project, onBackToDashboard }) {
   const [projectName, setProjectName] = useState(
     project ? project.name : 'Untitled Architecture'
@@ -120,46 +160,6 @@ export function EditorPage({ project, onBackToDashboard }) {
 
   // Add node from Left Palette click
   const handleAddComponent = (type, label) => {
-    const defaultTech = {
-      // Edge & Ingress
-      client: 'Web / Mobile Client',
-      dns: 'Route 53 / Cloudflare DNS',
-      cdn: 'Cloudflare Edge CDN',
-      waf: 'Cloudflare WAF / AWS WAF',
-      gateway: 'Kong / Envoy Gateway',
-      loadbalancer: 'AWS ALB / NGINX Plus',
-      websocket: 'Socket.io / AWS API GW WS',
-
-      // Compute & Orchestration
-      compute: 'Node.js Express',
-      microservice: 'Go Microservice',
-      serverless: 'AWS Lambda (Node/Python)',
-      k8s: 'Kubernetes (EKS)',
-      graphql: 'Apollo GraphQL Federation',
-      worker: 'Temporal / Celery Worker',
-      ai: 'OpenAI / Claude / vLLM',
-
-      // Data & State
-      database: 'PostgreSQL 16',
-      nosql: 'MongoDB Atlas',
-      cache: 'Redis 7 Cluster',
-      vectordb: 'Pinecone / Milvus',
-      storage: 'AWS S3 Glacier',
-      analytics: 'ClickHouse / Snowflake',
-      search: 'Elasticsearch 8',
-      timeseries: 'TimescaleDB / InfluxDB',
-
-      // Messaging & Streaming
-      queue: 'RabbitMQ / SQS',
-      streaming: 'Apache Kafka / Redpanda',
-      notification: 'Twilio / Firebase FCM',
-
-      // Security & Observability
-      auth: 'Auth0 / Clerk OIDC',
-      observability: 'Datadog / OpenTelemetry',
-      vault: 'HashiCorp Vault / AWS KMS',
-    };
-
     const isDatastore = ['database', 'nosql', 'storage', 'timeseries'].includes(type);
     const isStatelessLarge = type === 'client';
     const isServerless = type === 'serverless';
@@ -175,7 +175,7 @@ export function EditorPage({ project, onBackToDashboard }) {
         label: label || 'New Component',
         type: type,
         category: type,
-        technology: defaultTech[type] || 'Standard',
+        technology: DEFAULT_TECH[type] || 'Standard',
         instances: isDatastore ? 1 : isStatelessLarge ? 5000 : isServerless ? 100 : 2,
         rateLimited: type === 'gateway' || type === 'waf',
       },
@@ -278,26 +278,40 @@ export function EditorPage({ project, onBackToDashboard }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleSave]);
 
-  const issuesCount = {
-    critical: findings.filter((f) => f.severity === 'critical').length,
-    warning: findings.filter((f) => f.severity === 'warning').length,
-    info: findings.filter((f) => f.severity === 'info').length,
-  };
+  const issuesCount = useMemo(() => {
+    let critical = 0;
+    let warning = 0;
+    let info = 0;
+    for (let i = 0; i < findings.length; i++) {
+      const s = findings[i].severity;
+      if (s === 'critical') critical++;
+      else if (s === 'warning') warning++;
+      else if (s === 'info') info++;
+    }
+    return { critical, warning, info };
+  }, [findings]);
 
   // Visually flag nodes with warnings so they display alert styling
+  // Preserves object references when warning status is unchanged to maintain 60 FPS canvas dragging
   const annotatedNodes = useMemo(() => {
     const warningNodeIds = new Set(
       findings
         .filter((f) => f.severity === 'critical' || f.severity === 'warning')
         .flatMap((f) => f.relatedNodeIds || [])
     );
-    return nodes.map((node) => ({
-      ...node,
-      data: {
-        ...node.data,
-        hasWarning: warningNodeIds.has(node.id),
-      },
-    }));
+    return nodes.map((node) => {
+      const hasWarning = warningNodeIds.has(node.id);
+      if (node.data?.hasWarning === hasWarning) {
+        return node;
+      }
+      return {
+        ...node,
+        data: {
+          ...node.data,
+          hasWarning,
+        },
+      };
+    });
   }, [nodes, findings]);
 
   return (

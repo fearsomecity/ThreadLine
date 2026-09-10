@@ -8,6 +8,9 @@ export async function connectDB() {
     const mongoUri = process.env.MONGO_URI || DEFAULT_MONGO_URI;
     const conn = await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 10000,
+      maxPoolSize: 10,
+      minPoolSize: 2,
+      socketTimeoutMS: 45000,
     });
     console.log(`[DB] Connected to MongoDB: ${conn.connection.host}/${conn.connection.name}`);
     return conn;

@@ -58,7 +58,7 @@ export function LandingPage({
       </div>
 
       {/* Hero Section */}
-      <section className="relative z-10 px-5 sm:px-6 pt-20 pb-16 md:pt-32 md:pb-24 max-w-4xl mx-auto text-center flex flex-col items-center w-full">
+      <section className="relative z-10 px-5 sm:px-6 pt-28 pb-16 sm:pt-32 md:pt-36 md:pb-24 max-w-4xl mx-auto text-center flex flex-col items-center w-full">
         {/* Interactive Pixel Hover Heading */}
         <PixelHeroHeading />
 
