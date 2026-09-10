@@ -109,7 +109,7 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
       }`}
     >
       {/* Palette Header */}
-      <div className="h-10 border-b border-neutral-800 px-3 flex items-center justify-between">
+      <div className={`h-10 border-b border-neutral-800 flex items-center ${isCollapsed ? 'justify-center px-2' : 'justify-between pl-3 pr-2'}`}>
         {!isCollapsed && (
           <span className="text-xs font-semibold text-white">
             Primitives
@@ -118,7 +118,7 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
         <button
           onClick={onToggleCollapse}
           title={isCollapsed ? 'Expand Palette' : 'Collapse Palette'}
-          className="h-6 w-6 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 flex items-center justify-center transition-colors mx-auto"
+          className="h-6 w-6 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 flex items-center justify-center transition-colors"
         >
           {isCollapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
         </button>
