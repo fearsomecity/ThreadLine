@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UserPlus, Lock, Mail, User } from 'lucide-react';
+import { UserPlus, Lock, Mail, User, Eye, EyeOff } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { authApi } from '../services/authApi';
 
@@ -7,15 +7,27 @@ export function RegisterPage({ onRegisterSuccess, onGoToLogin, onGoHome }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name || !email || !password) {
+    if (!name.trim() || !email.trim() || !password) {
       setError('Please complete all required fields');
       return;
     }
+
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long');
+      return;
+    }
+
+    if (password.length > 128) {
+      setError('Password cannot exceed 128 characters');
+      return;
+    }
+
     setLoading(true);
     setError('');
 
@@ -99,14 +111,37 @@ export function RegisterPage({ onRegisterSuccess, onGoToLogin, onGoHome }) {
               <div className="relative">
                 <Lock className="h-3.5 w-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
+                  minLength={6}
+                  maxLength={128}
                   placeholder="At least 6 characters"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-[#1c1c1c] border border-neutral-800 rounded-xl pl-9 pr-3 py-2 text-white placeholder:text-neutral-500 focus:outline-none focus:border-neutral-400 transition-colors text-xs"
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError('');
+                  }}
+                  className="w-full bg-[#1c1c1c] border border-neutral-800 rounded-xl pl-9 pr-9 py-2 text-white placeholder:text-neutral-500 focus:outline-none focus:border-neutral-400 transition-colors text-xs"
                 />
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 focus:outline-none cursor-pointer"
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-3.5 w-3.5" />
+                  ) : (
+                    <Eye className="h-3.5 w-3.5" />
+                  )}
+                </button>
               </div>
+              {password.length > 0 && password.length < 6 && (
+                <p className="text-[11px] text-amber-400/90 mt-1 pl-1">
+                  Must be at least 6 characters ({password.length}/6)
+                </p>
+              )}
             </div>
 
             <Button

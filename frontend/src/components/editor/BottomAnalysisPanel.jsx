@@ -191,11 +191,10 @@ export function BottomAnalysisPanel({
                           </span>
                         </div>
 
-                        {/* Recommended Solution Box */}
-                        <div className="flex items-start gap-2 mt-2.5 text-xs text-neutral-200 bg-black/60 border border-neutral-800 p-2.5 rounded-lg">
-                          <Wrench className="h-3.5 w-3.5 text-[#10a37f] shrink-0 mt-0.5" />
+                        {/* Architectural Fix Box */}
+                        <div className="flex items-start gap-2 mt-2.5 text-xs text-neutral-200 bg-black/50 border border-white/5 p-2.5 rounded-lg">
                           <div className="flex-1 leading-relaxed">
-                            <span className="text-[#10a37f] font-semibold mr-1.5">Recommended Solution:</span>
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 mr-2">Topology Fix:</span>
                             <span className="text-neutral-300">{finding.suggestedFix}</span>
                           </div>
                         </div>
@@ -207,10 +206,10 @@ export function BottomAnalysisPanel({
                         <button
                           type="button"
                           onClick={() => onApplyFix(finding)}
-                          className="px-2.5 py-1 rounded-md bg-[#10a37f] hover:bg-[#0e8e6e] text-white text-xs font-semibold transition-colors flex items-center gap-1 shadow-sm"
+                          className="px-3 py-1.5 rounded-lg bg-white text-neutral-950 hover:bg-neutral-200 text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm primary-pill-btn cursor-pointer"
                           title="Apply recommended fix automatically"
                         >
-                          <Check className="h-3 w-3" />
+                          <Check className="h-3.5 w-3.5 stroke-[2.5]" />
                           <span>Apply Fix</span>
                         </button>
                       )}
@@ -219,10 +218,10 @@ export function BottomAnalysisPanel({
                         <button
                           type="button"
                           onClick={() => onSelectFindingNode(finding.relatedNodeIds[0])}
-                          className="px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-white text-xs font-medium transition-colors flex items-center gap-1.5"
+                          className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 hover:text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
                           title="Focus component on canvas"
                         >
-                          <Eye className="h-3 w-3" />
+                          <Eye className="h-3.5 w-3.5" />
                           <span>Focus</span>
                         </button>
                       )}
@@ -231,9 +230,9 @@ export function BottomAnalysisPanel({
                         type="button"
                         onClick={() => onDismissFinding(finding.id)}
                         title="Ignore this warning"
-                        className="px-2.5 py-1 rounded-md bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-300 hover:text-white text-xs font-medium transition-colors flex items-center gap-1.5"
+                        className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-400 hover:text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
                       >
-                        <EyeOff className="h-3 w-3 text-neutral-400" />
+                        <EyeOff className="h-3.5 w-3.5 text-neutral-400" />
                         <span>Ignore</span>
                       </button>
                     </div>

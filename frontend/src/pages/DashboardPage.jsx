@@ -20,6 +20,13 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
+import {
+  MatteTopologiesIcon,
+  MatteReliabilityIcon,
+  MatteAlertsIcon,
+  MatteComputeIcon,
+  MatteLinksIcon,
+} from '../components/icons/MatteIcons';
 
 function formatRelativeTime(dateInput) {
   if (!dateInput) return 'Recently';
@@ -116,8 +123,8 @@ export function DashboardPage({
           <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-neutral-400 mb-2.5">
             <span className="font-medium">Active Topologies</span>
-            <div className="h-7 w-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-neutral-300">
-              <Boxes className="h-3.5 w-3.5" />
+            <div className="h-7 w-7 rounded-lg bg-[#18181b] border border-white/10 flex items-center justify-center">
+              <MatteTopologiesIcon className="h-4 w-4" />
             </div>
           </div>
           <div className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
@@ -133,8 +140,8 @@ export function DashboardPage({
           <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-neutral-400 mb-2.5">
             <span className="font-medium">Reliability Verification</span>
-            <div className="h-7 w-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-              <ShieldCheck className="h-3.5 w-3.5" />
+            <div className="h-7 w-7 rounded-lg bg-[#18181b] border border-white/10 flex items-center justify-center">
+              <MatteReliabilityIcon className="h-4 w-4" />
             </div>
           </div>
           <div className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
@@ -150,8 +157,8 @@ export function DashboardPage({
           <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-neutral-400 mb-2.5">
             <span className="font-medium">Resilience Alerts</span>
-            <div className="h-7 w-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-              <AlertCircle className="h-3.5 w-3.5" />
+            <div className="h-7 w-7 rounded-lg bg-[#18181b] border border-white/10 flex items-center justify-center">
+              <MatteAlertsIcon className="h-4 w-4" />
             </div>
           </div>
           <div className={`text-2xl sm:text-3xl font-bold tracking-tight ${criticalIssuesCount > 0 ? 'text-amber-400' : 'text-white'}`}>
@@ -292,11 +299,11 @@ export function DashboardPage({
                   <div className="p-3 rounded-xl bg-black/40 border border-white/5 space-y-2">
                     <div className="flex items-center justify-between text-[11px] text-neutral-400">
                       <span className="flex items-center gap-1.5 text-neutral-300 font-medium">
-                        <Cpu className="h-3 w-3 text-neutral-400" />
+                        <MatteComputeIcon className="h-3.5 w-3.5 shrink-0" />
                         {project.nodeCount || 0} Components
                       </span>
                       <span className="flex items-center gap-1.5 text-neutral-400">
-                        <GitFork className="h-3 w-3 text-neutral-500" />
+                        <MatteLinksIcon className="h-3.5 w-3.5 shrink-0" />
                         {project.edgeCount || 0} Links
                       </span>
                     </div>

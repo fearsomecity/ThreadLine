@@ -38,8 +38,23 @@ export default {
         pill: '0 2px 8px rgba(0, 0, 0, 0.25)',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'Menlo', 'monospace'],
+        sans: [
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"SF Pro Display"',
+          '"SF Pro Text"',
+          '"SF Pro"',
+          'system-ui',
+          'sans-serif',
+        ],
+        mono: [
+          '"SF Mono"',
+          '"JetBrains Mono"',
+          'Menlo',
+          'Monaco',
+          'Consolas',
+          'monospace',
+        ],
       }
     },
   },

@@ -64,9 +64,9 @@ export function Navbar({
     <>
       {/* Floating Architectural Island Dock */}
       <header className="fixed top-3.5 sm:top-5 inset-x-0 mx-auto max-w-6xl w-[calc(100%-1.75rem)] sm:w-[calc(100%-3rem)] h-16 sm:h-[68px] z-50 select-none">
-        <div className="relative h-full w-full rounded-2xl sm:rounded-3xl bg-[#131313]/90 backdrop-blur-2xl border border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.6)] px-4 sm:px-6 flex items-center justify-between transition-all duration-200">
+        <div className="relative h-full w-full rounded-2xl sm:rounded-3xl bg-[#121212]/65 backdrop-blur-xl border border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.45)] px-4 sm:px-6 flex items-center justify-between transition-all duration-200">
           {/* Subtle Top Specular Bevel */}
-          <div className="absolute top-0 inset-x-6 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
+          <div className="absolute top-0 inset-x-6 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
           {/* Left: Brand Identity & Version Tag */}
           <div className="flex items-center gap-3">
@@ -211,7 +211,7 @@ export function Navbar({
 
         {/* Mobile Slide-Down Menu — Floating Island Design */}
         {mobileMenuOpen && (
-          <div className="mt-2.5 w-full md:hidden bg-[#161616]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl p-3 animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="mt-2.5 w-full md:hidden bg-[#161616]/75 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl p-3 animate-in fade-in slide-in-from-top-2 duration-150">
             <nav className="flex flex-col gap-1.5">
               <button
                 onClick={() => handleNavToProtected('dashboard')}

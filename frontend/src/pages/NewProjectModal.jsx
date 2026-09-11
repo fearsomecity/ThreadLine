@@ -2,13 +2,19 @@ import React, { useState } from 'react';
 import { Modal } from '../components/ui/Modal';
 import { Button } from '../components/ui/Button';
 import { PROJECT_TEMPLATES, getTemplateData } from '../mock/sampleData';
-import { Layers, Server, Cpu, Database, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import {
+  MatteTopologiesIcon,
+  MatteGatewayIcon,
+  MatteComputeIcon,
+  MatteDatabaseIcon,
+} from '../components/icons/MatteIcons';
 
 const ICON_MAP = {
-  Layers,
-  Server,
-  Cpu,
-  Database,
+  Layers: MatteTopologiesIcon,
+  Server: MatteGatewayIcon,
+  Cpu: MatteComputeIcon,
+  Database: MatteDatabaseIcon,
 };
 
 // Clean matte monochrome card styling (white/neutral hover & selection across all templates)

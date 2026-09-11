@@ -31,45 +31,57 @@ import {
   Bot,
   Clock,
 } from 'lucide-react';
+import {
+  MatteTopologiesIcon,
+  MatteReliabilityIcon,
+  MatteComputeIcon,
+  MatteDatabaseIcon,
+  MatteQueueIcon,
+  MatteCacheIcon,
+  MatteStreamingIcon,
+  MatteSecurityIcon,
+  MatteGatewayIcon,
+  MatteServerlessIcon,
+} from '../icons/MatteIcons';
 
 export const NODE_ICONS = {
   // Edge & Ingress
   client: Globe,
   dns: Radio,
   cdn: Zap,
-  waf: ShieldCheck,
-  gateway: Network,
+  waf: MatteReliabilityIcon,
+  gateway: MatteGatewayIcon,
   loadbalancer: GitFork,
   websocket: Wifi,
 
   // Compute & Orchestration
-  compute: Cpu,
-  microservice: Cpu,
-  serverless: Sparkles,
-  k8s: Boxes,
+  compute: MatteComputeIcon,
+  microservice: MatteComputeIcon,
+  serverless: MatteServerlessIcon,
+  k8s: MatteTopologiesIcon,
   graphql: Workflow,
   worker: Cog,
   ai: Bot,
 
   // Data & State
-  database: Database,
-  nosql: Layers,
-  cache: Flame,
+  database: MatteDatabaseIcon,
+  nosql: MatteTopologiesIcon,
+  cache: MatteCacheIcon,
   vectordb: Brain,
-  storage: HardDrive,
+  storage: MatteDatabaseIcon,
   analytics: BarChart3,
   search: Search,
   timeseries: Clock,
 
   // Messaging & Streaming
-  queue: MessageSquare,
-  streaming: Waves,
+  queue: MatteQueueIcon,
+  streaming: MatteStreamingIcon,
   notification: Bell,
 
   // Security & Observability
-  auth: KeyRound,
+  auth: MatteSecurityIcon,
   observability: Activity,
-  vault: Lock,
+  vault: MatteSecurityIcon,
 };
 
 export const COMPONENT_THEMES = {

@@ -99,43 +99,50 @@ export function RightInspector({
             {nodeFindings.map((finding) => (
               <div
                 key={finding.id}
-                className={`p-3 rounded-xl border flex flex-col gap-2 ${
-                  finding.severity === 'critical'
-                    ? 'bg-red-950/30 border-red-500/40 text-red-200'
-                    : 'bg-amber-950/30 border-amber-500/40 text-amber-200'
-                }`}
+                className="p-3.5 rounded-xl border border-white/[0.08] bg-gradient-to-b from-[#181818] to-[#121212] shadow-lg flex flex-col gap-2.5"
               >
-                <div className="flex items-start gap-1.5 font-semibold text-xs leading-tight">
-                  {finding.severity === 'critical' ? (
-                    <ShieldAlert className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertCircle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-                  )}
-                  <span>{finding.title}</span>
+                <div className="flex items-start gap-2">
+                  <div
+                    className={`mt-0.5 h-4 w-4 shrink-0 rounded-md flex items-center justify-center ${
+                      finding.severity === 'critical'
+                        ? 'text-rose-400 bg-rose-500/10'
+                        : 'text-amber-400 bg-amber-500/10'
+                    }`}
+                  >
+                    {finding.severity === 'critical' ? (
+                      <ShieldAlert className="h-3 w-3" />
+                    ) : (
+                      <AlertCircle className="h-3 w-3" />
+                    )}
+                  </div>
+                  <span className="font-semibold text-xs text-white leading-snug">
+                    {finding.title}
+                  </span>
                 </div>
 
-                <p className="text-[11px] text-neutral-300 leading-relaxed">
+                <p className="text-[11px] text-neutral-400 leading-relaxed">
                   {finding.explanation}
                 </p>
 
-                {/* Solution Box */}
-                <div className="p-2 rounded-lg bg-black/60 border border-neutral-800/80 text-[11px] text-neutral-200">
-                  <div className="flex items-center gap-1.5 text-[#10a37f] font-semibold mb-1">
-                    <Wrench className="h-3 w-3 shrink-0" />
-                    <span>Recommended Solution</span>
+                {/* Architectural Suggestion Box */}
+                <div className="p-2.5 rounded-lg bg-black/50 border border-white/5 text-[11px] space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+                      Topology Fix
+                    </span>
                   </div>
-                  <p className="text-neutral-300 leading-snug">{finding.suggestedFix}</p>
+                  <p className="text-neutral-300 leading-relaxed">{finding.suggestedFix}</p>
                 </div>
 
-                {/* Actions: Apply Fix + Ignore Warning Button */}
+                {/* Actions: Apply Fix + Ignore Button */}
                 <div className="flex items-center gap-2 pt-0.5">
                   {onApplyFix && (
                     <button
                       type="button"
                       onClick={() => onApplyFix(finding)}
-                      className="flex-1 py-1.5 px-2.5 rounded-lg bg-[#10a37f] hover:bg-[#0e8e6e] text-white font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer tactile-btn shadow-sm"
+                      className="flex-1 py-1.5 px-3 rounded-lg bg-white text-neutral-950 hover:bg-neutral-200 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer primary-pill-btn shadow-sm transition-all"
                     >
-                      <Check className="h-3.5 w-3.5" />
+                      <Check className="h-3.5 w-3.5 stroke-[2.5]" />
                       <span>Apply Fix</span>
                     </button>
                   )}
@@ -144,8 +151,8 @@ export function RightInspector({
                     <button
                       type="button"
                       onClick={() => onDismissFinding(finding.id)}
-                      className="py-1.5 px-2.5 rounded-lg bg-neutral-900 border border-neutral-700 text-neutral-300 hover:text-white font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer toolbar-action-btn"
-                      title="Ignore this warning if you want a custom architecture"
+                      className="py-1.5 px-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-400 hover:text-white font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      title="Ignore this topology rule"
                     >
                       <EyeOff className="h-3.5 w-3.5 text-neutral-400" />
                       <span>Ignore</span>

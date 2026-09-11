@@ -10,7 +10,10 @@
   body {
     background-color: #0d0d0d;
     color: #ececec;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", system-ui, sans-serif;
+    letter-spacing: -0.012em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
@@ -98,7 +101,7 @@
   fill: #b5b5b5 !important;
   font-size: 10px !important;
   font-weight: 500 !important;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, sans-serif !important;
 }
 
 /* React Flow Connection Handles */
