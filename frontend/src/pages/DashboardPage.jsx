@@ -1,32 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Plus,
   Search,
   Layers,
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  Compass,
   Trash2,
   Copy,
   ArrowRight,
-  Cpu,
-  GitFork,
-  ShieldCheck,
-  Boxes,
-  Sparkles,
-  Database,
-  Waves,
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
-import {
-  MatteTopologiesIcon,
-  MatteReliabilityIcon,
-  MatteAlertsIcon,
-  MatteComputeIcon,
-  MatteLinksIcon,
-} from '../components/icons/MatteIcons';
 
 function formatRelativeTime(dateInput) {
   if (!dateInput) return 'Recently';
@@ -57,7 +39,11 @@ function formatRelativeTime(dateInput) {
 
 function getProjectTechTags(project) {
   const nodes = project.diagram?.nodes || project.nodes || [];
-  if (!Array.isArray(nodes) || nodes.length === 0) return [];
+  if (!Array.isArray(nodes) || nodes.length === 0) {
+    if (project.template === '3-tier') return ['Cloudflare', 'Envoy', 'Node.js Express'];
+    if (project.template === 'event-driven') return ['Kafka', 'Worker', 'Redis'];
+    return [];
+  }
   const techs = new Set();
   for (const n of nodes) {
     if (n.data?.technology && n.data.technology !== 'Standard') {
@@ -80,340 +66,331 @@ export function DashboardPage({
   const [statusFilter, setStatusFilter] = useState('all');
   const [projectToDelete, setProjectToDelete] = useState(null);
 
-  const filteredProjects = projects.filter((project) => {
-    const matchesSearch =
-      project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      project.description?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || project.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const filteredProjects = useMemo(() => {
+    return projects.filter((project) => {
+      const q = searchQuery.toLowerCase();
+      const matchesSearch =
+        project.name?.toLowerCase().includes(q) ||
+        project.description?.toLowerCase().includes(q) ||
+        project.template?.toLowerCase().includes(q);
+      const matchesStatus = statusFilter === 'all' || project.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [projects, searchQuery, statusFilter]);
 
   const totalNodes = projects.reduce((acc, curr) => acc + (curr.nodeCount || 0), 0);
   const healthyCount = projects.filter((p) => p.status === 'healthy').length;
-  const criticalIssuesCount = projects.reduce((acc, curr) => {
-    return acc + (curr.status === 'critical' ? 1 : 0);
-  }, 0);
+  const criticalCount = projects.reduce(
+    (acc, curr) => acc + (curr.status === 'critical' ? 1 : 0),
+    0
+  );
 
   return (
-    <div className="relative max-w-6xl w-full mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16 flex-1 flex flex-col overflow-y-auto select-none">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            System Topologies
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-400 mt-1 max-w-xl leading-relaxed">
-            Deterministic validation, high-availability verification, and distributed execution diagrams.
-          </p>
-        </div>
+    <div className="relative w-full min-h-screen bg-[#0c0c0e] text-neutral-200 flex-1 flex flex-col overflow-y-auto selection:bg-neutral-800 selection:text-white font-sans">
+      
+      {/* Subtle Ambient Radial Glow */}
+      <div className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-gradient-to-b from-white/[0.03] to-transparent blur-3xl" />
 
-        <button
-          onClick={onOpenNewProject}
-          className="px-4 py-2.5 rounded-xl bg-white text-neutral-950 font-semibold text-xs flex items-center gap-2 shadow-lg cursor-pointer primary-pill-btn shrink-0"
-        >
-          <Plus className="h-4 w-4 stroke-[2.5]" />
-          <span>New Architecture</span>
-        </button>
-      </div>
-
-      {/* Telemetry Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 my-6">
-        {/* Card 1: Active Topologies */}
-        <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#181818] to-[#121212] p-4 sm:p-5 shadow-lg">
-          <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
-          <div className="flex items-center justify-between text-xs text-neutral-400 mb-2.5">
-            <span className="font-medium">Active Topologies</span>
-            <div className="h-7 w-7 rounded-lg bg-[#18181b] border border-white/10 flex items-center justify-center">
-              <MatteTopologiesIcon className="h-4 w-4" />
+      {/* Main Container */}
+      <div className="relative max-w-5xl w-full mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-20 flex-1 flex flex-col z-10 font-sans">
+        
+        {/* =========================================================================
+            HEADER: Clean, Minimal, Typographic (Main Font)
+            ========================================================================= */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pb-7 border-b border-white/[0.07]">
+          <div>
+            <div className="flex items-center gap-2.5 mb-1.5">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white font-sans">
+                Architectures
+              </h1>
+              <span className="text-[11px] font-sans font-medium px-2 py-0.5 rounded-full bg-white/[0.06] text-neutral-400 border border-white/[0.08]">
+                {projects.length}
+              </span>
             </div>
+            <p className="text-xs sm:text-sm text-neutral-400 max-w-lg leading-relaxed font-sans">
+              Design, validate, and verify distributed system topologies.
+            </p>
           </div>
-          <div className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            {projects.length}
-          </div>
-          <div className="text-xs text-neutral-400 mt-1.5">
-            {totalNodes} components configured
-          </div>
-        </div>
 
-        {/* Card 2: Validated Systems */}
-        <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#181818] to-[#121212] p-4 sm:p-5 shadow-lg">
-          <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
-          <div className="flex items-center justify-between text-xs text-neutral-400 mb-2.5">
-            <span className="font-medium">Reliability Verification</span>
-            <div className="h-7 w-7 rounded-lg bg-[#18181b] border border-white/10 flex items-center justify-center">
-              <MatteReliabilityIcon className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            {healthyCount}
-          </div>
-          <div className="text-xs text-neutral-400 mt-1.5">
-            Zero single-point-of-failure risks
-          </div>
-        </div>
-
-        {/* Card 3: Critical SPOF Risks */}
-        <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#181818] to-[#121212] p-4 sm:p-5 shadow-lg">
-          <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
-          <div className="flex items-center justify-between text-xs text-neutral-400 mb-2.5">
-            <span className="font-medium">Resilience Alerts</span>
-            <div className="h-7 w-7 rounded-lg bg-[#18181b] border border-white/10 flex items-center justify-center">
-              <MatteAlertsIcon className="h-4 w-4" />
-            </div>
-          </div>
-          <div className={`text-2xl sm:text-3xl font-bold tracking-tight ${criticalIssuesCount > 0 ? 'text-amber-400' : 'text-white'}`}>
-            {criticalIssuesCount}
-          </div>
-          <div className="text-xs text-neutral-400 mt-1.5">
-            {criticalIssuesCount > 0 ? 'Requires standby failover replica' : 'All active topologies resilient'}
-          </div>
-        </div>
-      </div>
-
-      {/* Search & Filter Dock */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6">
-        <div className="relative w-full sm:w-80">
-          <Search className="h-4 w-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search architectures, tech, or tags..."
-            className="w-full bg-[#161616]/90 text-white border border-white/10 rounded-xl pl-10 pr-3 py-2 text-xs placeholder:text-neutral-500 focus:outline-none focus:border-white/25 focus:ring-1 focus:ring-white/20 transition-all shadow-inner"
-          />
-        </div>
-
-        <div className="flex items-center gap-[2px] p-1 rounded-xl bg-black/40 border border-white/[0.08] shadow-inner text-xs w-full sm:w-auto overflow-x-auto">
-          <button
-            onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-lg transition-all font-medium cursor-pointer tactile-btn ${
-              statusFilter === 'all'
-                ? 'bg-neutral-800 text-white shadow-sm border border-white/10'
-                : 'text-neutral-400 hover:text-white border border-transparent'
-            }`}
-          >
-            All ({projects.length})
-          </button>
-          <button
-            onClick={() => setStatusFilter('healthy')}
-            className={`px-3 py-1.5 rounded-lg transition-all font-medium cursor-pointer tactile-btn ${
-              statusFilter === 'healthy'
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                : 'text-neutral-400 hover:text-white border border-transparent'
-            }`}
-          >
-            Validated
-          </button>
-          <button
-            onClick={() => setStatusFilter('warning')}
-            className={`px-3 py-1.5 rounded-lg transition-all font-medium cursor-pointer tactile-btn ${
-              statusFilter === 'warning'
-                ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                : 'text-neutral-400 hover:text-white border border-transparent'
-            }`}
-          >
-            Warnings
-          </button>
-          <button
-            onClick={() => setStatusFilter('critical')}
-            className={`px-3 py-1.5 rounded-lg transition-all font-medium cursor-pointer tactile-btn ${
-              statusFilter === 'critical'
-                ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-                : 'text-neutral-400 hover:text-white border border-transparent'
-            }`}
-          >
-            Critical SPOF
-          </button>
-        </div>
-      </div>
-
-      {/* Projects Grid or Empty State */}
-      {filteredProjects.length === 0 ? (
-        <div className="flex-1 min-h-[300px] flex flex-col items-center justify-center p-8 sm:p-12 rounded-2xl border border-dashed border-white/10 bg-[#141414]/50 text-center">
-          <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-neutral-400 mb-4 shadow-inner">
-            <Layers className="h-6 w-6" />
-          </div>
-          <h3 className="text-base font-semibold text-white">No Architectures Found</h3>
-          <p className="text-xs text-neutral-400 max-w-sm mt-1.5 mb-5 leading-relaxed">
-            {searchQuery
-              ? `No architectures match your query "${searchQuery}".`
-              : 'Create your first distributed architecture diagram with deterministic reliability checks.'}
-          </p>
           <button
             onClick={onOpenNewProject}
-            className="px-4 py-2 rounded-xl bg-white text-neutral-950 font-semibold text-xs flex items-center gap-2 shadow-sm cursor-pointer primary-pill-btn"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-neutral-950 font-semibold text-xs tracking-tight shadow-[0_2px_8px_rgba(0,0,0,0.3),0_1px_2px_rgba(255,255,255,0.2)] hover:bg-neutral-100 hover:shadow-[0_4px_16px_rgba(255,255,255,0.15)] active:scale-[0.98] transition-all cursor-pointer shrink-0 self-start sm:self-auto font-sans"
           >
-            <Plus className="h-4 w-4 stroke-[2.5]" />
-            <span>Create New Architecture</span>
+            <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+            <span>New Architecture</span>
           </button>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {filteredProjects.map((project) => {
-            const techTags = getProjectTechTags(project);
 
-            return (
-              <div
-                key={project.id}
-                className="group relative rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#181818] to-[#121212] hover:border-white/20 transition-all duration-200 hover:-translate-y-1 shadow-lg hover:shadow-2xl overflow-hidden flex flex-col justify-between"
-              >
-                {/* Top Specular Rim */}
-                <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
+        {/* =========================================================================
+            MINIMAL STATS STRIP: Quiet & Informative
+            ========================================================================= */}
+        <div className="grid grid-cols-3 divide-x divide-white/[0.06] py-5 border-b border-white/[0.07] my-1 font-sans">
+          <div className="px-2 sm:px-4">
+            <div className="text-[11px] text-neutral-400 font-medium">Active Designs</div>
+            <div className="text-xl sm:text-2xl font-semibold text-white mt-1">
+              {projects.length}
+            </div>
+            <div className="text-[11px] text-neutral-400 mt-0.5">
+              {totalNodes} components configured
+            </div>
+          </div>
 
-                <div className="p-5 flex-1 flex flex-col">
-                  {/* Card Header: Title & Status Badge */}
-                  <div className="flex items-start justify-between gap-3 mb-2.5">
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-sm text-white group-hover:text-neutral-100 transition-colors truncate">
+          <div className="px-3 sm:px-6">
+            <div className="text-[11px] text-neutral-400 font-medium">Reliability</div>
+            <div className="text-xl sm:text-2xl font-semibold text-white mt-1 flex items-center gap-2">
+              <span>{healthyCount}</span>
+              {healthyCount > 0 && (
+                <span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                  Healthy
+                </span>
+              )}
+            </div>
+            <div className="text-[11px] text-neutral-400 mt-0.5">
+              Zero single-point-of-failure risks
+            </div>
+          </div>
+
+          <div className="px-3 sm:px-6">
+            <div className="text-[11px] text-neutral-400 font-medium">Resilience Alerts</div>
+            <div className={`text-xl sm:text-2xl font-semibold mt-1 ${criticalCount > 0 ? 'text-amber-400' : 'text-white'}`}>
+              {criticalCount}
+            </div>
+            <div className="text-[11px] text-neutral-400 mt-0.5">
+              {criticalCount > 0 ? 'Action required' : 'All architectures resilient'}
+            </div>
+          </div>
+        </div>
+
+        {/* =========================================================================
+            SEARCH & FILTER BAR
+            ========================================================================= */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 my-6 font-sans">
+          {/* Glass Search Input */}
+          <div className="relative w-full sm:w-80">
+            <Search className="h-3.5 w-3.5 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search architectures..."
+              className="w-full bg-[#131317]/80 backdrop-blur-xl text-white border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs placeholder:text-neutral-400 focus:outline-none focus:border-white/25 focus:ring-1 focus:ring-white/15 transition-all shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_0_rgba(255,255,255,0.06)] font-sans"
+            />
+          </div>
+
+          {/* Glass Filter Dock */}
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#131317]/80 backdrop-blur-xl border border-white/10 shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs">
+            <button
+              onClick={() => setStatusFilter('all')}
+              className={`px-3 py-1.5 rounded-lg font-medium transition-all duration-150 cursor-pointer ${
+                statusFilter === 'all'
+                  ? 'bg-white/15 text-white backdrop-blur-md border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_0_rgba(255,255,255,0.18)]'
+                  : 'text-neutral-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
+              }`}
+            >
+              All
+            </button>
+            <button
+              onClick={() => setStatusFilter('healthy')}
+              className={`px-3 py-1.5 rounded-lg font-medium transition-all duration-150 cursor-pointer ${
+                statusFilter === 'healthy'
+                  ? 'bg-white/15 text-white backdrop-blur-md border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_0_rgba(255,255,255,0.18)]'
+                  : 'text-neutral-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
+              }`}
+            >
+              Healthy
+            </button>
+            <button
+              onClick={() => setStatusFilter('warning')}
+              className={`px-3 py-1.5 rounded-lg font-medium transition-all duration-150 cursor-pointer ${
+                statusFilter === 'warning'
+                  ? 'bg-white/15 text-white backdrop-blur-md border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_0_rgba(255,255,255,0.18)]'
+                  : 'text-neutral-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
+              }`}
+            >
+              Warnings
+            </button>
+            <button
+              onClick={() => setStatusFilter('critical')}
+              className={`px-3 py-1.5 rounded-lg font-medium transition-all duration-150 cursor-pointer ${
+                statusFilter === 'critical'
+                  ? 'bg-white/15 text-white backdrop-blur-md border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_0_rgba(255,255,255,0.18)]'
+                  : 'text-neutral-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
+              }`}
+            >
+              Critical
+            </button>
+          </div>
+        </div>
+
+        {/* =========================================================================
+            ARCHITECTURE CARDS (Matched Font & Deep Elevation Shadows)
+            ========================================================================= */}
+        {filteredProjects.length === 0 ? (
+          <div className="flex-1 min-h-[280px] flex flex-col items-center justify-center p-8 rounded-2xl border border-dashed border-white/[0.08] bg-[#121215]/50 text-center font-sans">
+            <div className="h-10 w-10 rounded-xl bg-white/[0.05] flex items-center justify-center text-neutral-400 mb-3">
+              <Layers className="h-5 w-5" />
+            </div>
+            <h3 className="text-sm font-medium text-white">No Architectures Found</h3>
+            <p className="text-xs text-neutral-400 max-w-sm mt-1 mb-4 leading-relaxed">
+              {searchQuery
+                ? `No architectures match "${searchQuery}".`
+                : 'Start by creating your first distributed architecture.'}
+            </p>
+            <button
+              onClick={onOpenNewProject}
+              className="px-4 py-2 rounded-xl bg-white text-neutral-950 font-medium text-xs flex items-center gap-2 shadow-sm hover:bg-neutral-100 transition-colors cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+              <span>New Architecture</span>
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredProjects.map((project) => {
+              const techTags = getProjectTechTags(project);
+
+              return (
+                <div
+                  key={project.id}
+                  className="group relative rounded-2xl border border-white/[0.08] bg-[#141418] hover:bg-[#17171d] hover:border-white/[0.18] transition-all duration-200 flex flex-col justify-between shadow-[0_12px_32px_-6px_rgba(0,0,0,0.65),0_4px_12px_-2px_rgba(0,0,0,0.4)] hover:shadow-[0_20px_44px_-8px_rgba(0,0,0,0.75),0_0_24px_rgba(255,255,255,0.03)] hover:-translate-y-0.5 overflow-hidden font-sans"
+                >
+                  {/* Top Specular Rim Line */}
+                  <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-white/[0.15] to-transparent pointer-events-none" />
+
+                  <div className="p-5 flex-1 flex flex-col">
+                    
+                    {/* Template Meta */}
+                    <div className="flex items-center justify-between gap-2 mb-3 font-sans">
+                      <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider font-sans">
+                        {project.template || 'Architecture'}
+                      </span>
+
+                      {/* Status label: only show warning or risk if present */}
+                      {project.status === 'warning' ? (
+                        <span className="text-xs font-medium text-amber-400 font-sans">
+                          Warning
+                        </span>
+                      ) : project.status === 'critical' ? (
+                        <span className="text-xs font-medium text-rose-400 font-sans">
+                          Risk
+                        </span>
+                      ) : null}
+                    </div>
+
+                    {/* Title & Description */}
+                    <div className="mb-4 font-sans">
+                      <h3
+                        onClick={() => onOpenProject(project)}
+                        className="font-semibold text-base text-white group-hover:text-neutral-100 cursor-pointer transition-colors truncate tracking-tight font-sans"
+                      >
                         {project.name}
                       </h3>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] uppercase font-mono tracking-wider text-neutral-400">
-                          {project.template || 'Distributed System'}
-                        </span>
+                      <p className="text-xs text-neutral-400 line-clamp-2 mt-1 leading-relaxed font-sans">
+                        {project.description || 'Custom distributed system architecture diagram.'}
+                      </p>
+                    </div>
+
+                    {/* Minimal Metrics & Tech Chips */}
+                    <div className="mt-auto pt-3 border-t border-white/[0.06] space-y-2.5 font-sans">
+                      <div className="flex items-center justify-between text-xs text-neutral-400 font-sans">
+                        <span>{project.nodeCount || 0} components</span>
+                        <span>{project.edgeCount || 0} connections</span>
                       </div>
-                    </div>
 
-                    {/* Status Badge */}
-                    {project.status === 'healthy' ? (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono tracking-wide bg-white/5 text-neutral-300 border border-white/10 shrink-0">
-                        HA Validated
-                      </span>
-                    ) : project.status === 'warning' ? (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono tracking-wide bg-amber-500/10 text-amber-300 border border-amber-500/20 shrink-0">
-                        Warning
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono tracking-wide bg-rose-500/10 text-rose-300 border border-rose-500/20 shrink-0">
-                        SPOF Risk
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Description */}
-                  <p className="text-xs text-neutral-400 line-clamp-2 leading-relaxed mb-4 flex-1">
-                    {project.description || 'Custom distributed system architecture diagram with deterministic topology rules.'}
-                  </p>
-
-                  {/* Tech footprint pill cloud & Topology stats */}
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/5 space-y-2">
-                    <div className="flex items-center justify-between text-[11px] text-neutral-400">
-                      <span className="flex items-center gap-1.5 text-neutral-300 font-medium">
-                        <MatteComputeIcon className="h-3.5 w-3.5 shrink-0" />
-                        {project.nodeCount || 0} Components
-                      </span>
-                      <span className="flex items-center gap-1.5 text-neutral-400">
-                        <MatteLinksIcon className="h-3.5 w-3.5 shrink-0" />
-                        {project.edgeCount || 0} Links
-                      </span>
-                    </div>
-
-                    {/* Tech tag chips */}
-                    <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/5">
-                      {techTags.length > 0 ? (
-                        techTags.map((tech, i) => (
-                          <span key={i} className="px-1.5 py-0.5 rounded text-[10px] font-mono text-neutral-300 bg-white/5 border border-white/10">
-                            {tech}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-[10px] text-neutral-500 font-mono">Microservices • Cache • DB</span>
+                      {techTags.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 font-sans">
+                          {techTags.map((tech, i) => (
+                            <span
+                              key={i}
+                              className="px-2.5 py-1 rounded-lg text-xs font-medium text-neutral-300 bg-[#1c1c22] border border-white/[0.08] shadow-[0_2px_4px_rgba(0,0,0,0.35)] font-sans"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
                       )}
                     </div>
                   </div>
-                </div>
 
-                {/* Card Footer */}
-                <div className="px-5 py-3 border-t border-white/[0.08] bg-[#141414]/90 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-[11px] text-neutral-400">
-                    <Clock className="h-3.5 w-3.5 text-neutral-500" />
-                    <span>{formatRelativeTime(project.updatedAt)}</span>
+                  {/* Card Footer: Timestamp & Tactile Shadow Actions */}
+                  <div className="px-5 py-3.5 border-t border-white/[0.06] bg-[#111115]/90 rounded-b-2xl flex items-center justify-between font-sans">
+                    <span className="text-xs text-neutral-400 font-sans">
+                      {formatRelativeTime(project.updatedAt)}
+                    </span>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onDuplicateProject(project)}
+                        title="Duplicate"
+                        className="h-8 w-8 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.08] flex items-center justify-center cursor-pointer transition-colors shadow-sm"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setProjectToDelete(project)}
+                        title="Delete"
+                        className="h-8 w-8 rounded-lg text-neutral-400 hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer transition-colors shadow-sm"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onOpenProject(project)}
+                        className="ml-1 px-3.5 py-1.5 rounded-lg bg-[#222228] hover:bg-white text-neutral-200 hover:text-neutral-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer border border-white/[0.1] hover:border-white shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_0_rgba(255,255,255,0.08)] hover:shadow-[0_4px_16px_rgba(255,255,255,0.15)] transition-all active:scale-[0.98] font-sans"
+                      >
+                        <span>Open</span>
+                        <ArrowRight className="h-3 w-3 stroke-[2.5]" />
+                      </button>
+                    </div>
                   </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => onDuplicateProject(project)}
-                      title="Duplicate Architecture"
-                      className="h-7 w-7 rounded-lg text-neutral-400 hover:text-white flex items-center justify-center cursor-pointer toolbar-action-btn"
-                    >
-                      <Copy className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setProjectToDelete(project)}
-                      title="Delete Architecture"
-                      className="h-7 w-7 rounded-lg text-neutral-400 hover:text-red-400 flex items-center justify-center cursor-pointer toolbar-action-btn"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onOpenProject(project)}
-                      className="px-3 py-1.5 rounded-xl bg-white text-neutral-950 hover:bg-neutral-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer primary-pill-btn shadow-sm"
-                    >
-                      <Compass className="h-3.5 w-3.5" />
-                      <span>Open</span>
-                      <ArrowRight className="h-3 w-3 stroke-[2.5]" />
-                    </button>
-                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
 
-      {/* Delete Confirmation Modal */}
-      <Modal
-        isOpen={Boolean(projectToDelete)}
-        onClose={() => setProjectToDelete(null)}
-        title="Confirm Deletion"
-        maxWidth="max-w-md"
-      >
-        <div className="space-y-4 text-xs select-none">
-          <div className="flex items-start gap-3 p-3.5 bg-red-500/10 border border-red-500/25 rounded-xl text-neutral-300">
-            <div className="p-2 rounded-lg bg-red-500/20 text-red-400 shrink-0">
-              <Trash2 className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-white">
-                Are you sure you want to delete this project?
-              </p>
-              <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
-                You are about to delete{' '}
-                <span className="text-white font-medium">
-                  "{projectToDelete?.name}"
-                </span>
-                .
-              </p>
+        {/* Delete Confirmation Modal */}
+        <Modal
+          isOpen={Boolean(projectToDelete)}
+          onClose={() => setProjectToDelete(null)}
+          title="Delete Architecture"
+          maxWidth="max-w-md"
+        >
+          <div className="space-y-4 text-xs select-none font-sans">
+            <p className="text-neutral-300 leading-relaxed font-sans">
+              Are you sure you want to delete{' '}
+              <span className="text-white font-medium">"{projectToDelete?.name}"</span>? This action cannot be undone.
+            </p>
+
+            <div className="pt-3 flex items-center justify-end gap-2 border-t border-white/[0.08] font-sans">
+              <Button
+                variant="ghost"
+                onClick={() => setProjectToDelete(null)}
+                className="text-neutral-400 hover:text-white font-sans"
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  if (projectToDelete) {
+                    onDeleteProject(projectToDelete.id);
+                    setProjectToDelete(null);
+                  }
+                }}
+                className="!bg-rose-600 hover:!bg-rose-500 !text-white font-medium font-sans"
+              >
+                Delete
+              </Button>
             </div>
           </div>
+        </Modal>
 
-          <div className="pt-3 flex items-center justify-end gap-2 border-t border-neutral-800">
-            <Button
-              variant="ghost"
-              onClick={() => setProjectToDelete(null)}
-              className="text-neutral-400 hover:text-white"
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              onClick={() => {
-                if (projectToDelete) {
-                  onDeleteProject(projectToDelete.id);
-                  setProjectToDelete(null);
-                }
-              }}
-              className="!bg-red-600 hover:!bg-red-500 !text-white font-medium"
-              icon={Trash2}
-            >
-              Yes, Delete
-            </Button>
-          </div>
-        </div>
-      </Modal>
+      </div>
     </div>
   );
 }

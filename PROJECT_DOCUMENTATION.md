@@ -229,7 +229,6 @@ sequenceDiagram
   avatar: { type: String, default: '' },
   timestamps: true
 }
-```
 
 ---
 

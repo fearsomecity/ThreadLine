@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
-export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-md' }) {
+export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-md', bodyClassName = 'p-5' }) {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -19,27 +19,27 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-md' 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 select-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 select-none font-sans">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
       {/* Modal Card */}
       <div
-        className={`relative w-full ${maxWidth} rounded-2xl bg-chatgpt-card border border-chatgpt-border shadow-chatgpt z-10 overflow-hidden`}
+        className={`relative w-full ${maxWidth} rounded-2xl bg-[#141418] border border-white/10 shadow-[0_24px_70px_-15px_rgba(0,0,0,0.85)] z-10 overflow-hidden font-sans`}
       >
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-chatgpt-border">
-          <h3 className="text-sm font-medium text-white tracking-tight">{title}</h3>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08]">
+          <h3 className="text-sm font-semibold text-white tracking-tight font-sans">{title}</h3>
           <button
             onClick={onClose}
-            className="h-6 w-6 rounded-full text-chatgpt-dimmed hover:text-white hover:bg-chatgpt-hover flex items-center justify-center transition-colors"
+            className="h-7 w-7 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className={bodyClassName}>{children}</div>
       </div>
     </div>
   );
