@@ -81,7 +81,10 @@ export default function App() {
       setActiveProject((currentActive) => {
         if (!currentActive) return currentActive;
         const fresh = atlasProjects.find((p) => p.id === currentActive.id);
-        return fresh || currentActive;
+        if (!fresh) return currentActive;
+        const localTime = currentActive.updatedAt ? new Date(currentActive.updatedAt).getTime() : 0;
+        const remoteTime = fresh.updatedAt ? new Date(fresh.updatedAt).getTime() : 0;
+        return localTime > remoteTime ? currentActive : fresh;
       });
     } catch (err) {
       console.warn('[Projects] Could not load from Atlas:', err.message);

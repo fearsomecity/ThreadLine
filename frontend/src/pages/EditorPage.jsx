@@ -179,7 +179,27 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
     setHistory((h) => [...h.slice(-49), prev]);
     setFuture([]);
     committedSnapshotRef.current = { nodes, edges };
-  }, [nodes, edges]);
+    setSaveStatus('unsaved');
+
+    if (project) {
+      try {
+        sessionStorage.setItem(
+          'threadline_active_project',
+          JSON.stringify({
+            ...project,
+            name: projectName,
+            nodes,
+            edges,
+            nodeCount: nodes.length,
+            edgeCount: edges.length,
+            updatedAt: new Date().toISOString(),
+          })
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+  }, [nodes, edges, project, projectName]);
 
   const handleUndo = useCallback(() => {
     if (history.length === 0) return;
@@ -286,14 +306,42 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
     setSaveStatus('saved');
   }, [project, projectName, nodes, edges, onProjectSaved]);
 
-  // Debounced Autosave: automatically save to Atlas 1.2s after last modification
+  // Debounced Autosave: automatically save to Atlas 600ms after last modification
   useEffect(() => {
     if (saveStatus !== 'unsaved') return;
     const timer = setTimeout(() => {
       handleSave();
-    }, 1200);
+    }, 600);
     return () => clearTimeout(timer);
   }, [saveStatus, handleSave]);
+
+  // Flush unsaved changes on page refresh / tab close using keepalive fetch
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (saveStatus !== 'unsaved') return;
+      const projectId = project?.id || project?._id;
+      const token = localStorage.getItem('threadline_token');
+      if (!projectId || String(projectId).startsWith('local_') || !token) return;
+
+      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+      try {
+        fetch(`${apiBase}/projects/${projectId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ name: projectName, nodes, edges }),
+          keepalive: true,
+        });
+      } catch {
+        // Ignore unload fetch errors
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [saveStatus, project, projectName, nodes, edges]);
 
   const handleProjectNameChange = (name) => {
     setProjectName(name);
