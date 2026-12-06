@@ -187,8 +187,11 @@ export function analyzeArchitecture(nodes = [], edges = []) {
   });
 
   // 7. RULE: Orphaned / Disconnected Component
+  const containerTypes = new Set(['vpc', 'subnet', 'ec2', 'az', 'region', 'docker']);
   if (nodes.length > 1) {
     nodes.forEach((node) => {
+      const nodeType = node.data?.type || node.data?.category;
+      if (node.type === 'containerNode' || containerTypes.has(nodeType)) return;
       const inc = incoming.get(node.id) || [];
       const out = outgoing.get(node.id) || [];
       if (inc.length === 0 && out.length === 0) {

@@ -251,6 +251,26 @@ export const PALETTE_CATEGORIES = [
       { type: 'vault', label: 'Secrets & Key Vault', icon: 'Lock', desc: 'Encryption key management & secrets (Vault, KMS)' },
     ],
   },
+  {
+    category: 'DevOps & CI/CD',
+    items: [
+      { type: 'github', label: 'GitHub Repo / Actions', icon: 'Github', desc: 'Git repository, PR checks & GitHub Actions CI/CD' },
+      { type: 'cicd', label: 'CI/CD Pipeline', icon: 'GitBranch', desc: 'Automated build, test & deploy runner (Jenkins, GitLab)' },
+      { type: 'registry', label: 'Container Registry', icon: 'Package', desc: 'Docker image registry (ECR, GHCR, Docker Hub)' },
+      { type: 'terraform', label: 'IaC / Terraform', icon: 'Terminal', desc: 'Infrastructure provisioning (Terraform, Pulumi)' },
+    ],
+  },
+  {
+    category: 'Environments & Containers',
+    items: [
+      { type: 'vpc', label: 'VPC Network Box', icon: 'Cloud', desc: 'Resizable Virtual Private Cloud boundary (10.0.0.0/16)' },
+      { type: 'subnet', label: 'Subnet / Security Zone', icon: 'Shield', desc: 'Public/Private subnet & security group container' },
+      { type: 'ec2', label: 'EC2 / Cloud VM Box', icon: 'Server', desc: 'Resizable compute host / EC2 instance environment' },
+      { type: 'az', label: 'Availability Zone', icon: 'Layers', desc: 'Fault-isolated datacenter zone container' },
+      { type: 'region', label: 'Cloud Region Box', icon: 'Globe', desc: 'Multi-AZ geographic cloud region boundary' },
+      { type: 'docker', label: 'Docker Host Box', icon: 'Box', desc: 'Container runtime environment box' },
+    ],
+  },
 ];
 
 export const INITIAL_SAMPLE_NODES = TEMPLATE_DEFINITIONS['3-tier'].nodes;

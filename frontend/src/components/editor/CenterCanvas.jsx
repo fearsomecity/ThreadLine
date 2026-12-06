@@ -11,11 +11,13 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { CustomNode } from './CustomNode';
+import { ContainerNode, CONTAINER_TYPES } from './ContainerNode';
 import { RemovableEdge } from './RemovableEdge';
 import { PlusCircle, Map, Minimize2 } from 'lucide-react';
 
 const nodeTypes = {
   customNode: CustomNode,
+  containerNode: ContainerNode,
 };
 
 const edgeTypes = {
@@ -145,16 +147,57 @@ export function CenterCanvas({
         auth: 'Auth0 / Clerk OIDC',
         observability: 'Datadog / OpenTelemetry',
         vault: 'HashiCorp Vault / AWS KMS',
+
+        // DevOps & CI/CD
+        github: 'GitHub / Actions',
+        cicd: 'GitHub Actions / Jenkins',
+        registry: 'AWS ECR / GHCR',
+        terraform: 'Terraform / Pulumi',
+
+        // Environments & Containers
+        vpc: '10.0.0.0/16',
+        subnet: '10.0.1.0/24 (Private)',
+        ec2: 't3.large (Ubuntu 24.04)',
+        az: 'us-east-1a',
+        region: 'us-east-1 (N. Virginia)',
+        docker: 'Docker Engine 26',
       };
 
+      const isContainer = CONTAINER_TYPES.has(type);
       const isDatastore = ['database', 'nosql', 'storage', 'timeseries'].includes(type);
       const isStatelessLarge = type === 'client';
       const isServerless = type === 'serverless';
 
+      // Check if dropped inside an existing container box
+      const parentContainer = !isContainer
+        ? nodes.find((n) => {
+            if (n.type !== 'containerNode') return false;
+            const w = n.measured?.width || n.style?.width || 420;
+            const h = n.measured?.height || n.style?.height || 280;
+            return (
+              position.x >= n.position.x &&
+              position.x <= n.position.x + w &&
+              position.y >= n.position.y &&
+              position.y <= n.position.y + h
+            );
+          })
+        : null;
+
+      const finalPosition = parentContainer
+        ? {
+            x: position.x - parentContainer.position.x,
+            y: position.y - parentContainer.position.y,
+          }
+        : position;
+
       const newNode = {
         id: `node_${Date.now()}`,
-        type: 'customNode',
-        position,
+        type: isContainer ? 'containerNode' : 'customNode',
+        position: finalPosition,
+        ...(isContainer
+          ? { style: { width: 420, height: 280 }, zIndex: -1 }
+          : { zIndex: 10 }),
+        ...(parentContainer ? { parentId: parentContainer.id } : {}),
         data: {
           label: label || 'New Component',
           type,
@@ -168,7 +211,69 @@ export function CenterCanvas({
       setNodes((nds) => nds.concat(newNode));
       onSelectNode(newNode);
     },
-    [reactFlowInstance, setNodes, onSelectNode]
+    [reactFlowInstance, nodes, setNodes, onSelectNode]
+  );
+
+  // Attach/detach child nodes when dragged into or out of container boxes
+  const onNodeDragStop = useCallback(
+    (_event, draggedNode) => {
+      if (draggedNode.type === 'containerNode') return;
+
+      const currentParent = draggedNode.parentId
+        ? nodes.find((n) => n.id === draggedNode.parentId)
+        : null;
+
+      const absX = currentParent
+        ? currentParent.position.x + draggedNode.position.x
+        : draggedNode.position.x;
+      const absY = currentParent
+        ? currentParent.position.y + draggedNode.position.y
+        : draggedNode.position.y;
+
+      const centerX = absX + 88;
+      const centerY = absY + 36;
+
+      const targetContainer = nodes.find((n) => {
+        if (n.type !== 'containerNode' || n.id === draggedNode.id) return false;
+        const w = n.measured?.width || n.style?.width || 420;
+        const h = n.measured?.height || n.style?.height || 280;
+        return (
+          centerX >= n.position.x &&
+          centerX <= n.position.x + w &&
+          centerY >= n.position.y &&
+          centerY <= n.position.y + h
+        );
+      });
+
+      if (targetContainer && targetContainer.id !== draggedNode.parentId) {
+        setNodes((nds) =>
+          nds.map((n) =>
+            n.id === draggedNode.id
+              ? {
+                  ...n,
+                  parentId: targetContainer.id,
+                  position: {
+                    x: absX - targetContainer.position.x,
+                    y: absY - targetContainer.position.y,
+                  },
+                }
+              : n
+          )
+        );
+      } else if (!targetContainer && draggedNode.parentId) {
+        setNodes((nds) =>
+          nds.map((n) => {
+            if (n.id !== draggedNode.id) return n;
+            const { parentId, ...rest } = n;
+            return {
+              ...rest,
+              position: { x: absX, y: absY },
+            };
+          })
+        );
+      }
+    },
+    [nodes, setNodes]
   );
 
   const onNodeClick = useCallback(
@@ -208,6 +313,7 @@ export function CenterCanvas({
         onInit={setReactFlowInstance}
         onDrop={onDrop}
         onDragOver={onDragOver}
+        onNodeDragStop={onNodeDragStop}
         onNodeClick={onNodeClick}
         onPaneClick={onPaneClick}
         nodeTypes={nodeTypes}

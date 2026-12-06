@@ -30,7 +30,20 @@ import {
   Wifi,
   Bot,
   Clock,
+  Cloud,
+  Server,
+  Box,
+  GitBranch,
+  Package,
+  Terminal,
 } from 'lucide-react';
+
+const GithubLogo = ({ className = 'h-3.5 w-3.5' }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+  </svg>
+);
+
 export const NODE_ICONS = {
   // Edge & Ingress
   client: Globe,
@@ -69,6 +82,20 @@ export const NODE_ICONS = {
   auth: Lock,
   observability: Activity,
   vault: KeyRound,
+
+  // DevOps & CI/CD
+  github: GithubLogo,
+  cicd: GitBranch,
+  registry: Package,
+  terraform: Terminal,
+
+  // Environments & Containers
+  vpc: Cloud,
+  subnet: Shield,
+  ec2: Server,
+  az: Layers,
+  region: Globe,
+  docker: Box,
 };
 
 export const COMPONENT_THEMES = {
@@ -388,6 +415,120 @@ export const COMPONENT_THEMES = {
     subtleBorder: 'border-amber-500/20',
     dot: 'bg-amber-400',
     handle: '!bg-[#2d2115] !border-amber-400/60',
+  },
+
+  // DevOps & CI/CD
+  github: {
+    name: 'GitHub',
+    bg: 'bg-[#18181b]',
+    border: 'border-zinc-500/40',
+    selectedBorder: 'border-white ring-1 ring-white/50',
+    accentText: 'text-zinc-200',
+    iconColor: 'text-white',
+    subtleBorder: 'border-zinc-500/20',
+    dot: 'bg-white',
+    handle: '!bg-[#27272a] !border-zinc-300/70',
+  },
+  cicd: {
+    name: 'CI/CD',
+    bg: 'bg-[#131d26]',
+    border: 'border-sky-500/30',
+    selectedBorder: 'border-sky-400 ring-1 ring-sky-400/50',
+    accentText: 'text-sky-300',
+    iconColor: 'text-sky-400',
+    subtleBorder: 'border-sky-500/20',
+    dot: 'bg-sky-400',
+    handle: '!bg-[#172635] !border-sky-400/60',
+  },
+  registry: {
+    name: 'Registry',
+    bg: 'bg-[#161a26]',
+    border: 'border-indigo-500/30',
+    selectedBorder: 'border-indigo-400 ring-1 ring-indigo-400/50',
+    accentText: 'text-indigo-300',
+    iconColor: 'text-indigo-400',
+    subtleBorder: 'border-indigo-500/20',
+    dot: 'bg-indigo-400',
+    handle: '!bg-[#1d2235] !border-indigo-400/60',
+  },
+  terraform: {
+    name: 'IaC / Terraform',
+    bg: 'bg-[#1b1626]',
+    border: 'border-purple-500/30',
+    selectedBorder: 'border-purple-400 ring-1 ring-purple-400/50',
+    accentText: 'text-purple-300',
+    iconColor: 'text-purple-400',
+    subtleBorder: 'border-purple-500/20',
+    dot: 'bg-purple-400',
+    handle: '!bg-[#251c36] !border-purple-400/60',
+  },
+
+  // Environments & Containers
+  vpc: {
+    name: 'VPC',
+    bg: 'bg-[#111b24]',
+    border: 'border-sky-500/40',
+    selectedBorder: 'border-sky-400 ring-1 ring-sky-400/50',
+    accentText: 'text-sky-300',
+    iconColor: 'text-sky-400',
+    subtleBorder: 'border-sky-500/20',
+    dot: 'bg-sky-400',
+    handle: '!bg-[#152432] !border-sky-400/60',
+  },
+  subnet: {
+    name: 'Subnet',
+    bg: 'bg-[#11201a]',
+    border: 'border-emerald-500/40',
+    selectedBorder: 'border-emerald-400 ring-1 ring-emerald-400/50',
+    accentText: 'text-emerald-300',
+    iconColor: 'text-emerald-400',
+    subtleBorder: 'border-emerald-500/20',
+    dot: 'bg-emerald-400',
+    handle: '!bg-[#152a22] !border-emerald-400/60',
+  },
+  ec2: {
+    name: 'EC2 / VM',
+    bg: 'bg-[#221a12]',
+    border: 'border-amber-500/40',
+    selectedBorder: 'border-amber-400 ring-1 ring-amber-400/50',
+    accentText: 'text-amber-300',
+    iconColor: 'text-amber-400',
+    subtleBorder: 'border-amber-500/20',
+    dot: 'bg-amber-400',
+    handle: '!bg-[#2d2215] !border-amber-400/60',
+  },
+  az: {
+    name: 'Avail. Zone',
+    bg: 'bg-[#1a1626]',
+    border: 'border-violet-500/40',
+    selectedBorder: 'border-violet-400 ring-1 ring-violet-400/50',
+    accentText: 'text-violet-300',
+    iconColor: 'text-violet-400',
+    subtleBorder: 'border-violet-500/20',
+    dot: 'bg-violet-400',
+    handle: '!bg-[#241d35] !border-violet-400/60',
+  },
+  region: {
+    name: 'Cloud Region',
+    bg: 'bg-[#151826]',
+    border: 'border-indigo-500/40',
+    selectedBorder: 'border-indigo-400 ring-1 ring-indigo-400/50',
+    accentText: 'text-indigo-300',
+    iconColor: 'text-indigo-400',
+    subtleBorder: 'border-indigo-500/20',
+    dot: 'bg-indigo-400',
+    handle: '!bg-[#1d2136] !border-indigo-400/60',
+  },
+  docker: {
+    name: 'Docker Host',
+    bg: 'bg-[#121e24]',
+    border: 'border-cyan-500/40',
+    selectedBorder: 'border-cyan-400 ring-1 ring-cyan-400/50',
+    accentText: 'text-cyan-300',
+    iconColor: 'text-cyan-400',
+    subtleBorder: 'border-cyan-500/20',
+    dot: 'bg-cyan-400',
+    handle: '!bg-[#162932] !border-cyan-400/60',
   },
 };
 

@@ -6,6 +6,7 @@ import { CenterCanvas } from '../components/editor/CenterCanvas';
 import { RightInspector } from '../components/editor/RightInspector';
 import { BottomAnalysisPanel } from '../components/editor/BottomAnalysisPanel';
 import { ShareModal } from '../components/editor/ShareModal';
+import { CONTAINER_TYPES } from '../components/editor/ContainerNode';
 import { analyzeArchitecture } from '../services/rulesEngine';
 import {
   INITIAL_SAMPLE_NODES,
@@ -51,6 +52,20 @@ const DEFAULT_TECH = {
   auth: 'Auth0 / Clerk OIDC',
   observability: 'Datadog / OpenTelemetry',
   vault: 'HashiCorp Vault / AWS KMS',
+
+  // DevOps & CI/CD
+  github: 'GitHub / Actions',
+  cicd: 'GitHub Actions / Jenkins',
+  registry: 'AWS ECR / GHCR',
+  terraform: 'Terraform / Pulumi',
+
+  // Environments & Containers
+  vpc: '10.0.0.0/16',
+  subnet: '10.0.1.0/24 (Private)',
+  ec2: 't3.large (Ubuntu 24.04)',
+  az: 'us-east-1a',
+  region: 'us-east-1 (N. Virginia)',
+  docker: 'Docker Engine 26',
 };
 
 export function EditorPage({ project, onBackToDashboard }) {
@@ -160,17 +175,21 @@ export function EditorPage({ project, onBackToDashboard }) {
 
   // Add node from Left Palette click
   const handleAddComponent = (type, label) => {
+    const isContainer = CONTAINER_TYPES.has(type);
     const isDatastore = ['database', 'nosql', 'storage', 'timeseries'].includes(type);
     const isStatelessLarge = type === 'client';
     const isServerless = type === 'serverless';
 
     const newNode = {
       id: `node_${Date.now()}`,
-      type: 'customNode',
+      type: isContainer ? 'containerNode' : 'customNode',
       position: {
-        x: 400 + (Math.random() - 0.5) * 120,
-        y: 220 + (Math.random() - 0.5) * 120,
+        x: (isContainer ? 260 : 400) + (Math.random() - 0.5) * 120,
+        y: (isContainer ? 140 : 220) + (Math.random() - 0.5) * 120,
       },
+      ...(isContainer
+        ? { style: { width: 420, height: 280 }, zIndex: -1 }
+        : { zIndex: 10 }),
       data: {
         label: label || 'New Component',
         type: type,
@@ -200,9 +219,24 @@ export function EditorPage({ project, onBackToDashboard }) {
     setSaveStatus('unsaved');
   };
 
-  // Delete node
+  // Delete node (and detach children if deleting a container)
   const handleDeleteNode = (nodeId) => {
-    setNodes((nds) => nds.filter((n) => n.id !== nodeId));
+    setNodes((nds) => {
+      const parent = nds.find((n) => n.id === nodeId);
+      return nds
+        .filter((n) => n.id !== nodeId)
+        .map((n) => {
+          if (n.parentId !== nodeId) return n;
+          const { parentId, ...rest } = n;
+          return {
+            ...rest,
+            position: {
+              x: (parent?.position?.x || 0) + n.position.x,
+              y: (parent?.position?.y || 0) + n.position.y,
+            },
+          };
+        });
+    });
     setEdges((eds) => eds.filter((e) => e.source !== nodeId && e.target !== nodeId));
     setSelectedNode(null);
     setSaveStatus('unsaved');
@@ -232,31 +266,186 @@ export function EditorPage({ project, onBackToDashboard }) {
     setDismissedFindingIds(new Set());
   }, []);
 
-  // One-click apply recommended fix
+  // One-click apply recommended fix directly on the canvas
   const handleApplyFix = useCallback(
     (finding) => {
       if (!finding.relatedNodeIds || finding.relatedNodeIds.length === 0) return;
       const targetNodeId = finding.relatedNodeIds[0];
+      const uid = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+      const updateNodeAndSelection = (updater) => {
+        setNodes((nds) => nds.map(updater));
+        setSelectedNode((prev) => (prev ? updater(prev) : prev));
+        setSaveStatus('unsaved');
+      };
 
       if (finding.ruleId === 'SPOF_DATABASE' || finding.ruleId === 'SINGLE_INSTANCE_COMPUTE') {
-        setNodes((nds) =>
-          nds.map((n) =>
-            n.id === targetNodeId ? { ...n, data: { ...n.data, instances: 2 } } : n
-          )
+        updateNodeAndSelection((n) =>
+          n.id === targetNodeId
+            ? { ...n, data: { ...n.data, instances: Math.max(2, Number(n.data?.instances || 1)) } }
+            : n
         );
-        setSaveStatus('unsaved');
       } else if (finding.ruleId === 'UNSHIELDED_INGRESS_RATE_LIMIT') {
-        setNodes((nds) =>
-          nds.map((n) =>
-            n.id === targetNodeId ? { ...n, data: { ...n.data, rateLimited: true } } : n
-          )
+        updateNodeAndSelection((n) =>
+          n.id === targetNodeId ? { ...n, data: { ...n.data, rateLimited: true } } : n
         );
+      } else if (finding.ruleId === 'UNSHIELDED_PUBLIC_DATASTORE' && finding.relatedNodeIds.length >= 2) {
+        const [clientId, dbId] = finding.relatedNodeIds;
+        const clientNode = nodes.find((n) => n.id === clientId);
+        const dbNode = nodes.find((n) => n.id === dbId);
+        if (!clientNode || !dbNode) return;
+
+        const gatewayId = `node_gw_${uid}`;
+        const gatewayNode = {
+          id: gatewayId,
+          type: 'customNode',
+          position: {
+            x: Math.round((clientNode.position.x + dbNode.position.x) / 2),
+            y: Math.round((clientNode.position.y + dbNode.position.y) / 2),
+          },
+          data: {
+            label: 'API Gateway',
+            type: 'gateway',
+            category: 'gateway',
+            technology: DEFAULT_TECH.gateway,
+            instances: 2,
+            rateLimited: true,
+          },
+        };
+
+        setNodes((nds) => [...nds, gatewayNode]);
+        setEdges((eds) => [
+          ...eds.filter((e) => !(e.source === clientId && e.target === dbId)),
+          {
+            id: `edge_${clientId}_${gatewayId}`,
+            source: clientId,
+            target: gatewayId,
+            animated: true,
+            style: { stroke: '#737373', strokeWidth: 1.5 },
+          },
+          {
+            id: `edge_${gatewayId}_${dbId}`,
+            source: gatewayId,
+            target: dbId,
+            animated: true,
+            style: { stroke: '#737373', strokeWidth: 1.5 },
+          },
+        ]);
+        setSelectedNode(gatewayNode);
+        setSaveStatus('unsaved');
+      } else if (finding.ruleId === 'UNPROTECTED_READ_PATH' && finding.relatedNodeIds.length >= 2) {
+        const [serviceId, dbId] = finding.relatedNodeIds;
+        const serviceNode = nodes.find((n) => n.id === serviceId);
+        const dbNode = nodes.find((n) => n.id === dbId);
+        if (!serviceNode || !dbNode) return;
+
+        const cacheId = `node_cache_${uid}`;
+        const cacheNode = {
+          id: cacheId,
+          type: 'customNode',
+          position: {
+            x: Math.round((serviceNode.position.x + dbNode.position.x) / 2),
+            y: Math.round(dbNode.position.y - 140),
+          },
+          data: {
+            label: 'Redis Cache',
+            type: 'cache',
+            category: 'cache',
+            technology: DEFAULT_TECH.cache,
+            instances: 2,
+            rateLimited: false,
+          },
+        };
+
+        setNodes((nds) => [...nds, cacheNode]);
+        setEdges((eds) => [
+          ...eds,
+          {
+            id: `edge_${serviceId}_${cacheId}`,
+            source: serviceId,
+            target: cacheId,
+            animated: true,
+            style: { stroke: '#737373', strokeWidth: 1.5 },
+          },
+        ]);
+        setSelectedNode(cacheNode);
+        setSaveStatus('unsaved');
+      } else if (finding.ruleId === 'SYNCHRONOUS_CHAIN_LATENCY' && finding.relatedNodeIds.length >= 2) {
+        const chain = finding.relatedNodeIds;
+        const prevId = chain[chain.length - 2];
+        const nextId = chain[chain.length - 1];
+        const prevNode = nodes.find((n) => n.id === prevId);
+        const nextNode = nodes.find((n) => n.id === nextId);
+        if (!prevNode || !nextNode) return;
+
+        const queueId = `node_queue_${uid}`;
+        const queueNode = {
+          id: queueId,
+          type: 'customNode',
+          position: {
+            x: Math.round((prevNode.position.x + nextNode.position.x) / 2),
+            y: Math.round((prevNode.position.y + nextNode.position.y) / 2),
+          },
+          data: {
+            label: 'Message Queue',
+            type: 'queue',
+            category: 'queue',
+            technology: DEFAULT_TECH.queue,
+            instances: 2,
+            rateLimited: false,
+          },
+        };
+
+        setNodes((nds) => [...nds, queueNode]);
+        setEdges((eds) => [
+          ...eds.filter((e) => !(e.source === prevId && e.target === nextId)),
+          {
+            id: `edge_${prevId}_${queueId}`,
+            source: prevId,
+            target: queueId,
+            animated: true,
+            style: { stroke: '#737373', strokeWidth: 1.5 },
+          },
+          {
+            id: `edge_${queueId}_${nextId}`,
+            source: queueId,
+            target: nextId,
+            animated: true,
+            style: { stroke: '#737373', strokeWidth: 1.5 },
+          },
+        ]);
+        setSelectedNode(queueNode);
+        setSaveStatus('unsaved');
+      } else if (finding.ruleId === 'ORPHANED_COMPONENT') {
+        const orphan = nodes.find((n) => n.id === targetNodeId);
+        const others = nodes.filter((n) => n.id !== targetNodeId);
+        if (!orphan || others.length === 0) return;
+
+        const orphanType = orphan.data?.type || orphan.data?.category;
+        const isIngress = ['client', 'cdn', 'dns', 'waf'].includes(orphanType);
+        const preferred = others.find((n) =>
+          ['microservice', 'compute', 'gateway', 'loadbalancer'].includes(n.data?.type || n.data?.category)
+        ) || others[0];
+
+        const source = isIngress ? orphan.id : preferred.id;
+        const target = isIngress ? preferred.id : orphan.id;
+
+        setEdges((eds) => [
+          ...eds,
+          {
+            id: `edge_${source}_${target}_${uid}`,
+            source,
+            target,
+            animated: true,
+            style: { stroke: '#737373', strokeWidth: 1.5 },
+          },
+        ]);
         setSaveStatus('unsaved');
       } else {
         handleDismissFinding(finding.id);
       }
     },
-    [setNodes]
+    [nodes, setNodes, setEdges]
   );
 
   // Zoom to fit
