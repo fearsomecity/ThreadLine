@@ -68,6 +68,36 @@ const DEFAULT_TECH = {
   docker: 'Docker Engine 26',
 };
 
+function serializeGraph(nodes, edges) {
+  return JSON.stringify({
+    n: nodes.map((n) => ({
+      id: n.id,
+      type: n.type,
+      position: n.position,
+      parentId: n.parentId || null,
+      style: n.style || null,
+      data: n.data
+        ? {
+            label: n.data.label,
+            type: n.data.type,
+            category: n.data.category,
+            technology: n.data.technology,
+            instances: n.data.instances,
+            rateLimited: n.data.rateLimited,
+          }
+        : null,
+    })),
+    e: edges.map((e) => ({
+      id: e.id,
+      source: e.source,
+      target: e.target,
+      sourceHandle: e.sourceHandle || null,
+      targetHandle: e.targetHandle || null,
+      label: e.label || null,
+    })),
+  });
+}
+
 export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
   const [projectName, setProjectName] = useState(
     project ? project.name : 'Untitled Architecture'
@@ -117,15 +147,78 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
     }
   }, [project, setNodes, setEdges]);
 
-  // Simple Undo/Redo history stack
+  // Undo/Redo history stack
   const [history, setHistory] = useState([]);
   const [future, setFuture] = useState([]);
+  const committedSnapshotRef = useRef({ nodes: initialNodes, edges: initialEdges });
+  const isRestoringRef = useRef(false);
+  const isDraggingRef = useRef(false);
 
-  // Trigger unsaved indicator on changes
+  // Reset history when switching projects
+  useEffect(() => {
+    const pNodes = project?.diagram?.nodes || project?.nodes || [];
+    const pEdges = project?.diagram?.edges || project?.edges || [];
+    committedSnapshotRef.current = { nodes: pNodes, edges: pEdges };
+    setHistory([]);
+    setFuture([]);
+  }, [project?.id, project?._id]);
+
+  // Record structural changes into Undo history (skipping drags, selections, and restores)
+  useEffect(() => {
+    if (isRestoringRef.current) {
+      isRestoringRef.current = false;
+      return;
+    }
+    if (isDraggingRef.current) return;
+
+    const prev = committedSnapshotRef.current;
+    if (serializeGraph(nodes, edges) === serializeGraph(prev.nodes, prev.edges)) {
+      return;
+    }
+
+    setHistory((h) => [...h.slice(-49), prev]);
+    setFuture([]);
+    committedSnapshotRef.current = { nodes, edges };
+  }, [nodes, edges]);
+
+  const handleUndo = useCallback(() => {
+    if (history.length === 0) return;
+    const previous = history[history.length - 1];
+    isRestoringRef.current = true;
+    committedSnapshotRef.current = previous;
+    setHistory((h) => h.slice(0, -1));
+    setFuture((f) => [...f, { nodes, edges }]);
+    setNodes(previous.nodes);
+    setEdges(previous.edges);
+    setSelectedNode(null);
+    setSaveStatus('unsaved');
+  }, [history, nodes, edges, setNodes, setEdges]);
+
+  const handleRedo = useCallback(() => {
+    if (future.length === 0) return;
+    const next = future[future.length - 1];
+    isRestoringRef.current = true;
+    committedSnapshotRef.current = next;
+    setFuture((f) => f.slice(0, -1));
+    setHistory((h) => [...h.slice(-49), { nodes, edges }]);
+    setNodes(next.nodes);
+    setEdges(next.edges);
+    setSelectedNode(null);
+    setSaveStatus('unsaved');
+  }, [future, nodes, edges, setNodes, setEdges]);
+
+  // Trigger unsaved indicator on changes and track active drags
   const handleNodesChangeWrapped = useCallback(
     (changes) => {
+      if (changes.some((c) => c.type === 'position' && c.dragging === true)) {
+        isDraggingRef.current = true;
+      } else if (changes.some((c) => c.type === 'position' && c.dragging === false)) {
+        isDraggingRef.current = false;
+      }
       onNodesChange(changes);
-      setSaveStatus('unsaved');
+      if (changes.some((c) => c.type !== 'select' && c.type !== 'dimensions')) {
+        setSaveStatus('unsaved');
+      }
     },
     [onNodesChange]
   );
@@ -133,7 +226,9 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
   const handleEdgesChangeWrapped = useCallback(
     (changes) => {
       onEdgesChange(changes);
-      setSaveStatus('unsaved');
+      if (changes.some((c) => c.type !== 'select')) {
+        setSaveStatus('unsaved');
+      }
     },
     [onEdgesChange]
   );
@@ -495,17 +590,35 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
     }
   };
 
-  // Keyboard shortcut listener
+  // Keyboard shortcut listener (Ctrl+S, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod) return;
+
+      const key = e.key.toLowerCase();
+      if (key === 's') {
         e.preventDefault();
         handleSave();
+        return;
+      }
+
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) {
+        return;
+      }
+
+      if (key === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        handleUndo();
+      } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
+        e.preventDefault();
+        handleRedo();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleSave]);
+  }, [handleSave, handleUndo, handleRedo]);
 
   const issuesCount = useMemo(() => {
     let critical = 0;
@@ -551,10 +664,10 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
         setProjectName={handleProjectNameChange}
         saveStatus={saveStatus}
         onSave={handleSave}
-        onUndo={() => {}}
-        onRedo={() => {}}
-        canUndo={true}
-        canRedo={false}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        canUndo={history.length > 0}
+        canRedo={future.length > 0}
         onFitView={handleFitView}
         onOpenShare={() => setShareModalOpen(true)}
         onToggleAnalysis={() => setAnalysisOpen((prev) => !prev)}
