@@ -117,6 +117,7 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [dismissedFindingIds, setDismissedFindingIds] = useState(new Set());
   const loadedProjectIdRef = useRef(project?.id || project?._id || null);
+  const loadedUpdatedAtRef = useRef(project?.updatedAt ? new Date(project.updatedAt).getTime() : 0);
 
   // Real-time deterministic reliability rules engine evaluation
   const findings = useMemo(() => {
@@ -124,28 +125,41 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
     return raw.filter((f) => !dismissedFindingIds.has(f.id));
   }, [nodes, edges, dismissedFindingIds]);
 
-  // Synchronize only when switching to a different project ID
+  // Synchronize when switching projects OR when a newer remote version arrives while clean
   useEffect(() => {
     const incomingId = project?.id || project?._id || null;
-    if (incomingId === loadedProjectIdRef.current) return;
+    const incomingUpdatedAt = project?.updatedAt ? new Date(project.updatedAt).getTime() : 0;
+    const isSameProject = incomingId === loadedProjectIdRef.current;
+
+    if (isSameProject && (saveStatus !== 'saved' || incomingUpdatedAt <= loadedUpdatedAtRef.current)) {
+      return;
+    }
+
     loadedProjectIdRef.current = incomingId;
+    loadedUpdatedAtRef.current = incomingUpdatedAt;
 
     if (project) {
       setProjectName(project.name || 'Untitled Architecture');
       const pNodes = project.diagram?.nodes || project.nodes || [];
       const pEdges = project.diagram?.edges || project.edges || [];
+      isRestoringRef.current = true;
+      committedSnapshotRef.current = { nodes: pNodes, edges: pEdges };
       setNodes(pNodes);
       setEdges(pEdges);
-      setDismissedFindingIds(new Set());
+      if (!isSameProject) {
+        setDismissedFindingIds(new Set());
+      }
       setSaveStatus('saved');
     } else {
       setProjectName('Untitled Architecture');
+      isRestoringRef.current = true;
+      committedSnapshotRef.current = { nodes: [], edges: [] };
       setNodes([]);
       setEdges([]);
       setDismissedFindingIds(new Set());
       setSaveStatus('saved');
     }
-  }, [project, setNodes, setEdges]);
+  }, [project, saveStatus, setNodes, setEdges]);
 
   // Undo/Redo history stack
   const [history, setHistory] = useState([]);
@@ -192,6 +206,7 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
             edges,
             nodeCount: nodes.length,
             edgeCount: edges.length,
+            pendingSync: true,
             updatedAt: new Date().toISOString(),
           })
         );
@@ -266,7 +281,8 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
           nodes,
           edges,
         });
-        onProjectSaved?.(updated, projectId);
+        loadedUpdatedAtRef.current = updated.updatedAt ? new Date(updated.updatedAt).getTime() : Date.now();
+        onProjectSaved?.({ ...updated, pendingSync: false }, projectId);
         setSaveStatus('saved');
         return;
       } catch (err) {
@@ -283,7 +299,8 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
           template: project?.template || 'blank',
         });
         loadedProjectIdRef.current = created.id;
-        onProjectSaved?.(created, projectId);
+        loadedUpdatedAtRef.current = created.updatedAt ? new Date(created.updatedAt).getTime() : Date.now();
+        onProjectSaved?.({ ...created, pendingSync: false }, projectId);
         setSaveStatus('saved');
         return;
       } catch (err) {
@@ -291,7 +308,9 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
       }
     }
 
-    // Local fallback persistence so edits are preserved in session/local state
+    // Local fallback persistence so edits are preserved in localStorage & sessionStorage
+    const nowIso = new Date().toISOString();
+    loadedUpdatedAtRef.current = new Date(nowIso).getTime();
     const localUpdated = {
       ...(project || {}),
       id: projectId || `local_${Date.now()}`,
@@ -300,10 +319,11 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
       edges,
       nodeCount: nodes.length,
       edgeCount: edges.length,
-      updatedAt: new Date().toISOString(),
+      pendingSync: true,
+      updatedAt: nowIso,
     };
     onProjectSaved?.(localUpdated, projectId);
-    setSaveStatus('saved');
+    setSaveStatus(hasToken ? 'error' : 'saved');
   }, [project, projectName, nodes, edges, onProjectSaved]);
 
   // Debounced Autosave: automatically save to Atlas 600ms after last modification

@@ -81,6 +81,17 @@ export function TopToolbar({
                 <span>Save</span>
               </button>
             )}
+            {saveStatus === 'error' && (
+              <button
+                type="button"
+                onClick={onSave}
+                title="Saved locally in browser. Click to retry saving to MongoDB Atlas."
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 text-[11px] font-medium cursor-pointer tactile-btn"
+              >
+                <Save className="h-3 w-3 text-amber-300" />
+                <span>Saved Locally (Retry)</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

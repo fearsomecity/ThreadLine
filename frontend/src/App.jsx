@@ -34,7 +34,17 @@ export default function App() {
     }
   });
   const [authNotice, setAuthNotice] = useState('');
-  const [projects, setProjects] = useState([]);
+  const [projects, setProjects] = useState(() => {
+    try {
+      const cachedUser = localStorage.getItem('threadline_user');
+      const parsedUser = cachedUser ? JSON.parse(cachedUser) : null;
+      const key = parsedUser ? `threadline_projects_cache_${parsedUser.id || parsedUser.email}` : null;
+      const cachedProjects = key ? localStorage.getItem(key) : null;
+      return cachedProjects ? JSON.parse(cachedProjects) : [];
+    } catch {
+      return [];
+    }
+  });
   const [projectsLoading, setProjectsLoading] = useState(false);
   const [activeProject, setActiveProject] = useState(() => {
     try {
@@ -70,17 +80,60 @@ export default function App() {
     }
   }, [user]);
 
-  // Load projects from MongoDB Atlas
+  // Persist projects cache per user in localStorage so refreshes never lose edits
+  useEffect(() => {
+    if (!user) return;
+    try {
+      const key = `threadline_projects_cache_${user.id || user.email}`;
+      localStorage.setItem(key, JSON.stringify(projects));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [user, projects]);
+
+  // Load projects from MongoDB Atlas and merge with any newer local drafts
   const loadProjectsFromAtlas = useCallback(async () => {
     if (!localStorage.getItem('threadline_token')) return;
     setProjectsLoading(true);
     try {
       const atlasProjects = await projectsApi.getAll();
-      setProjects(atlasProjects);
-      // If we have an active project open in editor, refresh it with latest from DB
+      const cachedUser = localStorage.getItem('threadline_user');
+      const parsedUser = cachedUser ? JSON.parse(cachedUser) : null;
+      const cacheKey = parsedUser ? `threadline_projects_cache_${parsedUser.id || parsedUser.email}` : null;
+      const cachedList = cacheKey ? JSON.parse(localStorage.getItem(cacheKey) || '[]') : [];
+
+      const cachedById = new Map(cachedList.map((p) => [p.id, p]));
+      const merged = atlasProjects.map((remote) => {
+        const local = cachedById.get(remote.id);
+        if (!local) return remote;
+        const localTime = local.updatedAt ? new Date(local.updatedAt).getTime() : 0;
+        const remoteTime = remote.updatedAt ? new Date(remote.updatedAt).getTime() : 0;
+        if (local.pendingSync && localTime > remoteTime) {
+          // Retry syncing newer local draft to Atlas in background
+          projectsApi
+            .update(remote.id, {
+              name: local.name,
+              nodes: local.nodes || [],
+              edges: local.edges || [],
+            })
+            .catch(() => {});
+          return local;
+        }
+        return remote;
+      });
+
+      // Keep any local-only unsynced projects
+      const remoteIds = new Set(atlasProjects.map((p) => p.id));
+      for (const local of cachedList) {
+        if (!remoteIds.has(local.id) && String(local.id).startsWith('local_')) {
+          merged.unshift(local);
+        }
+      }
+
+      setProjects(merged);
       setActiveProject((currentActive) => {
         if (!currentActive) return currentActive;
-        const fresh = atlasProjects.find((p) => p.id === currentActive.id);
+        const fresh = merged.find((p) => p.id === currentActive.id);
         if (!fresh) return currentActive;
         const localTime = currentActive.updatedAt ? new Date(currentActive.updatedAt).getTime() : 0;
         const remoteTime = fresh.updatedAt ? new Date(fresh.updatedAt).getTime() : 0;
