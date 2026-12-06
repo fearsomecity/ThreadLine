@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useNodesState, useEdgesState } from '@xyflow/react';
 import { TopToolbar } from '../components/editor/TopToolbar';
 import { LeftPalette } from '../components/editor/LeftPalette';
@@ -68,7 +68,7 @@ const DEFAULT_TECH = {
   docker: 'Docker Engine 26',
 };
 
-export function EditorPage({ project, onBackToDashboard }) {
+export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
   const [projectName, setProjectName] = useState(
     project ? project.name : 'Untitled Architecture'
   );
@@ -86,6 +86,7 @@ export function EditorPage({ project, onBackToDashboard }) {
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [dismissedFindingIds, setDismissedFindingIds] = useState(new Set());
+  const loadedProjectIdRef = useRef(project?.id || project?._id || null);
 
   // Real-time deterministic reliability rules engine evaluation
   const findings = useMemo(() => {
@@ -93,8 +94,12 @@ export function EditorPage({ project, onBackToDashboard }) {
     return raw.filter((f) => !dismissedFindingIds.has(f.id));
   }, [nodes, edges, dismissedFindingIds]);
 
-  // Synchronize when active project changes
+  // Synchronize only when switching to a different project ID
   useEffect(() => {
+    const incomingId = project?.id || project?._id || null;
+    if (incomingId === loadedProjectIdRef.current) return;
+    loadedProjectIdRef.current = incomingId;
+
     if (project) {
       setProjectName(project.name || 'Untitled Architecture');
       const pNodes = project.diagram?.nodes || project.nodes || [];
@@ -102,11 +107,13 @@ export function EditorPage({ project, onBackToDashboard }) {
       setNodes(pNodes);
       setEdges(pEdges);
       setDismissedFindingIds(new Set());
+      setSaveStatus('saved');
     } else {
       setProjectName('Untitled Architecture');
       setNodes([]);
       setEdges([]);
       setDismissedFindingIds(new Set());
+      setSaveStatus('saved');
     }
   }, [project, setNodes, setEdges]);
 
@@ -131,25 +138,58 @@ export function EditorPage({ project, onBackToDashboard }) {
     [onEdgesChange]
   );
 
-  // Save diagram to MongoDB Atlas
+  // Save diagram to MongoDB Atlas (and sync App state / local backup)
   const handleSave = useCallback(async () => {
     setSaveStatus('saving');
-    if (project?.id && !String(project.id).startsWith('local_')) {
+    const projectId = project?.id || project?._id;
+    const hasToken = Boolean(localStorage.getItem('threadline_token'));
+
+    if (projectId && !String(projectId).startsWith('local_') && hasToken) {
       try {
-        await projectsApi.update(project.id, {
+        const updated = await projectsApi.update(projectId, {
           name: projectName,
           nodes,
           edges,
         });
+        onProjectSaved?.(updated, projectId);
         setSaveStatus('saved');
+        return;
       } catch (err) {
         console.warn('[Editor] Save to Atlas failed:', err.message);
-        setSaveStatus('saved');
       }
-    } else {
-      setTimeout(() => setSaveStatus('saved'), 600);
+    } else if (hasToken) {
+      // Promote local or unsaved project to MongoDB Atlas
+      try {
+        const created = await projectsApi.create({
+          name: projectName,
+          description: project?.description || '',
+          nodes,
+          edges,
+          template: project?.template || 'blank',
+        });
+        loadedProjectIdRef.current = created.id;
+        onProjectSaved?.(created, projectId);
+        setSaveStatus('saved');
+        return;
+      } catch (err) {
+        console.warn('[Editor] Could not promote local project to Atlas:', err.message);
+      }
     }
-  }, [project, projectName, nodes, edges]);
+
+    // Local fallback persistence so edits are preserved in session/local state
+    const localUpdated = {
+      ...(project || {}),
+      id: projectId || `local_${Date.now()}`,
+      name: projectName,
+      nodes,
+      edges,
+      nodeCount: nodes.length,
+      edgeCount: edges.length,
+      updatedAt: new Date().toISOString(),
+    };
+    onProjectSaved?.(localUpdated, projectId);
+    setSaveStatus('saved');
+  }, [project, projectName, nodes, edges, onProjectSaved]);
 
   // Debounced Autosave: automatically save to Atlas 1.2s after last modification
   useEffect(() => {

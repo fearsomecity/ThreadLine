@@ -190,6 +190,21 @@ export default function App() {
     }
   };
 
+  // Sync project updates from EditorPage into state & local backup
+  const handleProjectSaved = useCallback((updatedProject, previousId) => {
+    const matchId = previousId || updatedProject.id;
+    setActiveProject(updatedProject);
+    setProjects((prev) => {
+      const exists = prev.some((p) => p.id === matchId || p.id === updatedProject.id);
+      if (exists) {
+        return prev.map((p) =>
+          p.id === matchId || p.id === updatedProject.id ? updatedProject : p
+        );
+      }
+      return [updatedProject, ...prev];
+    });
+  }, []);
+
   // Delete project from Atlas
   const handleDeleteProject = async (projectId) => {
     setProjects((prev) => prev.filter((p) => p.id !== projectId));
@@ -297,7 +312,11 @@ export default function App() {
         {currentRoute === 'editor' && user && (
           <EditorPage
             project={activeProject}
-            onBackToDashboard={() => setCurrentRoute('dashboard')}
+            onProjectSaved={handleProjectSaved}
+            onBackToDashboard={() => {
+              setCurrentRoute('dashboard');
+              loadProjectsFromAtlas();
+            }}
           />
         )}
       </main>
