@@ -284,7 +284,7 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
         loadedUpdatedAtRef.current = updated.updatedAt ? new Date(updated.updatedAt).getTime() : Date.now();
         onProjectSaved?.({ ...updated, pendingSync: false }, projectId);
         setSaveStatus('saved');
-        return;
+        return updated;
       } catch (err) {
         console.warn('[Editor] Save to Atlas failed:', err.message);
       }
@@ -302,7 +302,7 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
         loadedUpdatedAtRef.current = created.updatedAt ? new Date(created.updatedAt).getTime() : Date.now();
         onProjectSaved?.({ ...created, pendingSync: false }, projectId);
         setSaveStatus('saved');
-        return;
+        return created;
       } catch (err) {
         console.warn('[Editor] Could not promote local project to Atlas:', err.message);
       }
@@ -797,7 +797,11 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
       <ShareModal
         isOpen={shareModalOpen}
         onClose={() => setShareModalOpen(false)}
+        project={project}
         projectName={projectName}
+        nodes={nodes}
+        edges={edges}
+        onProjectShared={(updated) => onProjectSaved?.(updated, updated?.id)}
       />
     </div>
   );

@@ -50,4 +50,22 @@ export const projectsApi = {
     if (!res.ok || !data.success) throw new Error(data.message || 'Failed to delete project');
     return true;
   },
+
+  async share(id, isPublic = true, regenerate = false) {
+    const res = await fetch(`${API_BASE}/projects/${id}/share`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ isPublic, regenerate }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || 'Failed to update share settings');
+    return data;
+  },
+
+  async getShared(token) {
+    const res = await fetch(`${API_BASE}/projects/shared/${encodeURIComponent(token)}`);
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || 'Shared diagram not found');
+    return data.project;
+  },
 };

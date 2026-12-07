@@ -5,6 +5,7 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EditorPage } from './pages/EditorPage';
+import { SharedViewPage } from './pages/SharedViewPage';
 import { NewProjectModal } from './pages/NewProjectModal';
 import { Modal } from './components/ui/Modal';
 import { Button } from './components/ui/Button';
@@ -12,6 +13,11 @@ import { Layers, Plus, Compass } from 'lucide-react';
 import { projectsApi } from './services/projectsApi';
 
 export default function App() {
+  const [shareToken, setShareToken] = useState(() => {
+    const match = window.location.pathname.match(/^\/share\/([^/]+)\/?$/);
+    return match ? decodeURIComponent(match[1]) : null;
+  });
+
   const [currentRoute, setCurrentRoute] = useState(() => {
     try {
       const savedRoute = sessionStorage.getItem('threadline_route');
@@ -292,6 +298,18 @@ export default function App() {
       setProjects((prev) => [local, ...prev]);
     }
   };
+
+  if (shareToken) {
+    return (
+      <SharedViewPage
+        token={shareToken}
+        onGoHome={() => {
+          window.history.pushState({}, '', '/');
+          setShareToken(null);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-[#0d0d0d] text-neutral-100 flex flex-col font-sans selection:bg-neutral-700 selection:text-white">

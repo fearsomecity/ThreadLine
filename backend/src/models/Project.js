@@ -32,6 +32,15 @@ const projectSchema = new mongoose.Schema(
       type: String,
       default: 'healthy',
     },
+    shareToken: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    isPublic: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
