@@ -40,10 +40,10 @@ export function analyzeArchitecture(nodes = [], edges = []) {
         id: `rule-spof-${node.id}`,
         ruleId: 'SPOF_DATABASE',
         severity: 'critical',
-        title: `Single Point of Failure: ${node.data?.label || 'Datastore'} without High Availability`,
-        explanation: `${node.data?.label || 'Datastore'} has 1 active instance and no configured standby or replica. A single node crash will result in a total service outage.`,
-        evidence: `Configured replicas = ${instances} (minimum recommended for HA failover is 2).`,
-        suggestedFix: `Increase active replicas to 2+ or configure Primary-Standby replication with automated failover in the Inspector.`,
+        title: `Only 1 copy of ${node.data?.label || 'Database'} (No Backup)`,
+        explanation: `Your "${node.data?.label || 'Database'}" is running on just 1 machine. If that single machine crashes or restarts, your entire app will go down because there is no backup copy ready to take over.`,
+        evidence: `Currently set to ${instances} copy (recommended: at least 2 copies).`,
+        suggestedFix: `Click "Apply Fix" or set Instances to 2+ in the Inspector so a backup copy is always ready.`,
         relatedNodeIds: [node.id],
       });
     }
@@ -64,10 +64,10 @@ export function analyzeArchitecture(nodes = [], edges = []) {
         id: `rule-public-db-${edge.id}`,
         ruleId: 'UNSHIELDED_PUBLIC_DATASTORE',
         severity: 'critical',
-        title: `Direct Public Access to ${targetNode.data?.label || 'Datastore'}`,
-        explanation: `Client connects directly to internal datastore without passing through an API Gateway or Reverse Proxy, exposing internal ports and bypassing security validation.`,
-        evidence: `Direct connection: "${sourceNode.data?.label}" → "${targetNode.data?.label}".`,
-        suggestedFix: `Route traffic through an API Gateway or WAF with TLS termination, rate limiting, and token authentication.`,
+        title: `Users connect directly to ${targetNode.data?.label || 'Database'}`,
+        explanation: `"${sourceNode.data?.label}" talks straight to your "${targetNode.data?.label}" with no security gate in between. Anyone on the internet could try to access or attack your data directly.`,
+        evidence: `Direct link: "${sourceNode.data?.label}" → "${targetNode.data?.label}".`,
+        suggestedFix: `Click "Apply Fix" to place an API Gateway in between to check permissions and protect your data.`,
         relatedNodeIds: [sourceNode.id, targetNode.id],
       });
     }
@@ -81,10 +81,10 @@ export function analyzeArchitecture(nodes = [], edges = []) {
         id: `rule-gateway-ratelimit-${node.id}`,
         ruleId: 'UNSHIELDED_INGRESS_RATE_LIMIT',
         severity: 'warning',
-        title: `Ingress Gateway without Rate Limiting: ${node.data?.label || 'Gateway'}`,
-        explanation: `API Gateway / Ingress does not have rate limiting enabled, leaving downstream microservices vulnerable to sudden traffic spikes, brute-force requests, and denial-of-service.`,
-        evidence: `Rate Limiting is disabled on "${node.data?.label}".`,
-        suggestedFix: `Enable rate limiting in the Inspector panel for this Gateway component.`,
+        title: `No traffic limit on ${node.data?.label || 'Gateway'}`,
+        explanation: `"${node.data?.label || 'Gateway'}" does not limit how many requests a single user can send. A sudden flood of traffic or spam bots could overload and crash your servers.`,
+        evidence: `Rate Limiting is currently turned off on "${node.data?.label}".`,
+        suggestedFix: `Click "Apply Fix" or turn on Rate Limiting in the Inspector to block excessive requests.`,
         relatedNodeIds: [node.id],
       });
     }
@@ -110,10 +110,10 @@ export function analyzeArchitecture(nodes = [], edges = []) {
           id: `rule-cache-${edge.id}`,
           ruleId: 'UNPROTECTED_READ_PATH',
           severity: 'info',
-          title: `Direct Database Queries without In-Memory Cache Tier`,
-          explanation: `Service queries primary database without an in-memory cache intermediary, risking database connection pool exhaustion under heavy read spikes.`,
-          evidence: `Direct query edge from "${sourceNode.data?.label}" to "${targetNode.data?.label}".`,
-          suggestedFix: `Add a cache-aside query step (e.g. Redis) before querying the primary database.`,
+          title: `Missing fast Cache before ${targetNode.data?.label || 'Database'}`,
+          explanation: `"${sourceNode.data?.label}" asks the main database for data every single time. Adding a fast memory cache (like Redis) keeps popular data ready so your database doesn't get slowed down.`,
+          evidence: `Direct connection from "${sourceNode.data?.label}" to "${targetNode.data?.label}" with no cache.`,
+          suggestedFix: `Click "Apply Fix" to add a Redis Cache for faster reads and less database load.`,
           relatedNodeIds: [sourceNode.id, targetNode.id],
         });
       }
@@ -157,10 +157,10 @@ export function analyzeArchitecture(nodes = [], edges = []) {
         id: `rule-sync-chain-${ingress.id}`,
         ruleId: 'SYNCHRONOUS_CHAIN_LATENCY',
         severity: 'warning',
-        title: `Deep Synchronous Dependency Chain (${deepChain.length - 1} hops)`,
-        explanation: `Sequential synchronous network hops create cascading latency bottlenecks. Downstream jitter directly degrades end-to-end client latency.`,
-        evidence: `Synchronous path: ${chainNames}`,
-        suggestedFix: `Decouple non-critical order steps using an asynchronous message broker or event queue (e.g. Kafka or RabbitMQ).`,
+        title: `Too many step-by-step waits (${deepChain.length - 1} steps in a row)`,
+        explanation: `A user request has to wait for ${deepChain.length - 1} services one after another before getting an answer. If just one step is slow, the whole app feels slow for the user.`,
+        evidence: `Request chain: ${chainNames}`,
+        suggestedFix: `Click "Apply Fix" to insert a Message Queue so background work can happen later without making the user wait.`,
         relatedNodeIds: deepChain,
       });
       break; // Report once per architecture
@@ -177,10 +177,10 @@ export function analyzeArchitecture(nodes = [], edges = []) {
         id: `rule-compute-spof-${node.id}`,
         ruleId: 'SINGLE_INSTANCE_COMPUTE',
         severity: 'warning',
-        title: `Service without Redundancy: ${node.data?.label || 'Microservice'}`,
-        explanation: `Stateless application service has only 1 active instance. Any crash, node failure, or deployment restart will result in downtime.`,
-        evidence: `Instances = 1 on "${node.data?.label}".`,
-        suggestedFix: `Increase instances to 2+ behind a load balancer to enable rolling deployments and high availability.`,
+        title: `Only 1 copy of ${node.data?.label || 'Service'} running`,
+        explanation: `"${node.data?.label || 'Service'}" only has 1 running copy. If it crashes or you update your code, users will see errors until it comes back up.`,
+        evidence: `Currently set to 1 instance on "${node.data?.label}".`,
+        suggestedFix: `Click "Apply Fix" or increase Instances to 2+ so another copy stays online during crashes or updates.`,
         relatedNodeIds: [node.id],
       });
     }
@@ -199,10 +199,10 @@ export function analyzeArchitecture(nodes = [], edges = []) {
           id: `rule-orphan-${node.id}`,
           ruleId: 'ORPHANED_COMPONENT',
           severity: 'info',
-          title: `Orphaned Component: ${node.data?.label || 'Component'}`,
-          explanation: `This component is isolated and has no connections to the rest of the system architecture.`,
-          evidence: `0 incoming and 0 outgoing edges on "${node.data?.label}".`,
-          suggestedFix: `Connect this component to the diagram or delete it if not needed.`,
+          title: `${node.data?.label || 'Component'} is not connected`,
+          explanation: `This box isn't connected to anything else on your canvas yet, so no traffic can reach it.`,
+          evidence: `No incoming or outgoing arrows on "${node.data?.label}".`,
+          suggestedFix: `Click "Apply Fix" to connect it automatically, or drag an arrow to/from another component.`,
           relatedNodeIds: [node.id],
         });
       }

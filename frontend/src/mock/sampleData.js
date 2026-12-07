@@ -24,8 +24,8 @@ export const PROJECT_TEMPLATES = [
   },
   {
     id: 'cqrs',
-    name: 'CQRS & Read-Replica Topology',
-    description: 'Segregated write-master DB and read-replicas optimized for heavy read query workloads.',
+    name: 'Read / Write Split (CQRS)',
+    description: 'Separate write and read services with a cache and read-replica database for fast queries.',
     icon: 'Database',
     nodeCount: 7,
   },
