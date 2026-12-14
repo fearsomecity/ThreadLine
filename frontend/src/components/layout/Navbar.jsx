@@ -12,15 +12,12 @@ import {
   ChevronRight,
   ChevronDown,
   ShieldCheck,
-  Copy,
-  Check,
   Mail,
-  Fingerprint,
   Calendar,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 
-function ProfilePopover({ user, userId, copiedId, onCopyId, formattedJoinedDate, onSignOut, className = 'w-80' }) {
+function ProfilePopover({ user, formattedJoinedDate, onSignOut, className = 'w-80' }) {
   return (
     <div
       role="dialog"
@@ -50,34 +47,6 @@ function ProfilePopover({ user, userId, copiedId, onCopyId, formattedJoinedDate,
       </div>
 
       <div className="py-3 space-y-2.5 text-xs">
-        <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
-          <div className="flex items-center gap-2 min-w-0">
-            <Fingerprint className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
-            <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-wider text-neutral-500">
-                User ID
-              </div>
-              <div className="font-mono text-[11px] text-neutral-200 truncate">
-                {userId || 'Unavailable'}
-              </div>
-            </div>
-          </div>
-          {userId && (
-            <button
-              type="button"
-              onClick={onCopyId}
-              title="Copy User ID"
-              className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-            >
-              {copiedId ? (
-                <Check className="h-3.5 w-3.5 text-emerald-400" />
-              ) : (
-                <Copy className="h-3.5 w-3.5" />
-              )}
-            </button>
-          )}
-        </div>
-
         {user.email && (
           <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
             <Mail className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
@@ -147,11 +116,8 @@ export function Navbar({
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [copiedId, setCopiedId] = useState(false);
   const profileContainerRef = useRef(null);
   const mobileProfileRef = useRef(null);
-
-  const userId = user?.id || user?._id || '';
 
   useEffect(() => {
     if (!profileOpen) return undefined;
@@ -177,17 +143,6 @@ export function Navbar({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [profileOpen]);
-
-  const handleCopyId = async () => {
-    if (!userId) return;
-    try {
-      await navigator.clipboard.writeText(String(userId));
-      setCopiedId(true);
-      setTimeout(() => setCopiedId(false), 1800);
-    } catch {
-      // Ignore clipboard permission errors
-    }
-  };
 
   const formattedJoinedDate = user?.createdAt
     ? new Date(user.createdAt).toLocaleDateString(undefined, {
@@ -358,9 +313,6 @@ export function Navbar({
                 {profileOpen && (
                   <ProfilePopover
                     user={user}
-                    userId={userId}
-                    copiedId={copiedId}
-                    onCopyId={handleCopyId}
                     formattedJoinedDate={formattedJoinedDate}
                     onSignOut={() => {
                       setProfileOpen(false);
@@ -430,9 +382,6 @@ export function Navbar({
             {user && profileOpen && (
               <ProfilePopover
                 user={user}
-                userId={userId}
-                copiedId={copiedId}
-                onCopyId={handleCopyId}
                 formattedJoinedDate={formattedJoinedDate}
                 onSignOut={() => {
                   setProfileOpen(false);
