@@ -1,22 +1,25 @@
 import mongoose from 'mongoose';
-
-const DEFAULT_MONGO_URI =
-  'mongodb+srv://sharmaadityaa977_db_user:mSOQSRyFHUeM6Gz9@threadline-mark1.sctohuu.mongodb.net/threadline?retryWrites=true&w=majority&appName=threadline-mark1';
+import { config } from './env.js';
 
 export async function connectDB() {
+  if (!config.mongoUri) {
+    console.error('[DB Error] MONGO_URI is required in production.');
+    return null;
+  }
+
+  const opts = {
+    serverSelectionTimeoutMS: 5000,
+    maxPoolSize: 10,
+    minPoolSize: 0,
+    socketTimeoutMS: 45000,
+  };
+
   try {
-    const mongoUri = process.env.MONGO_URI || DEFAULT_MONGO_URI;
-    const conn = await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 10000,
-      maxPoolSize: 10,
-      minPoolSize: 2,
-      socketTimeoutMS: 45000,
-    });
+    const conn = await mongoose.connect(config.mongoUri, opts);
     console.log(`[DB] Connected to MongoDB: ${conn.connection.host}/${conn.connection.name}`);
     return conn;
   } catch (error) {
     console.error(`[DB Error] MongoDB connection failed: ${error.message}`);
-    // Don't crash immediately in dev if DB is starting up, but log clearly
     return null;
   }
 }

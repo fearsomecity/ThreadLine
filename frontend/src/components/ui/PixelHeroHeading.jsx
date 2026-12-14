@@ -22,7 +22,8 @@ export function PixelHeroHeading() {
   const particlesRef = useRef([]);
   const animFrameRef = useRef(null);
   const lastSpawnTimeRef = useRef(0);
-  const [mousePos, setMousePos] = useState({ x: -1000, y: -1000, active: false });
+  const glowRef = useRef(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   const line1 = "Visual System Design for";
   const line2 = "Distributed Systems";
@@ -30,6 +31,14 @@ export function PixelHeroHeading() {
   // Individual character scramble state: `${lineIndex}-${charIndex}` -> { char, colorIdx }
   const [scrambleMap, setScrambleMap] = useState({});
   const timeoutMapRef = useRef(new Map());
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncPreference = () => setReducedMotion(media.matches);
+    syncPreference();
+    media.addEventListener('change', syncPreference);
+    return () => media.removeEventListener('change', syncPreference);
+  }, []);
 
   // Subtle micro-scramble for an individual character (only 2 iterations)
   const triggerScramble = useCallback((lineIdx, charIdx, originalChar) => {
@@ -161,16 +170,23 @@ export function PixelHeroHeading() {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    setMousePos({ x, y, active: true });
-    spawnPixels(x + 48, y + 48);
+    if (glowRef.current) {
+      glowRef.current.style.left = `${x}px`;
+      glowRef.current.style.top = `${y}px`;
+      glowRef.current.classList.add('opacity-100');
+      glowRef.current.classList.remove('opacity-0');
+    }
+    if (!reducedMotion) spawnPixels(x + 48, y + 48);
   };
 
   const handleMouseEnter = () => {
-    setMousePos((prev) => ({ ...prev, active: true }));
+    glowRef.current?.classList.add('opacity-100');
+    glowRef.current?.classList.remove('opacity-0');
   };
 
   const handleMouseLeave = () => {
-    setMousePos((prev) => ({ ...prev, active: false }));
+    glowRef.current?.classList.remove('opacity-100');
+    glowRef.current?.classList.add('opacity-0');
   };
 
   return (
@@ -181,27 +197,24 @@ export function PixelHeroHeading() {
       onMouseLeave={handleMouseLeave}
       className="relative max-w-4xl mx-auto cursor-default py-2 select-none group"
     >
-      {/* Subtle multi-color iridescent spotlight glow */}
-      {mousePos.active && (
-        <div
-          className="absolute pointer-events-none transition-opacity duration-300 -z-10"
-          style={{
-            left: mousePos.x,
-            top: mousePos.y,
-            width: '200px',
-            height: '200px',
-            transform: 'translate(-50%, -50%)',
-            background: 'radial-gradient(circle, rgba(56, 189, 248, 0.07) 0%, rgba(168, 85, 247, 0.05) 35%, rgba(52, 211, 153, 0.03) 60%, transparent 75%)',
-            filter: 'blur(14px)',
-          }}
-        />
-      )}
+      {/* Imperatively positioned so pointer movement does not re-render the heading. */}
+      <div
+        ref={glowRef}
+        aria-hidden="true"
+        className="absolute pointer-events-none transition-opacity duration-300 -z-10 opacity-0"
+        style={{
+          left: '-1000px',
+          top: '-1000px',
+          width: '200px',
+          height: '200px',
+          transform: 'translate(-50%, -50%)',
+          background: 'radial-gradient(circle, rgba(56, 189, 248, 0.07) 0%, rgba(168, 85, 247, 0.05) 35%, rgba(52, 211, 153, 0.03) 60%, transparent 75%)',
+          filter: 'blur(14px)',
+        }}
+      />
 
       {/* Floating Canvas Pixel Particles */}
-      <canvas
-        ref={canvasRef}
-        className="absolute -top-12 -left-12 pointer-events-none z-30"
-      />
+      {!reducedMotion && <canvas ref={canvasRef} className="absolute -top-12 -left-12 pointer-events-none z-30" />}
 
       {/* Heading Text */}
       <h1

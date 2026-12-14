@@ -14,5 +14,13 @@ services:
         sync: false   # Set this in the Render dashboard — generate a long random secret
       - key: CORS_ORIGIN
         sync: false   # Set to your Vercel frontend URL after deploying, e.g. https://threadline.vercel.app
-    healthCheckPath: /api/health
+      - key: FRONTEND_URL
+        sync: false   # Same frontend URL, used only for OAuth return redirects
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_OAUTH_REDIRECT_URI
+        sync: false   # Exact backend callback URL registered in Google Cloud
+    healthCheckPath: /api/ready
     autoDeploy: true

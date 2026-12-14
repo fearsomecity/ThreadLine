@@ -9,6 +9,7 @@ import {
   Cloud,
   Check,
   Save,
+  GraduationCap,
 } from 'lucide-react';
 
 export function TopToolbar({
@@ -24,6 +25,8 @@ export function TopToolbar({
   onOpenShare,
   onToggleAnalysis,
   analysisOpen,
+  onToggleAiTeacher,
+  aiTeacherOpen,
   issuesCount = { critical: 0, warning: 0, info: 0 },
   onBackToDashboard,
 }) {
@@ -145,6 +148,21 @@ export function TopToolbar({
             </span>
           )}
         </button>
+        {/* AI Teacher */}
+        {onToggleAiTeacher && (
+          <button
+            onClick={onToggleAiTeacher}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer tactile-btn ${
+              aiTeacherOpen
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-sm'
+                : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:text-white'
+            }`}
+            title="Open AI Teacher"
+          >
+            <GraduationCap className={`h-3.5 w-3.5 ${aiTeacherOpen ? 'text-emerald-300' : 'text-emerald-400'}`} />
+            <span className="hidden sm:inline">AI Teacher</span>
+          </button>
+        )}
         {/* Share */}
         <button
           onClick={onOpenShare}

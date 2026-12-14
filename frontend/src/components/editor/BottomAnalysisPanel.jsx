@@ -11,6 +11,7 @@ import {
   EyeOff,
   Check,
   RotateCcw,
+  GraduationCap,
 } from 'lucide-react';
 
 export function BottomAnalysisPanel({
@@ -22,6 +23,7 @@ export function BottomAnalysisPanel({
   onSelectFindingNode,
   onDismissFinding,
   onApplyFix,
+  onAskAi,
 }) {
   const [filterSeverity, setFilterSeverity] = useState('all');
 
@@ -211,6 +213,18 @@ export function BottomAnalysisPanel({
                         >
                           <Check className="h-3.5 w-3.5 stroke-[2.5]" />
                           <span>Apply Fix</span>
+                        </button>
+                      )}
+
+                      {onAskAi && (
+                        <button
+                          type="button"
+                          onClick={() => onAskAi(finding)}
+                          className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-300 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+                          title="Ask AI Teacher to explain this warning"
+                        >
+                          <GraduationCap className="h-3.5 w-3.5" />
+                          <span>Explain</span>
                         </button>
                       )}
 

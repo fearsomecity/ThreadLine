@@ -24,7 +24,7 @@ Threadline is built with a modern **MERN** architecture:
   - React 18 & Vite
   - React Flow (`@xyflow/react`) for graph canvas rendering
   - Tailwind CSS + Lucide Icons (custom dark developer-tool design system)
-  - Zustand for reactive canvas state & history management (Undo/Redo)
+  - React state hooks for canvas state, autosave, and history management
 - **Backend**:
   - Node.js & **Express**
   - MongoDB & Mongoose for persistence
@@ -121,3 +121,26 @@ Threadline/
 
 ## 📄 License
 MIT
+## Production configuration
+
+Copy the checked-in examples before running locally:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
+```
+
+Set a real `MONGO_URI` and a long random `JWT_SECRET` on the API. `GEMINI_API_KEY` is optional and only enables the authenticated AI Teacher. Local development uses Vite's `/api` proxy; a deployed frontend must set `VITE_API_URL` to the API origin plus `/api`, and the API's `CORS_ORIGIN` must match the frontend origin exactly.
+
+### Google authentication
+
+To enable Google sign-in and sign-up, create a **Web application** OAuth client in Google Cloud. Add its client ID, client secret, the exact `GOOGLE_OAUTH_REDIRECT_URI`, and `FRONTEND_URL` to the backend environment. For local development, register exactly `http://localhost:5001/api/auth/google/callback`; Google requires the exact scheme, host, port, and path. The server handles the authorization-code callback and the browser receives only a single-use, five-minute handoff code in the URL fragment.
+
+The production API exposes `/api/health` for liveness and `/api/ready` for database readiness. See [ARCHITECTURE.md](ARCHITECTURE.md) for runtime boundaries, security decisions, and deployment behavior.
+
+## Security and sharing behavior
+
+- Projects are always queried under their authenticated owner.
+- Architecture payloads are validated and bounded before persistence.
+- Auth and AI endpoints are rate limited; AI access requires a signed-in user and keeps provider credentials on the server.
+- Share links are private by default. Opening the Share dialog never publishes a project; the owner must explicitly enable read-only access.

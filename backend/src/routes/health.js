@@ -22,4 +22,15 @@ router.get('/health', (req, res) => {
   });
 });
 
+router.get('/ready', (req, res) => {
+  const database = getDBStatus();
+  const ready = database.connected;
+
+  res.status(ready ? 200 : 503).json({
+    status: ready ? 'ready' : 'degraded',
+    service: 'threadline-api',
+    database,
+  });
+});
+
 export default router;

@@ -18,6 +18,18 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       default: null,
+      select: false,
+    },
+    provider: {
+      type: String,
+      enum: ['email', 'google'],
+      default: 'email',
+    },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      index: true,
     },
     avatar: {
       type: String,

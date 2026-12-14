@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Layers,
   ShieldCheck,
@@ -20,11 +20,23 @@ export function LandingPage({
   onGoToLogin,
   onGoToRegister,
 }) {
-  const [scrollY, setScrollY] = useState(0);
+  const backdropRef = useRef(null);
+  const scrollFrameRef = useRef(null);
 
   const handleScroll = (e) => {
-    setScrollY(e.currentTarget.scrollTop);
+    if (scrollFrameRef.current) return;
+    const scrollTop = e.currentTarget.scrollTop;
+    scrollFrameRef.current = window.requestAnimationFrame(() => {
+      if (backdropRef.current) {
+        backdropRef.current.style.transform = `translate3d(0, ${scrollTop * -0.22}px, 0) scale(1.08)`;
+      }
+      scrollFrameRef.current = null;
+    });
   };
+
+  useEffect(() => () => {
+    if (scrollFrameRef.current) window.cancelAnimationFrame(scrollFrameRef.current);
+  }, []);
 
   return (
     <div
@@ -34,9 +46,10 @@ export function LandingPage({
       {/* Full-bleed Parallax Particle Video Background */}
       <div className="sticky top-0 h-0 w-full z-0 pointer-events-none overflow-visible">
         <div
+          ref={backdropRef}
           className="absolute top-0 left-0 w-full h-[110vh] overflow-hidden pointer-events-none"
           style={{
-            transform: `translate3d(0, ${scrollY * -0.22}px, 0) scale(1.08)`,
+            transform: 'translate3d(0, 0, 0) scale(1.08)',
             willChange: 'transform',
           }}
         >
@@ -46,7 +59,8 @@ export function LandingPage({
             loop
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
+            aria-hidden="true"
             className="w-full h-full object-cover opacity-65 mix-blend-screen"
           />
 

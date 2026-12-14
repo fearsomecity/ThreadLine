@@ -12,7 +12,7 @@ export function Button({
   type = 'button',
   ...props
 }) {
-  const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-150 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed select-none rounded-lg';
+  const baseStyles = 'inline-flex items-center justify-center font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#101114] disabled:opacity-40 disabled:cursor-not-allowed select-none rounded-lg';
 
   const variants = {
     primary: 'bg-white text-neutral-950 font-semibold primary-pill-btn shadow-sm',

@@ -16,6 +16,9 @@ export const CONTAINER_TYPES = new Set([
   'az',
   'region',
   'docker',
+  'namespace',
+  'onprem',
+  'external',
 ]);
 
 const CONTAINER_THEMES = {
@@ -78,6 +81,36 @@ const CONTAINER_THEMES = {
     selectedBorder: 'border-cyan-400',
     text: 'text-cyan-300',
     resizerColor: '#22d3ee',
+  },
+  namespace: {
+    tag: 'NAMESPACE',
+    icon: Layers,
+    bg: 'bg-purple-500/[0.04]',
+    headerBg: 'bg-purple-500/10',
+    border: 'border-purple-500/40',
+    selectedBorder: 'border-purple-400',
+    text: 'text-purple-300',
+    resizerColor: '#c084fc',
+  },
+  onprem: {
+    tag: 'ON-PREMISE',
+    icon: Server,
+    bg: 'bg-zinc-500/[0.05]',
+    headerBg: 'bg-zinc-500/15',
+    border: 'border-zinc-500/40',
+    selectedBorder: 'border-zinc-300',
+    text: 'text-zinc-300',
+    resizerColor: '#d4d4d8',
+  },
+  external: {
+    tag: 'EXTERNAL ZONE',
+    icon: Globe,
+    bg: 'bg-rose-500/[0.04]',
+    headerBg: 'bg-rose-500/10',
+    border: 'border-rose-500/40',
+    selectedBorder: 'border-rose-400',
+    text: 'text-rose-300',
+    resizerColor: '#fb7185',
   },
 };
 

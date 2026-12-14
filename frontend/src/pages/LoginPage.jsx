@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LogIn, Lock, Mail } from 'lucide-react';
 import { Button } from '../components/ui/Button';
+import { GoogleAuthButton } from '../components/auth/GoogleAuthButton';
 import { authApi } from '../services/authApi';
 
 export function LoginPage({ onLoginSuccess, onGoToRegister, onGoHome, authNotice }) {
@@ -67,14 +68,16 @@ export function LoginPage({ onLoginSuccess, onGoToRegister, onGoHome, authNotice
           {/* Email / Password Form */}
           <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
             <div>
-              <label className="block text-xs font-medium text-neutral-300 mb-1.5">
+              <label htmlFor="login-email" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Email
               </label>
               <div className="relative">
                 <Mail className="h-3.5 w-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
+                  id="login-email"
                   type="email"
                   required
+                  autoComplete="email"
                   placeholder="name@company.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -85,15 +88,17 @@ export function LoginPage({ onLoginSuccess, onGoToRegister, onGoHome, authNotice
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-medium text-neutral-300">
+                <label htmlFor="login-password" className="text-xs font-medium text-neutral-300">
                   Password
                 </label>
               </div>
               <div className="relative">
                 <Lock className="h-3.5 w-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
+                  id="login-password"
                   type="password"
                   required
+                  autoComplete="current-password"
                   placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -112,6 +117,13 @@ export function LoginPage({ onLoginSuccess, onGoToRegister, onGoHome, authNotice
               Sign In to Workspace
             </Button>
           </form>
+
+          <div className="my-5 flex items-center gap-3" aria-hidden="true">
+            <div className="h-px flex-1 bg-neutral-800" />
+            <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-500">or</span>
+            <div className="h-px flex-1 bg-neutral-800" />
+          </div>
+          <GoogleAuthButton label="Continue with Google" />
 
           {/* Bottom Switch to Register */}
           <div className="mt-5 pt-4 border-t border-neutral-800/80 text-center text-xs text-neutral-400">

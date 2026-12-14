@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import mongoose from 'mongoose';
 import { Project } from '../models/Project.js';
 import { authenticateToken } from './auth.js';
+import { normalizeProjectPayload } from '../utils/validation.js';
 
 const router = express.Router();
 
@@ -14,9 +15,16 @@ const toUserFilter = (uid) => {
   return uid;
 };
 
+const invalidProjectId = (id) => !mongoose.Types.ObjectId.isValid(id);
+const projectNotFound = (res) =>
+  res.status(404).json({ success: false, error: 'NotFound', message: 'Project not found.' });
+
 // Public read-only access via share token (no auth required)
 router.get('/shared/:token', async (req, res) => {
   try {
+    if (!/^[A-Za-z0-9_-]{12,128}$/.test(req.params.token)) {
+      return res.status(404).json({ success: false, error: 'NotFound', message: 'Shared architecture not found.' });
+    }
     const project = await Project.findOne({
       shareToken: req.params.token,
       isPublic: true,
@@ -43,7 +51,8 @@ router.get('/shared/:token', async (req, res) => {
       },
     });
   } catch (err) {
-    return res.status(500).json({ success: false, error: 'ServerError', message: err.message });
+    console.error('[Shared Project Error]:', err);
+    return res.status(500).json({ success: false, error: 'ServerError', message: 'Unable to load the shared architecture.' });
   }
 });
 
@@ -63,63 +72,75 @@ router.get('/', authenticateToken, async (req, res) => {
       })),
     });
   } catch (err) {
-    return res.status(500).json({ success: false, error: 'ServerError', message: err.message });
+    console.error('[Project List Error]:', err);
+    return res.status(500).json({ success: false, error: 'ServerError', message: 'Unable to load projects.' });
   }
 });
 
 // Create project
 router.post('/', authenticateToken, async (req, res) => {
   try {
-    const { name, description, nodes, edges, template } = req.body;
+    const payload = normalizeProjectPayload(req.body, { creating: true });
+    if (payload.errors) {
+      return res.status(400).json({ success: false, error: 'ValidationError', message: payload.errors[0], details: payload.errors });
+    }
+
     const project = await Project.create({
       userId: mongoose.Types.ObjectId.isValid(req.user.id)
         ? new mongoose.Types.ObjectId(req.user.id)
         : req.user.id,
-      name: name || 'Untitled Architecture',
-      description: description || '',
-      nodes: nodes || [],
-      edges: edges || [],
-      template: template || 'blank',
+      ...payload.value,
     });
     return res.status(201).json({ success: true, project: project.toJSON() });
   } catch (err) {
-    return res.status(500).json({ success: false, error: 'ServerError', message: err.message });
+    console.error('[Project Create Error]:', err);
+    return res.status(500).json({ success: false, error: 'ServerError', message: 'Unable to create the project.' });
   }
 });
 
 // Update project
 router.put('/:id', authenticateToken, async (req, res) => {
   try {
-    const { name, description, nodes, edges } = req.body;
+    if (invalidProjectId(req.params.id)) return projectNotFound(res);
+    const payload = normalizeProjectPayload(req.body);
+    if (payload.errors) {
+      return res.status(400).json({ success: false, error: 'ValidationError', message: payload.errors[0], details: payload.errors });
+    }
+
     const project = await Project.findOneAndUpdate(
       { _id: req.params.id, userId: toUserFilter(req.user.id) },
-      { $set: { ...(name && { name }), ...(description !== undefined && { description }), ...(nodes && { nodes }), ...(edges && { edges }) } },
-      { new: true }
+      { $set: payload.value },
+      { new: true, runValidators: true }
     );
     if (!project) {
-      return res.status(404).json({ success: false, error: 'NotFound', message: 'Project not found' });
+      return projectNotFound(res);
     }
     return res.json({ success: true, project: project.toJSON() });
   } catch (err) {
-    return res.status(500).json({ success: false, error: 'ServerError', message: err.message });
+    console.error('[Project Update Error]:', err);
+    return res.status(500).json({ success: false, error: 'ServerError', message: 'Unable to update the project.' });
   }
 });
 
 // Generate or update share link & visibility for a project
 router.post('/:id/share', authenticateToken, async (req, res) => {
   try {
+    if (invalidProjectId(req.params.id)) return projectNotFound(res);
     const { isPublic = true, regenerate = false } = req.body || {};
+    if (typeof isPublic !== 'boolean' || typeof regenerate !== 'boolean') {
+      return res.status(400).json({ success: false, error: 'ValidationError', message: 'Share options must be boolean values.' });
+    }
     const existing = await Project.findOne({
       _id: req.params.id,
       userId: toUserFilter(req.user.id),
     });
 
     if (!existing) {
-      return res.status(404).json({ success: false, error: 'NotFound', message: 'Project not found' });
+      return projectNotFound(res);
     }
 
     if (!existing.shareToken || regenerate) {
-      existing.shareToken = `tok_${crypto.randomBytes(10).toString('hex')}`;
+      existing.shareToken = `tok_${crypto.randomBytes(24).toString('hex')}`;
     }
     existing.isPublic = Boolean(isPublic);
     await existing.save();
@@ -131,20 +152,23 @@ router.post('/:id/share', authenticateToken, async (req, res) => {
       project: existing.toJSON(),
     });
   } catch (err) {
-    return res.status(500).json({ success: false, error: 'ServerError', message: err.message });
+    console.error('[Project Share Error]:', err);
+    return res.status(500).json({ success: false, error: 'ServerError', message: 'Unable to update sharing settings.' });
   }
 });
 
 // Delete project
 router.delete('/:id', authenticateToken, async (req, res) => {
   try {
+    if (invalidProjectId(req.params.id)) return projectNotFound(res);
     const project = await Project.findOneAndDelete({ _id: req.params.id, userId: toUserFilter(req.user.id) });
     if (!project) {
-      return res.status(404).json({ success: false, error: 'NotFound', message: 'Project not found' });
+      return projectNotFound(res);
     }
     return res.json({ success: true, message: 'Project deleted' });
   } catch (err) {
-    return res.status(500).json({ success: false, error: 'ServerError', message: err.message });
+    console.error('[Project Delete Error]:', err);
+    return res.status(500).json({ success: false, error: 'ServerError', message: 'Unable to delete the project.' });
   }
 });
 

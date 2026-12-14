@@ -4,23 +4,24 @@ import morgan from 'morgan';
 import healthRouter from './routes/health.js';
 import authRouter from './routes/auth.js';
 import projectsRouter from './routes/projects.js';
+import aiRouter from './routes/ai.js';
+import { config } from './config/env.js';
+import { securityHeaders } from './middleware/security.js';
 
 const app = express();
 
-// Middlewares
-// Support comma-separated CORS_ORIGIN for multiple production domains
-// e.g. CORS_ORIGIN=https://threadline.vercel.app,https://www.mythreadline.com
-const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
-  .split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
+app.set('trust proxy', config.trustProxy);
+app.disable('x-powered-by');
+app.use(securityHeaders);
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (e.g. curl, Render health checks, mobile apps)
     if (!origin) return callback(null, true);
-    if (allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error(`CORS: origin '${origin}' is not allowed`));
+    if (config.corsOrigins.includes(origin)) return callback(null, true);
+    const error = new Error('This origin is not allowed to access the API.');
+    error.status = 403;
+    error.code = 'CorsOriginDenied';
+    return callback(error);
   },
   credentials: true,
 }));
@@ -35,6 +36,7 @@ if (process.env.NODE_ENV !== 'test') {
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/projects', projectsRouter);
+app.use('/api/ai', aiRouter);
 
 // Root fallback
 app.get('/', (req, res) => {
@@ -56,11 +58,17 @@ app.use((req, res) => {
 
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error('[Unhandled Error]', err);
-  res.status(err.status || 500).json({
+  const status = err.type === 'entity.parse.failed' ? 400 : err.status || 500;
+  const error = err.code || (status >= 500 ? 'InternalServerError' : err.name || 'BadRequest');
+  if (status >= 500) console.error('[Unhandled Error]', err);
+
+  res.status(status).json({
     success: false,
-    error: err.name || 'InternalServerError',
-    message: err.message || 'An unexpected error occurred',
+    error,
+    message:
+      status >= 500 && config.isProduction
+        ? 'An unexpected error occurred.'
+        : err.message || 'An unexpected error occurred.',
   });
 });
 

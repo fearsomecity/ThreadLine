@@ -6,6 +6,7 @@ import { CenterCanvas } from '../components/editor/CenterCanvas';
 import { RightInspector } from '../components/editor/RightInspector';
 import { BottomAnalysisPanel } from '../components/editor/BottomAnalysisPanel';
 import { ShareModal } from '../components/editor/ShareModal';
+import { AiTeacherPanel } from '../components/editor/AiTeacherPanel';
 import { CONTAINER_TYPES } from '../components/editor/ContainerNode';
 import { analyzeArchitecture } from '../services/rulesEngine';
 import {
@@ -113,6 +114,8 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
     () => typeof window !== 'undefined' && window.innerWidth < 768
   );
   const [analysisOpen, setAnalysisOpen] = useState(false);
+  const [aiTeacherOpen, setAiTeacherOpen] = useState(false);
+  const [pendingAiPrompt, setPendingAiPrompt] = useState('');
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [dismissedFindingIds, setDismissedFindingIds] = useState(new Set());
@@ -740,6 +743,8 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
         onOpenShare={() => setShareModalOpen(true)}
         onToggleAnalysis={() => setAnalysisOpen((prev) => !prev)}
         analysisOpen={analysisOpen}
+        onToggleAiTeacher={() => setAiTeacherOpen((prev) => !prev)}
+        aiTeacherOpen={aiTeacherOpen}
         issuesCount={issuesCount}
         onBackToDashboard={handleBackToDashboardWrapped}
       />
@@ -766,8 +771,8 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
           setReactFlowInstance={setReactFlowInstance}
         />
 
-        {/* Right Node Inspector — hidden on mobile when nothing selected */}
-        <div className={`${selectedNode ? 'flex' : 'hidden md:flex'} flex-col`}>
+        {/* Right Node Inspector — hidden on mobile when nothing selected or AI Teacher open */}
+        <div className={`${selectedNode && !aiTeacherOpen ? 'absolute inset-y-0 right-0 z-40 flex shadow-2xl md:relative md:z-auto md:shadow-none' : !aiTeacherOpen ? 'hidden md:flex' : 'hidden'} flex-col`}>
           <RightInspector
             selectedNode={selectedNode}
             onUpdateNodeData={handleUpdateNodeData}
@@ -777,8 +782,31 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
             findings={findings}
             onDismissFinding={handleDismissFinding}
             onApplyFix={handleApplyFix}
+            onClose={() => setSelectedNode(null)}
           />
         </div>
+
+        {/* AI Teacher Panel */}
+        <AiTeacherPanel
+          isOpen={aiTeacherOpen}
+          onClose={() => setAiTeacherOpen(false)}
+          projectName={projectName}
+          nodes={nodes}
+          edges={edges}
+          findings={findings}
+          selectedNode={selectedNode}
+          pendingPrompt={pendingAiPrompt}
+          onClearPendingPrompt={() => setPendingAiPrompt('')}
+          onApplyArchitecture={(newNodes, newEdges) => {
+            setNodes(newNodes);
+            setEdges(newEdges);
+            setSelectedNode(null);
+            setSaveStatus('unsaved');
+            setTimeout(() => {
+              reactFlowInstance?.fitView({ padding: 0.2, duration: 500 });
+            }, 80);
+          }}
+        />
       </div>
 
       {/* Bottom Deterministic Analysis Panel */}
@@ -791,6 +819,10 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
         onSelectFindingNode={handleSelectFindingNode}
         onDismissFinding={handleDismissFinding}
         onApplyFix={handleApplyFix}
+        onAskAi={(finding) => {
+          setPendingAiPrompt(`Explain this warning in simple terms and how to fix it: "${finding.title}" (${finding.evidence})`);
+          setAiTeacherOpen(true);
+        }}
       />
 
       {/* Share Modal */}

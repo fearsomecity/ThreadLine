@@ -15,10 +15,10 @@ export function ShareModal({
   onProjectShared,
 }) {
   const [copied, setCopied] = useState(false);
-  const [isPublic, setIsPublic] = useState(true);
+  const [isPublic, setIsPublic] = useState(Boolean(project?.isPublic));
   const [serverToken, setServerToken] = useState(project?.shareToken || '');
 
-  // Always-working fallback token containing the current architecture
+  // Local-only projects retain a deliberate, browser-generated fallback link.
   const instantToken = useMemo(() => {
     if (!isOpen) return '';
     try {
@@ -35,11 +35,11 @@ export function ShareModal({
   useEffect(() => {
     if (!isOpen) return;
     setServerToken(project?.shareToken || '');
-    setIsPublic(project?.shareToken ? Boolean(project?.isPublic) : true);
+    setIsPublic(Boolean(project?.isPublic));
 
-    // Best-effort sync with backend share endpoint if available (fails silently to instantToken)
+    // Only refresh an already-public link; opening the dialog never publishes a project.
     const targetId = project?.id || project?._id;
-    if (!targetId || String(targetId).startsWith('local_') || project?.shareToken) return;
+    if (!project?.isPublic || !targetId || String(targetId).startsWith('local_') || project?.shareToken) return;
 
     projectsApi
       .share(targetId, true, false)
@@ -67,16 +67,19 @@ export function ShareModal({
 
   const handleToggleVisibility = async () => {
     const nextPublic = !isPublic;
-    setIsPublic(nextPublic);
     const targetId = project?.id || project?._id;
-    if (targetId && !String(targetId).startsWith('local_') && serverToken) {
+    if (targetId && !String(targetId).startsWith('local_')) {
       try {
         const res = await projectsApi.share(targetId, nextPublic, false);
+        setServerToken(res.shareToken || '');
+        setIsPublic(Boolean(res.isPublic));
         onProjectShared?.(res.project);
       } catch {
-        // Keep local toggle state cleanly
+        // Keep the previous, safer visibility state if the persistence request fails.
       }
+      return;
     }
+    setIsPublic(nextPublic);
   };
 
   return (
@@ -89,11 +92,12 @@ export function ShareModal({
       <div className="space-y-4 text-xs select-none">
         {/* Link input with copy button */}
         <div>
-          <label className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
+          <label htmlFor="share-link" className="block text-[10px] font-mono uppercase tracking-wider text-chatgpt-dimmed mb-1">
             Public Share Link
           </label>
           <div className="flex items-center gap-2">
             <input
+              id="share-link"
               type="text"
               readOnly
               value={isPublic ? shareUrl : 'Link disabled (Private)'}
@@ -133,6 +137,9 @@ export function ShareModal({
           <button
             type="button"
             onClick={handleToggleVisibility}
+            role="switch"
+            aria-checked={isPublic}
+            aria-label="Enable public read-only access"
             className={`w-10 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer ${
               isPublic ? 'bg-white' : 'bg-chatgpt-hover'
             }`}

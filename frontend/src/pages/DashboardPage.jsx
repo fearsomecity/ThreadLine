@@ -170,6 +170,7 @@ export function DashboardPage({
             <Search className="h-3.5 w-3.5 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
+              aria-label="Search architectures"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search architectures..."
@@ -181,6 +182,7 @@ export function DashboardPage({
           <div className="flex items-center gap-1 p-1 rounded-xl bg-[#131317]/80 backdrop-blur-xl border border-white/10 shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs">
             <button
               onClick={() => setStatusFilter('all')}
+              aria-pressed={statusFilter === 'all'}
               className={`px-3 py-1.5 rounded-lg font-medium transition-all duration-150 cursor-pointer ${
                 statusFilter === 'all'
                   ? 'bg-white/15 text-white backdrop-blur-md border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_0_rgba(255,255,255,0.18)]'
@@ -191,6 +193,7 @@ export function DashboardPage({
             </button>
             <button
               onClick={() => setStatusFilter('healthy')}
+              aria-pressed={statusFilter === 'healthy'}
               className={`px-3 py-1.5 rounded-lg font-medium transition-all duration-150 cursor-pointer ${
                 statusFilter === 'healthy'
                   ? 'bg-white/15 text-white backdrop-blur-md border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_0_rgba(255,255,255,0.18)]'
@@ -201,6 +204,7 @@ export function DashboardPage({
             </button>
             <button
               onClick={() => setStatusFilter('warning')}
+              aria-pressed={statusFilter === 'warning'}
               className={`px-3 py-1.5 rounded-lg font-medium transition-all duration-150 cursor-pointer ${
                 statusFilter === 'warning'
                   ? 'bg-white/15 text-white backdrop-blur-md border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_0_rgba(255,255,255,0.18)]'
@@ -211,6 +215,7 @@ export function DashboardPage({
             </button>
             <button
               onClick={() => setStatusFilter('critical')}
+              aria-pressed={statusFilter === 'critical'}
               className={`px-3 py-1.5 rounded-lg font-medium transition-all duration-150 cursor-pointer ${
                 statusFilter === 'critical'
                   ? 'bg-white/15 text-white backdrop-blur-md border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_0_rgba(255,255,255,0.18)]'
@@ -279,12 +284,13 @@ export function DashboardPage({
 
                     {/* Title & Description */}
                     <div className="mb-4 font-sans">
-                      <h3
+                      <button
+                        type="button"
                         onClick={() => onOpenProject(project)}
-                        className="font-semibold text-base text-white group-hover:text-neutral-100 cursor-pointer transition-colors truncate tracking-tight font-sans"
+                        className="block max-w-full rounded font-sans text-base font-semibold tracking-tight text-left text-white truncate transition-colors group-hover:text-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
                       >
                         {project.name}
-                      </h3>
+                      </button>
                       <p className="text-xs text-neutral-400 line-clamp-2 mt-1 leading-relaxed font-sans">
                         {project.description || 'Custom distributed system architecture diagram.'}
                       </p>
@@ -323,6 +329,7 @@ export function DashboardPage({
                         type="button"
                         onClick={() => onDuplicateProject(project)}
                         title="Duplicate"
+                        aria-label={`Duplicate ${project.name}`}
                         className="h-8 w-8 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.08] flex items-center justify-center cursor-pointer transition-colors shadow-sm"
                       >
                         <Copy className="h-3.5 w-3.5" />
@@ -332,6 +339,7 @@ export function DashboardPage({
                         type="button"
                         onClick={() => setProjectToDelete(project)}
                         title="Delete"
+                        aria-label={`Delete ${project.name}`}
                         className="h-8 w-8 rounded-lg text-neutral-400 hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center cursor-pointer transition-colors shadow-sm"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

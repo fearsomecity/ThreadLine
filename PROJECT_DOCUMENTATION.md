@@ -247,3 +247,27 @@ When discussing Threadline in engineering interviews:
 
 ### Q3: "Why choose client-side evaluation instead of running the rules on the backend?"
 > *"Client-side evaluation provides sub-millisecond instant feedback to the engineer as they connect edges, without network roundtrips or server latency. However, because diagrams serialize to versioned JSON (`schemaVersion: 1`), the exact same rule engine code is modular and can be run as a CI/CD GitHub Action or server-side hook before merging infrastructure pull requests."*
+---
+
+## 8. Current implementation and operations notes
+
+The client runs React Flow and the deterministic rules engine locally so topology feedback remains immediate. The Express API owns authentication, project persistence, server-issued share tokens, and optional AI Teacher requests. HTTP calls are centralized in `frontend/src/services/apiClient.js`; the browser uses Vite's `/api` proxy locally and `VITE_API_URL` in a deployed frontend.
+
+### Security controls
+
+- The application no longer embeds a database URI or a production JWT fallback in source code.
+- Production requires `MONGO_URI` and `JWT_SECRET`; a missing development JWT secret is generated in memory and expires on server restart.
+- Project create and update requests validate graph shape, identifiers, connections, string lengths, and graph size before MongoDB receives them.
+- AI requests require an authenticated user, are rate limited, and keep the provider key on the server.
+- Google sign-in uses the authorization-code flow with a CSRF state cookie, the stable Google `sub` identifier, and a single-use five-minute client handoff code.
+- A project remains private until its owner explicitly enables the read-only share link. Simply opening Share does not publish it.
+
+### Deployment health checks
+
+Use `GET /api/health` for process liveness and `GET /api/ready` for database readiness. The Render manifest uses `/api/ready` so an API instance is only considered ready after MongoDB is available. Configure `TRUST_PROXY=true` only when deployed behind a known proxy, and set `CORS_ORIGIN` to the exact deployed frontend origin.
+
+### Verification
+
+The automated suite covers health responses, response security headers, unauthenticated AI access, and project graph validation. Run `npm run test:backend` for Jest tests and `npm run build:frontend` for the production Vite build.
+
+> **Source-of-truth note:** Earlier sections describe the original product intent and possible roadmap. The checked-in code, [ARCHITECTURE.md](ARCHITECTURE.md), and the environment examples define the current production behavior.

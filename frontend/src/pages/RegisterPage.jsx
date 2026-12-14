@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { UserPlus, Lock, Mail, User, Eye, EyeOff } from 'lucide-react';
 import { Button } from '../components/ui/Button';
+import { GoogleAuthButton } from '../components/auth/GoogleAuthButton';
 import { authApi } from '../services/authApi';
 
 export function RegisterPage({ onRegisterSuccess, onGoToLogin, onGoHome }) {
@@ -18,8 +19,13 @@ export function RegisterPage({ onRegisterSuccess, onGoToLogin, onGoHome }) {
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters long');
+    if (name.trim().length < 2 || name.trim().length > 80) {
+      setError('Name must be between 2 and 80 characters long');
+      return;
+    }
+
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long');
       return;
     }
 
@@ -71,14 +77,18 @@ export function RegisterPage({ onRegisterSuccess, onGoToLogin, onGoHome }) {
 
           <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
             <div>
-              <label className="block text-xs font-medium text-neutral-300 mb-1.5">
+              <label htmlFor="register-name" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Full Name
               </label>
               <div className="relative">
                 <User className="h-3.5 w-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
+                  id="register-name"
                   type="text"
                   required
+                  minLength={2}
+                  maxLength={80}
+                  autoComplete="name"
                   placeholder="e.g. Alex Chen"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -88,14 +98,16 @@ export function RegisterPage({ onRegisterSuccess, onGoToLogin, onGoHome }) {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-neutral-300 mb-1.5">
+              <label htmlFor="register-email" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Work Email
               </label>
               <div className="relative">
                 <Mail className="h-3.5 w-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
+                  id="register-email"
                   type="email"
                   required
+                  autoComplete="email"
                   placeholder="alex@company.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -105,17 +117,19 @@ export function RegisterPage({ onRegisterSuccess, onGoToLogin, onGoHome }) {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-neutral-300 mb-1.5">
+              <label htmlFor="register-password" className="block text-xs font-medium text-neutral-300 mb-1.5">
                 Password
               </label>
               <div className="relative">
                 <Lock className="h-3.5 w-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
+                  id="register-password"
                   type={showPassword ? 'text' : 'password'}
                   required
-                  minLength={6}
+                  minLength={8}
                   maxLength={128}
-                  placeholder="At least 6 characters"
+                  autoComplete="new-password"
+                  placeholder="At least 8 characters"
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
@@ -125,10 +139,10 @@ export function RegisterPage({ onRegisterSuccess, onGoToLogin, onGoHome }) {
                 />
                 <button
                   type="button"
-                  tabIndex={-1}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 focus:outline-none cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 rounded cursor-pointer"
                   title={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? (
                     <EyeOff className="h-3.5 w-3.5" />
@@ -137,9 +151,9 @@ export function RegisterPage({ onRegisterSuccess, onGoToLogin, onGoHome }) {
                   )}
                 </button>
               </div>
-              {password.length > 0 && password.length < 6 && (
+              {password.length > 0 && password.length < 8 && (
                 <p className="text-[11px] text-amber-400/90 mt-1 pl-1">
-                  Must be at least 6 characters ({password.length}/6)
+                  Must be at least 8 characters ({password.length}/8)
                 </p>
               )}
             </div>
@@ -154,6 +168,13 @@ export function RegisterPage({ onRegisterSuccess, onGoToLogin, onGoHome }) {
               Create Account
             </Button>
           </form>
+
+          <div className="my-5 flex items-center gap-3" aria-hidden="true">
+            <div className="h-px flex-1 bg-neutral-800" />
+            <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-500">or</span>
+            <div className="h-px flex-1 bg-neutral-800" />
+          </div>
+          <GoogleAuthButton label="Sign up with Google" />
 
           {/* Bottom Switch to Login */}
           <div className="mt-5 pt-4 border-t border-neutral-800/80 text-center text-xs text-neutral-400">

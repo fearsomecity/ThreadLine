@@ -1,10 +1,12 @@
 import 'dotenv/config';
 import app from './app.js';
 import { connectDB } from './config/db.js';
+import { config, validateEnvironment } from './config/env.js';
 
-const PORT = parseInt(process.env.PORT || '5001', 10);
+const PORT = config.port;
 
 async function startServer() {
+  validateEnvironment();
   await connectDB();
 
   const server = app.listen(PORT, () => {

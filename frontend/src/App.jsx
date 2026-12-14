@@ -1,21 +1,33 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { Navbar } from './components/layout/Navbar';
-import { LandingPage } from './pages/LandingPage';
-import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { EditorPage } from './pages/EditorPage';
-import { SharedViewPage } from './pages/SharedViewPage';
-import { NewProjectModal } from './pages/NewProjectModal';
 import { Modal } from './components/ui/Modal';
 import { Button } from './components/ui/Button';
 import { Layers, Plus, Compass } from 'lucide-react';
 import { projectsApi } from './services/projectsApi';
 
+const lazyPage = (loader, exportName) => lazy(() => loader().then((module) => ({ default: module[exportName] })));
+const LandingPage = lazyPage(() => import('./pages/LandingPage'), 'LandingPage');
+const LoginPage = lazyPage(() => import('./pages/LoginPage'), 'LoginPage');
+const RegisterPage = lazyPage(() => import('./pages/RegisterPage'), 'RegisterPage');
+const DashboardPage = lazyPage(() => import('./pages/DashboardPage'), 'DashboardPage');
+const EditorPage = lazyPage(() => import('./pages/EditorPage'), 'EditorPage');
+const SharedViewPage = lazyPage(() => import('./pages/SharedViewPage'), 'SharedViewPage');
+const NewProjectModal = lazyPage(() => import('./pages/NewProjectModal'), 'NewProjectModal');
+const OAuthCallbackPage = lazyPage(() => import('./pages/OAuthCallbackPage'), 'OAuthCallbackPage');
+
+function RouteFallback() {
+  return <div className="flex flex-1 items-center justify-center bg-[#0d0d0d] text-xs text-neutral-400">Loading workspace…</div>;
+}
+
 export default function App() {
   const [shareToken, setShareToken] = useState(() => {
     const match = window.location.pathname.match(/^\/share\/([^/]+)\/?$/);
     return match ? decodeURIComponent(match[1]) : null;
+  });
+  const [oauthCallback, setOAuthCallback] = useState(() => {
+    if (window.location.pathname !== '/auth/callback') return null;
+    const payload = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    return { code: payload.get('code') || '', error: payload.get('error') || '' };
   });
 
   const [currentRoute, setCurrentRoute] = useState(() => {
@@ -208,6 +220,18 @@ export default function App() {
     setCurrentRoute('dashboard');
   };
 
+  const handleOAuthSuccess = (googleUser) => {
+    window.history.replaceState({}, '', '/');
+    setOAuthCallback(null);
+    handleLoginSuccess(googleUser);
+  };
+
+  const returnToLoginFromOAuth = () => {
+    window.history.replaceState({}, '', '/');
+    setOAuthCallback(null);
+    setCurrentRoute('login');
+  };
+
   const handleLogout = () => {
     setUser(null);
     setProjects([]);
@@ -299,15 +323,30 @@ export default function App() {
     }
   };
 
+  if (oauthCallback) {
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        <OAuthCallbackPage
+          code={oauthCallback.code}
+          error={oauthCallback.error}
+          onSuccess={handleOAuthSuccess}
+          onGoToLogin={returnToLoginFromOAuth}
+        />
+      </Suspense>
+    );
+  }
+
   if (shareToken) {
     return (
-      <SharedViewPage
-        token={shareToken}
-        onGoHome={() => {
-          window.history.pushState({}, '', '/');
-          setShareToken(null);
-        }}
-      />
+      <Suspense fallback={<RouteFallback />}>
+        <SharedViewPage
+          token={shareToken}
+          onGoHome={() => {
+            window.history.pushState({}, '', '/');
+            setShareToken(null);
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -334,7 +373,8 @@ export default function App() {
 
       {/* Dynamic View Routing with Access Guard */}
       <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        {currentRoute === 'landing' && (
+        <Suspense fallback={<RouteFallback />}>
+          {currentRoute === 'landing' && (
           <LandingPage
             user={user}
             onLaunchEditor={handleLaunchVisualizer}
@@ -350,7 +390,7 @@ export default function App() {
           />
         )}
 
-        {currentRoute === 'login' && (
+          {currentRoute === 'login' && (
           <LoginPage
             authNotice={authNotice}
             onLoginSuccess={handleLoginSuccess}
@@ -362,7 +402,7 @@ export default function App() {
           />
         )}
 
-        {currentRoute === 'register' && (
+          {currentRoute === 'register' && (
           <RegisterPage
             onRegisterSuccess={handleRegisterSuccess}
             onGoToLogin={() => {
@@ -373,7 +413,7 @@ export default function App() {
           />
         )}
 
-        {currentRoute === 'dashboard' && user && (
+          {currentRoute === 'dashboard' && user && (
           <DashboardPage
             projects={projects}
             onOpenProject={handleOpenProject}
@@ -383,7 +423,7 @@ export default function App() {
           />
         )}
 
-        {currentRoute === 'editor' && user && (
+          {currentRoute === 'editor' && user && (
           <EditorPage
             project={activeProject}
             onProjectSaved={handleProjectSaved}
@@ -392,16 +432,19 @@ export default function App() {
               loadProjectsFromAtlas();
             }}
           />
-        )}
+          )}
+        </Suspense>
       </main>
 
       {/* New Project Modal */}
       {user && (
-        <NewProjectModal
-          isOpen={newProjectModalOpen}
-          onClose={() => setNewProjectModalOpen(false)}
-          onCreateProject={handleCreateProject}
-        />
+        <Suspense fallback={null}>
+          <NewProjectModal
+            isOpen={newProjectModalOpen}
+            onClose={() => setNewProjectModalOpen(false)}
+            onCreateProject={handleCreateProject}
+          />
+        </Suspense>
       )}
 
       {/* No Projects Found Modal */}

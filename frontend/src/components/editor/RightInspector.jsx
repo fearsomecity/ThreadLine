@@ -32,7 +32,13 @@ export function RightInspector({
   findings = [],
   onDismissFinding,
   onApplyFix,
+  onClose,
 }) {
+  const nodeFindings = useMemo(
+    () => findings.filter((finding) => selectedNode && finding.relatedNodeIds?.includes(selectedNode.id)),
+    [findings, selectedNode?.id]
+  );
+
   if (!selectedNode) {
     return (
       <aside className="h-full w-72 border-l border-neutral-800 bg-[#141414] flex flex-col items-center justify-center p-5 text-center select-none z-20 shrink-0 overflow-hidden">
@@ -61,11 +67,6 @@ export function RightInspector({
   const nodeType = data.type || data.category || 'microservice';
   const theme = COMPONENT_THEMES[nodeType] || COMPONENT_THEMES.microservice;
 
-  const nodeFindings = useMemo(
-    () => findings.filter((f) => f.relatedNodeIds && f.relatedNodeIds.includes(selectedNode.id)),
-    [findings, selectedNode?.id]
-  );
-
   const handleChange = (field, value) => {
     onUpdateNodeData(selectedNode.id, {
       ...data,
@@ -89,6 +90,16 @@ export function RightInspector({
         <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${theme.bg} ${theme.border} ${theme.accentText} capitalize`}>
           {theme.name}
         </span>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-7 w-7 items-center justify-center rounded-md text-base text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 md:hidden"
+            aria-label="Close inspector"
+          >
+            ×
+          </button>
+        )}
       </div>
 
       {/* Form Fields */}
