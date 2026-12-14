@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Layers,
   Plus,
@@ -10,9 +10,131 @@ import {
   X,
   Sparkles,
   ChevronRight,
+  ChevronDown,
   ShieldCheck,
+  Copy,
+  Check,
+  Mail,
+  Fingerprint,
+  Calendar,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
+
+function ProfilePopover({ user, userId, copiedId, onCopyId, formattedJoinedDate, onSignOut, className = 'w-80' }) {
+  return (
+    <div
+      role="dialog"
+      aria-label="Account information"
+      className={`absolute right-0 top-[calc(100%+12px)] ${className} rounded-2xl bg-[#141418]/95 backdrop-blur-xl border border-white/12 shadow-[0_20px_50px_rgba(0,0,0,0.65)] p-4 z-50`}
+    >
+      <div className="flex items-center gap-3 pb-3.5 border-b border-white/10">
+        {user.avatar ? (
+          <img
+            src={user.avatar}
+            alt={user.name}
+            className="h-11 w-11 rounded-full object-cover border border-white/15 shrink-0"
+          />
+        ) : (
+          <div className="h-11 w-11 rounded-xl bg-neutral-800 border border-white/15 flex items-center justify-center text-sm font-bold text-white shrink-0">
+            {user.name ? user.name[0].toUpperCase() : 'U'}
+          </div>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-white truncate">
+            {user.name || 'Architect'}
+          </p>
+          <p className="text-[11px] text-neutral-400 truncate">
+            {user.email || 'Threadline Workspace'}
+          </p>
+        </div>
+      </div>
+
+      <div className="py-3 space-y-2.5 text-xs">
+        <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+          <div className="flex items-center gap-2 min-w-0">
+            <Fingerprint className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+                User ID
+              </div>
+              <div className="font-mono text-[11px] text-neutral-200 truncate">
+                {userId || 'Unavailable'}
+              </div>
+            </div>
+          </div>
+          {userId && (
+            <button
+              type="button"
+              onClick={onCopyId}
+              title="Copy User ID"
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+            >
+              {copiedId ? (
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+            </button>
+          )}
+        </div>
+
+        {user.email && (
+          <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+            <Mail className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+                Email
+              </div>
+              <div className="text-[11px] text-neutral-200 truncate">
+                {user.email}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-2">
+          <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+            <ShieldCheck className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+                Auth
+              </div>
+              <div className="text-[11px] text-neutral-200 capitalize truncate">
+                {user.provider || 'Email'}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+            <Calendar className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+                Joined
+              </div>
+              <div className="text-[11px] text-neutral-200 truncate">
+                {formattedJoinedDate || 'Active'}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="pt-2.5 border-t border-white/10 flex items-center justify-between">
+        <span className="text-[11px] text-neutral-400">
+          Personal Workspace
+        </span>
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function Navbar({
   currentRoute,
@@ -24,9 +146,60 @@ export function Navbar({
   onRequireAuth,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
+  const profileContainerRef = useRef(null);
+  const mobileProfileRef = useRef(null);
+
+  const userId = user?.id || user?._id || '';
+
+  useEffect(() => {
+    if (!profileOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      const inDesktop = profileContainerRef.current?.contains(event.target);
+      const inMobile = mobileProfileRef.current?.contains(event.target);
+      if (!inDesktop && !inMobile) {
+        setProfileOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setProfileOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [profileOpen]);
+
+  const handleCopyId = async () => {
+    if (!userId) return;
+    try {
+      await navigator.clipboard.writeText(String(userId));
+      setCopiedId(true);
+      setTimeout(() => setCopiedId(false), 1800);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
+
+  const formattedJoinedDate = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      })
+    : null;
 
   const handleNavToProtected = (route) => {
     setMobileMenuOpen(false);
+    setProfileOpen(false);
     if (!user) {
       if (onRequireAuth) {
         onRequireAuth('Please sign in to your account to access this area.');
@@ -40,6 +213,7 @@ export function Navbar({
 
   const handleNewProjectClick = () => {
     setMobileMenuOpen(false);
+    setProfileOpen(false);
     if (!user) {
       if (onRequireAuth) {
         onRequireAuth('Please sign in to create and save architecture diagrams.');
@@ -53,6 +227,7 @@ export function Navbar({
 
   const handleVisualizerClick = () => {
     setMobileMenuOpen(false);
+    setProfileOpen(false);
     if (onOpenVisualizer) {
       onOpenVisualizer();
     } else {
@@ -130,8 +305,19 @@ export function Navbar({
             )}
 
             {user ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-white/10">
-                <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/[0.08] border border-white/10 transition-colors">
+              <div className="relative flex items-center gap-2 pl-2 border-l border-white/10" ref={profileContainerRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen((prev) => !prev)}
+                  aria-expanded={profileOpen}
+                  aria-haspopup="dialog"
+                  title="View account info"
+                  className={`flex items-center gap-2.5 px-3 py-1.5 rounded-xl border transition-colors cursor-pointer ${
+                    profileOpen
+                      ? 'bg-white/10 border-white/20'
+                      : 'bg-white/5 hover:bg-white/[0.08] border-white/10'
+                  }`}
+                >
                   {user.avatar ? (
                     <img
                       src={user.avatar}
@@ -151,15 +337,37 @@ export function Navbar({
                       Workspace
                     </span>
                   </div>
-                </div>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-neutral-400 transition-transform duration-150 ${
+                      profileOpen ? 'rotate-180 text-white' : ''
+                    }`}
+                  />
+                </button>
 
                 <button
-                  onClick={onLogout}
+                  onClick={() => {
+                    setProfileOpen(false);
+                    onLogout();
+                  }}
                   title="Sign Out"
                   className="p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer toolbar-action-btn"
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
+
+                {profileOpen && (
+                  <ProfilePopover
+                    user={user}
+                    userId={userId}
+                    copiedId={copiedId}
+                    onCopyId={handleCopyId}
+                    formattedJoinedDate={formattedJoinedDate}
+                    onSignOut={() => {
+                      setProfileOpen(false);
+                      onLogout();
+                    }}
+                  />
+                )}
               </div>
             ) : (
               <div className="flex items-center gap-2">
@@ -183,9 +391,18 @@ export function Navbar({
           </div>
 
           {/* Mobile Right: Avatar & Hamburger Toggle */}
-          <div className="flex md:hidden items-center gap-2.5">
+          <div className="relative flex md:hidden items-center gap-2.5" ref={mobileProfileRef}>
             {user && (
-              <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setProfileOpen((prev) => !prev);
+                }}
+                aria-expanded={profileOpen}
+                aria-label="View account info"
+                className="flex items-center gap-1.5 rounded-full cursor-pointer"
+              >
                 {user.avatar ? (
                   <img
                     src={user.avatar}
@@ -197,15 +414,33 @@ export function Navbar({
                     {user.name ? user.name[0].toUpperCase() : 'U'}
                   </div>
                 )}
-              </div>
+              </button>
             )}
             <button
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              onClick={() => {
+                setProfileOpen(false);
+                setMobileMenuOpen((prev) => !prev);
+              }}
               className="p-2 rounded-xl text-neutral-300 hover:text-white hover:bg-white/10 transition-colors tactile-btn border border-white/5"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
+
+            {user && profileOpen && (
+              <ProfilePopover
+                user={user}
+                userId={userId}
+                copiedId={copiedId}
+                onCopyId={handleCopyId}
+                formattedJoinedDate={formattedJoinedDate}
+                onSignOut={() => {
+                  setProfileOpen(false);
+                  onLogout();
+                }}
+                className="w-72"
+              />
+            )}
           </div>
         </div>
 
