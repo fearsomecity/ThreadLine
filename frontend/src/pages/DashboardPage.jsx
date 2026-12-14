@@ -383,14 +383,14 @@ export function DashboardPage({
                 Cancel
               </Button>
               <Button
-                variant="primary"
+                variant="danger"
                 onClick={() => {
                   if (projectToDelete) {
                     onDeleteProject(projectToDelete.id);
                     setProjectToDelete(null);
                   }
                 }}
-                className="!bg-rose-600 hover:!bg-rose-500 !text-white font-medium font-sans"
+                className="rounded-xl font-sans"
               >
                 Delete
               </Button>

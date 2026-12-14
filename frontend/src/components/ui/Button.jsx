@@ -20,7 +20,7 @@ export function Button({
     accent: 'bg-white text-neutral-950 font-semibold primary-pill-btn shadow-sm',
     secondary: 'bg-neutral-900 text-neutral-200 border border-neutral-800 hover:border-neutral-600 tactile-btn',
     ghost: 'bg-transparent text-neutral-400 hover:text-white toolbar-action-btn',
-    danger: 'bg-red-950/40 text-red-300 border border-red-500/30 hover:border-red-500/60 tactile-btn',
+    danger: 'relative overflow-hidden bg-gradient-to-b from-red-500/35 via-red-600/25 to-red-700/35 hover:from-red-500/45 hover:via-red-600/35 hover:to-red-700/45 text-red-50 font-semibold backdrop-blur-md border border-red-400/35 hover:border-red-300/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_20px_rgba(239,68,68,0.28)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_8px_24px_rgba(239,68,68,0.42)] active:scale-[0.98] transition-all',
   };
 
   const sizes = {
