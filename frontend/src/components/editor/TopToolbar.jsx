@@ -1,4 +1,5 @@
 import React from 'react';
+import { SphericalBallMark } from '../ui/SphericalBallMark';
 import {
   Undo2,
   Redo2,
@@ -44,10 +45,8 @@ export function TopToolbar({
           <ArrowLeft className="h-3.5 w-3.5" />
         </button>
 
-        <img
-          src="/logo-icon.png"
-          alt="Threadline"
-          className="h-6 w-6 object-contain shrink-0 filter drop-shadow-sm transition-transform duration-200 hover:scale-105"
+        <SphericalBallMark
+          className="h-6 w-6 filter drop-shadow-sm transition-transform duration-200 hover:scale-105"
         />
 
         <div className="flex items-center gap-2">

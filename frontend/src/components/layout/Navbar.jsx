@@ -6,6 +6,7 @@ import {
   Compass,
   LogIn,
   LogOut,
+  UserPlus,
   Menu,
   X,
   Sparkles,
@@ -16,6 +17,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { SphericalBallMark } from '../ui/SphericalBallMark';
 
 function ProfilePopover({ user, formattedJoinedDate, onSignOut, className = 'w-80' }) {
   return (
@@ -204,10 +206,8 @@ export function Navbar({
               onClick={() => { setCurrentRoute('landing'); setMobileMenuOpen(false); }}
               className="flex items-center gap-3 focus:outline-none group cursor-pointer bg-transparent border-none shadow-none"
             >
-              <img
-                src="/logo-icon.png"
-                alt="Threadline"
-                className="h-9 w-9 sm:h-10 sm:w-10 object-contain transition-transform duration-200 group-hover:scale-105"
+              <SphericalBallMark
+                className="h-9 w-9 sm:h-10 sm:w-10 transition-transform duration-200 group-hover:scale-105"
               />
               <div className="flex flex-col text-left">
                 <span className="font-semibold text-white text-base sm:text-lg tracking-tight group-hover:text-neutral-200 transition-colors leading-tight">
@@ -333,10 +333,11 @@ export function Navbar({
                 <Button
                   size="sm"
                   variant="primary"
+                  icon={UserPlus}
                   onClick={() => setCurrentRoute('register')}
                   className="py-2 px-4 text-xs font-semibold rounded-xl shadow-sm primary-pill-btn"
                 >
-                  Get Started
+                  Sign Up
                 </Button>
               </div>
             )}
@@ -452,10 +453,11 @@ export function Navbar({
                     <Button
                       size="sm"
                       variant="primary"
+                      icon={UserPlus}
                       onClick={() => { setCurrentRoute('register'); setMobileMenuOpen(false); }}
                       className="w-full py-2.5 rounded-xl"
                     >
-                      Get Started Free
+                      Sign Up
                     </Button>
                   </div>
                 )}

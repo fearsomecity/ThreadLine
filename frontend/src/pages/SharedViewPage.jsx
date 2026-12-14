@@ -7,7 +7,8 @@ import {
   BackgroundVariant,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { Lock, ArrowLeft, Eye, Loader2 } from 'lucide-react';
+import { Lock, ArrowLeft, Eye } from 'lucide-react';
+import { ThreadlineLoader } from '../components/ui/ThreadlineLoader';
 import { projectsApi } from '../services/projectsApi';
 import { decodeSharePayload } from '../utils/shareCodec';
 import { analyzeArchitecture } from '../services/rulesEngine';
@@ -82,9 +83,8 @@ export function SharedViewPage({ token, onGoHome }) {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen bg-[#0d0d0d] text-neutral-200 flex flex-col items-center justify-center gap-3">
-        <Loader2 className="h-6 w-6 animate-spin text-neutral-400" />
-        <p className="text-xs text-neutral-400">Loading shared architecture...</p>
+      <div className="h-screen w-screen bg-[#0d0d0d] text-neutral-200 flex items-center justify-center">
+        <ThreadlineLoader label="Loading shared architecture…" />
       </div>
     );
   }

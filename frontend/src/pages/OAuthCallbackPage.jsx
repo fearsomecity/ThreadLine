@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Loader2, LogIn } from 'lucide-react';
+import { AlertCircle, LogIn } from 'lucide-react';
 import { Button } from '../components/ui/Button';
+import { ThreadlineLoader } from '../components/ui/ThreadlineLoader';
 import { authApi } from '../services/authApi';
 
 const messages = {
@@ -56,7 +57,7 @@ export function OAuthCallbackPage({ code, error, onSuccess, onGoToLogin }) {
     <div className="flex min-h-screen w-full items-center justify-center bg-[#0d0d0d] p-6 text-neutral-100">
       <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#141418] p-7 text-center shadow-2xl">
         {status === 'loading' ? (
-          <Loader2 className="mx-auto h-7 w-7 animate-spin text-sky-300" aria-hidden="true" />
+          <ThreadlineLoader label="" size="sm" className="mx-auto" />
         ) : (
           <AlertCircle className="mx-auto h-7 w-7 text-rose-300" aria-hidden="true" />
         )}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { UserPlus, Lock, Mail, User, Eye, EyeOff } from 'lucide-react';
 import { Button } from '../components/ui/Button';
+import { SphericalBallMark } from '../components/ui/SphericalBallMark';
 import { GoogleAuthButton } from '../components/auth/GoogleAuthButton';
 import { authApi } from '../services/authApi';
 
@@ -56,10 +57,8 @@ export function RegisterPage({ onRegisterSuccess, onGoToLogin, onGoHome }) {
             onClick={onGoHome}
             className="inline-flex flex-col items-center gap-2 mb-2 focus:outline-none group cursor-pointer"
           >
-            <img
-              src="/logo-icon.png"
-              alt="Threadline"
-              className="h-20 w-20 object-contain transition-transform group-hover:scale-105 filter drop-shadow-[0_6px_20px_rgba(255,255,255,0.18)] mb-1"
+            <SphericalBallMark
+              className="h-20 w-20 transition-transform group-hover:scale-105 filter drop-shadow-[0_6px_20px_rgba(255,255,255,0.18)] mb-1"
             />
             <span className="text-xl font-semibold text-white tracking-tight">Threadline</span>
           </button>

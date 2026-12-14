@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { Modal } from './components/ui/Modal';
 import { Button } from './components/ui/Button';
+import { ThreadlineLoader } from './components/ui/ThreadlineLoader';
 import { Layers, Plus, Compass } from 'lucide-react';
 import { projectsApi } from './services/projectsApi';
 
@@ -16,7 +17,11 @@ const NewProjectModal = lazyPage(() => import('./pages/NewProjectModal'), 'NewPr
 const OAuthCallbackPage = lazyPage(() => import('./pages/OAuthCallbackPage'), 'OAuthCallbackPage');
 
 function RouteFallback() {
-  return <div className="flex flex-1 items-center justify-center bg-[#0d0d0d] text-xs text-neutral-400">Loading workspace…</div>;
+  return (
+    <div className="flex flex-1 min-h-full w-full items-center justify-center bg-[#0d0d0d]">
+      <ThreadlineLoader label="Loading workspace…" />
+    </div>
+  );
 }
 
 export default function App() {
