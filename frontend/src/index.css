@@ -281,63 +281,95 @@ html.tl-custom-cursor [contenteditable="true"] {
   position: fixed;
   top: 0;
   left: 0;
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  margin-top: -3px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  margin-top: -2px;
   border-radius: 9999px;
-  background: #f4f7fb;
-  box-shadow: 0 0 10px rgba(125, 211, 252, 0.5);
+  background: rgba(244, 247, 251, 0.9);
+  box-shadow: 0 0 6px rgba(125, 211, 252, 0.6);
   opacity: 0;
   will-change: transform, opacity;
   transition: opacity 0.15s ease, width 0.12s ease, height 0.12s ease, margin 0.12s ease;
 }
 
 .tl-cursor-dot[data-pressed="true"] {
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
-  margin-top: -2px;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  margin-top: -1.5px;
 }
 
 .tl-cursor-ring {
   position: fixed;
   top: 0;
   left: 0;
-  width: 28px;
-  height: 28px;
-  margin-left: -14px;
-  margin-top: -14px;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.03);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: radial-gradient(
+    circle at 32% 30%,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(125, 211, 252, 0.06) 100%
+  );
+  backdrop-filter: brightness(1.16) contrast(1.05);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.28),
+    0 4px 14px rgba(0, 0, 0, 0.35);
   opacity: 0;
   will-change: transform, opacity;
   transition:
     opacity 0.18s ease,
-    width 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    height 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    margin 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    margin 0.18s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.18s ease,
-    background-color 0.18s ease;
+    background 0.18s ease;
+}
+
+.tl-cursor-handle {
+  position: absolute;
+  bottom: -9px;
+  right: -5px;
+  width: 3.5px;
+  height: 13px;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.8), rgba(148, 163, 184, 0.55));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transform: rotate(-45deg);
+  transform-origin: top center;
+  transition: background 0.18s ease, height 0.18s ease;
 }
 
 .tl-cursor-ring[data-mode="pointer"] {
-  width: 40px;
-  height: 40px;
-  margin-left: -20px;
-  margin-top: -20px;
-  border-color: rgba(125, 211, 252, 0.58);
-  background: rgba(125, 211, 252, 0.08);
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  margin-top: -19px;
+  border-color: rgba(125, 211, 252, 0.78);
+  background: radial-gradient(
+    circle at 32% 30%,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(125, 211, 252, 0.1) 65%,
+    rgba(125, 211, 252, 0.14) 100%
+  );
+}
+
+.tl-cursor-ring[data-mode="pointer"] .tl-cursor-handle {
+  background: linear-gradient(to bottom, rgba(125, 211, 252, 0.9), rgba(56, 189, 248, 0.55));
+  height: 14px;
 }
 
 .tl-cursor-ring[data-pressed="true"] {
-  width: 22px;
-  height: 22px;
-  margin-left: -11px;
-  margin-top: -11px;
-  border-color: rgba(125, 211, 252, 0.75);
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border-color: rgba(125, 211, 252, 0.9);
 }
 
 

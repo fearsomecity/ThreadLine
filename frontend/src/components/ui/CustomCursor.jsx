@@ -59,8 +59,8 @@ export function CustomCursor() {
     };
 
     const tick = () => {
-      ringX += (mouseX - ringX) * 0.22;
-      ringY += (mouseY - ringY) * 0.22;
+      ringX += (mouseX - ringX) * 0.38;
+      ringY += (mouseY - ringY) * 0.38;
 
       dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
       ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
@@ -123,7 +123,9 @@ export function CustomCursor() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden">
-      <div ref={ringRef} className="tl-cursor-ring" data-mode="default" data-pressed="false" />
+      <div ref={ringRef} className="tl-cursor-ring" data-mode="default" data-pressed="false">
+        <span className="tl-cursor-handle" />
+      </div>
       <div ref={dotRef} className="tl-cursor-dot" data-pressed="false" />
     </div>
   );
