@@ -3,6 +3,7 @@ import { Navbar } from './components/layout/Navbar';
 import { Modal } from './components/ui/Modal';
 import { Button } from './components/ui/Button';
 import { ThreadlineLoader } from './components/ui/ThreadlineLoader';
+import { CustomCursor } from './components/ui/CustomCursor';
 import { Layers, Plus, Compass } from 'lucide-react';
 import { projectsApi } from './services/projectsApi';
 
@@ -357,6 +358,7 @@ export default function App() {
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-[#0d0d0d] text-neutral-100 flex flex-col font-sans selection:bg-neutral-700 selection:text-white">
+      <CustomCursor />
       {/* Universal Floating Glass Navbar */}
       {currentRoute !== 'editor' && (
         <Navbar
