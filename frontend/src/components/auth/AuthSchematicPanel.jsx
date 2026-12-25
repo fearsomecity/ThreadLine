@@ -40,10 +40,6 @@ export function AuthSchematicPanel({
             </div>
           </div>
         </button>
-
-        <span className="px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/10 font-mono text-[10px] text-neutral-300">
-          {isSubmitting ? 'HANDSHAKE' : isRegister ? 'SIGN UP' : 'SIGN IN'}
-        </span>
       </div>
 
       {/* Live 3-Node Auth Schematic */}
@@ -133,12 +129,6 @@ export function AuthSchematicPanel({
             <span className="h-2 w-2 rounded-full bg-neutral-600 shrink-0" />
           </div>
         </div>
-      </div>
-
-      {/* Subtle Bottom Footer Note */}
-      <div className="relative z-10 hidden md:flex items-center justify-between text-[10px] font-mono text-neutral-500 pt-3 border-t border-white/[0.06]">
-        <span>SESSION_GUARD: ACTIVE</span>
-        <span>HS256</span>
       </div>
     </div>
   );
