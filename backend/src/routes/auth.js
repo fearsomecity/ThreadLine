@@ -465,7 +465,7 @@ router.post('/oauth/exchange', authRateLimit, async (req, res) => {
   try {
     const handoff = await OAuthCode.findOneAndDelete({
       codeHash: hashOneTimeCode(code),
-      expiresAt: { $gt: new Date() },
+      expiresAt: mongoose.trusted({ $gt: new Date() }),
     });
     if (!handoff) {
       return res.status(401).json({ success: false, error: 'Unauthorized', message: 'This sign-in link has expired. Please try again.' });

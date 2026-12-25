@@ -18,7 +18,7 @@ router.use(projectsRateLimit);
 // Helper to match userId stored as either ObjectId or string
 const toUserFilter = (uid) => {
   if (mongoose.Types.ObjectId.isValid(uid)) {
-    return { $in: [uid, new mongoose.Types.ObjectId(uid)] };
+    return mongoose.trusted({ $in: [uid, new mongoose.Types.ObjectId(uid)] });
   }
   return uid;
 };
