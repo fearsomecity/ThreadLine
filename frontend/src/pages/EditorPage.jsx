@@ -116,6 +116,7 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [aiTeacherOpen, setAiTeacherOpen] = useState(false);
   const [pendingAiPrompt, setPendingAiPrompt] = useState('');
+  const [aiUndoSnapshot, setAiUndoSnapshot] = useState(null);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [dismissedFindingIds, setDismissedFindingIds] = useState(new Set());
@@ -797,7 +798,21 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
           selectedNode={selectedNode}
           pendingPrompt={pendingAiPrompt}
           onClearPendingPrompt={() => setPendingAiPrompt('')}
+          onFocusNode={handleSelectFindingNode}
+          canUndoAi={Boolean(aiUndoSnapshot)}
+          onUndoAiApply={() => {
+            if (!aiUndoSnapshot) return;
+            setNodes(aiUndoSnapshot.nodes);
+            setEdges(aiUndoSnapshot.edges);
+            setAiUndoSnapshot(null);
+            setSelectedNode(null);
+            setSaveStatus('unsaved');
+            setTimeout(() => {
+              reactFlowInstance?.fitView({ padding: 0.2, duration: 400 });
+            }, 60);
+          }}
           onApplyArchitecture={(newNodes, newEdges) => {
+            setAiUndoSnapshot({ nodes, edges });
             setNodes(newNodes);
             setEdges(newEdges);
             setSelectedNode(null);

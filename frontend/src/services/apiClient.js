@@ -22,6 +22,11 @@ export async function apiRequest(path, { authenticated = false, timeoutMs = 15_0
 
     const data = await response.json().catch(() => ({}));
     if (!response.ok || data.success === false) {
+      if (authenticated && response.status === 401) {
+        localStorage.removeItem('threadline_token');
+        localStorage.removeItem('threadline_user');
+        window.dispatchEvent(new CustomEvent('threadline:session-expired'));
+      }
       const error = new Error(data.message || `Request failed (${response.status}).`);
       error.status = response.status;
       error.code = data.error;

@@ -105,6 +105,18 @@ export default function App() {
     }
   }, [user]);
 
+  // Redirect to sign-in if the stored JWT is rejected as expired/invalid
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setUser(null);
+      setActiveProject(null);
+      setAuthNotice('Your session expired. Please sign in again.');
+      setCurrentRoute('login');
+    };
+    window.addEventListener('threadline:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('threadline:session-expired', handleSessionExpired);
+  }, []);
+
   // Persist projects cache per user in localStorage so refreshes never lose edits
   useEffect(() => {
     if (!user) return;

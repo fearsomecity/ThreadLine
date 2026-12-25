@@ -1,17 +1,243 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  GraduationCap,
   Send,
   X,
   Trash2,
   Loader2,
-  Sparkles,
-  HelpCircle,
   Wand2,
   Check,
   AlertTriangle,
+  ShieldAlert,
+  TrendingUp,
+  BookOpen,
+  Compass,
+  Copy,
+  Undo2,
+  ChevronDown,
+  Crosshair,
+  Gauge,
+  Wrench,
 } from 'lucide-react';
 import { aiApi } from '../../services/aiApi';
+
+const MODES = [
+  { id: 'architect', label: 'Architect', icon: Compass, placeholder: 'Design a system or add a component (e.g. "Add Redis cache")…' },
+  { id: 'audit', label: 'Audit', icon: ShieldAlert, placeholder: 'Ask for a security, SPOF, or reliability red-team audit…' },
+  { id: 'scale', label: 'Scale', icon: TrendingUp, placeholder: 'Estimate traffic, bottlenecks, sharding & cloud cost…' },
+  { id: 'tutor', label: 'Tutor', icon: BookOpen, placeholder: 'Ask any distributed systems question or "why"…' },
+];
+
+const SCALES = [
+  { id: '1k', label: '1K' },
+  { id: '100k', label: '100K' },
+  { id: '1m', label: '1M+' },
+];
+
+const THINKING_STEPS = {
+  architect: ['Reading canvas topology…', 'Selecting optimal primitives…', 'Auto-laying out graph & edges…'],
+  audit: ['Inspecting failure domains…', 'Scanning security boundaries…', 'Ranking risks & fixes…'],
+  scale: ['Modeling peak RPS & storage…', 'Locating primary bottleneck…', 'Sizing replicas & cost range…'],
+  tutor: ['Reviewing your diagram…', 'Drafting clear explanation…', 'Preparing follow-up paths…'],
+};
+
+const SCORE_TONE = (score) => {
+  if (score >= 80) return { text: 'text-emerald-400', bar: 'bg-emerald-400' };
+  if (score >= 55) return { text: 'text-amber-400', bar: 'bg-amber-400' };
+  return { text: 'text-rose-400', bar: 'bg-rose-400' };
+};
+
+const CATEGORY_STYLE = {
+  security: 'bg-rose-500/10 text-rose-300 border-rose-500/25',
+  reliability: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
+  scalability: 'bg-sky-500/10 text-sky-300 border-sky-500/25',
+  cost: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
+  observability: 'bg-purple-500/10 text-purple-300 border-purple-500/25',
+  architecture: 'bg-neutral-800 text-neutral-300 border-neutral-700',
+};
+
+function renderInline(text) {
+  const parts = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={i} className="font-semibold text-white">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code
+          key={i}
+          className="px-1 py-0.5 rounded bg-black/50 border border-white/10 font-mono text-[10px] text-sky-200"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+}
+
+function FormattedMessage({ content }) {
+  const lines = String(content || '').split('\n');
+  return (
+    <div className="space-y-1.5">
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line) return <div key={idx} className="h-1" />;
+
+        if (/^[-*•]\s+/.test(line)) {
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-0.5">
+              <span className="mt-1.5 h-1 w-1 rounded-full bg-neutral-400 shrink-0" />
+              <span className="flex-1">{renderInline(line.replace(/^[-*•]\s+/, ''))}</span>
+            </div>
+          );
+        }
+
+        if (/^\d+\.\s+/.test(line)) {
+          const match = line.match(/^(\d+\.)\s+(.*)$/);
+          return (
+            <div key={idx} className="flex items-start gap-1.5 pl-0.5">
+              <span className="font-mono text-[10px] text-neutral-400 mt-0.5 shrink-0">{match[1]}</span>
+              <span className="flex-1">{renderInline(match[2])}</span>
+            </div>
+          );
+        }
+
+        return <p key={idx}>{renderInline(line)}</p>;
+      })}
+    </div>
+  );
+}
+
+function Scorecard({ score }) {
+  if (!score) return null;
+  const overallTone = SCORE_TONE(score.overall);
+  const metrics = [
+    { key: 'reliability', label: 'Reliability', value: score.reliability },
+    { key: 'security', label: 'Security', value: score.security },
+    { key: 'scalability', label: 'Scale', value: score.scalability },
+    { key: 'cost', label: 'Cost', value: score.cost },
+  ];
+
+  return (
+    <div className="mt-2.5 p-2.5 rounded-lg bg-black/45 border border-white/[0.08] space-y-2 select-none">
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 flex items-center gap-1">
+          <Gauge className="h-3 w-3 text-neutral-400" />
+          Health Score
+        </span>
+        <span className={`text-xs font-mono font-semibold ${overallTone.text}`}>
+          {score.overall}/100
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+        {metrics.map((m) => {
+          const tone = SCORE_TONE(m.value);
+          return (
+            <div key={m.key} className="space-y-0.5">
+              <div className="flex items-center justify-between text-[10px]">
+                <span className="text-neutral-400">{m.label}</span>
+                <span className="font-mono text-neutral-200">{m.value}</span>
+              </div>
+              <div className="h-1 rounded-full bg-white/[0.08] overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${tone.bar} transition-all duration-500`}
+                  style={{ width: `${m.value}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function CapacityCard({ estimate, scaleTarget }) {
+  if (!estimate) return null;
+  return (
+    <div className="mt-2.5 p-2.5 rounded-lg bg-black/45 border border-white/[0.08] select-none">
+      <div className="flex items-center justify-between mb-1.5">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+          Capacity Estimate
+        </span>
+        <span className="text-[10px] font-mono text-sky-300 uppercase">
+          {scaleTarget} dau
+        </span>
+      </div>
+      <div className="grid grid-cols-3 gap-2 text-[10px]">
+        {estimate.rps && (
+          <div className="p-1.5 rounded bg-white/[0.03] border border-white/[0.06]">
+            <div className="text-neutral-500">Traffic</div>
+            <div className="text-neutral-200 font-medium mt-0.5 truncate" title={estimate.rps}>
+              {estimate.rps}
+            </div>
+          </div>
+        )}
+        {estimate.storage && (
+          <div className="p-1.5 rounded bg-white/[0.03] border border-white/[0.06]">
+            <div className="text-neutral-500">Storage</div>
+            <div className="text-neutral-200 font-medium mt-0.5 truncate" title={estimate.storage}>
+              {estimate.storage}
+            </div>
+          </div>
+        )}
+        {estimate.monthlyCost && (
+          <div className="p-1.5 rounded bg-white/[0.03] border border-white/[0.06]">
+            <div className="text-neutral-500">Est. Cost</div>
+            <div className="text-emerald-300 font-medium mt-0.5 truncate" title={estimate.monthlyCost}>
+              {estimate.monthlyCost}
+            </div>
+          </div>
+        )}
+      </div>
+      {estimate.bottleneck && (
+        <div className="mt-1.5 pt-1.5 border-t border-white/[0.06] text-[10px] text-neutral-400">
+          Bottleneck: <span className="text-amber-300 font-medium">{estimate.bottleneck}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TradeoffsAccordion({ tradeoffs }) {
+  const [open, setOpen] = useState(false);
+  if (!Array.isArray(tradeoffs) || tradeoffs.length === 0) return null;
+
+  return (
+    <div className="mt-2.5 rounded-lg border border-white/[0.08] bg-black/35 overflow-hidden select-none">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="w-full px-2.5 py-2 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-neutral-300 hover:bg-white/[0.04] transition-colors cursor-pointer"
+      >
+        <span>Engineering Trade-offs ({tradeoffs.length})</span>
+        <ChevronDown className={`h-3.5 w-3.5 text-neutral-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="px-2.5 pb-2.5 space-y-2 border-t border-white/[0.06] pt-2 text-[11px]">
+          {tradeoffs.map((t, idx) => (
+            <div key={idx} className="space-y-0.5">
+              <div className="font-semibold text-white">{t.decision}</div>
+              {t.pros && <div className="text-emerald-300/90">+ {t.pros}</div>}
+              {t.cons && <div className="text-rose-300/90">- {t.cons}</div>}
+              {t.alternative && <div className="text-neutral-400">Alt: {t.alternative}</div>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const INITIAL_MESSAGE = {
+  role: 'assistant',
+  content:
+    'Threadline AI is ready. Pick a mode above (**Architect**, **Audit**, **Scale**, or **Tutor**) and a target scale to design systems, find failure modes, or patch your canvas directly.',
+};
 
 export function AiTeacherPanel({
   isOpen,
@@ -24,19 +250,21 @@ export function AiTeacherPanel({
   pendingPrompt,
   onClearPendingPrompt,
   onApplyArchitecture,
+  onFocusNode,
+  onUndoAiApply,
+  canUndoAi = false,
 }) {
-  const [messages, setMessages] = useState([
-    {
-      role: 'assistant',
-      content:
-        'Hi! I am your Threadline AI Teacher & Architect. I can explain concepts, find bugs/flaws in your design, or build a complete system on your canvas from your requirements.',
-    },
-  ]);
+  const [mode, setMode] = useState('architect');
+  const [scaleTarget, setScaleTarget] = useState('100k');
+  const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [thinkingIdx, setThinkingIdx] = useState(0);
   const [error, setError] = useState('');
   const [appliedMsgIdx, setAppliedMsgIdx] = useState(null);
+  const [copiedMsgIdx, setCopiedMsgIdx] = useState(null);
   const scrollRef = useRef(null);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -44,15 +272,31 @@ export function AiTeacherPanel({
     }
   }, [messages, loading]);
 
-  const askQuestion = async (text) => {
+  useEffect(() => {
+    if (!loading) {
+      setThinkingIdx(0);
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      setThinkingIdx((prev) => (prev + 1) % 3);
+    }, 1500);
+    return () => window.clearInterval(timer);
+  }, [loading]);
+
+  const askQuestion = async (text, overrideMode) => {
     const trimmed = (text || '').trim();
     if (!trimmed || loading) return;
 
-    const userMsg = { role: 'user', content: trimmed };
+    const activeMode = overrideMode || mode;
+    if (overrideMode && overrideMode !== mode) setMode(overrideMode);
+
+    const userMsg = { role: 'user', content: trimmed, mode: activeMode };
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setError('');
     setLoading(true);
+
+    if (inputRef.current) inputRef.current.style.height = 'auto';
 
     try {
       const result = await aiApi.teach({
@@ -63,20 +307,29 @@ export function AiTeacherPanel({
         findings,
         selectedNode,
         history: messages.slice(1),
+        mode: activeMode,
+        scaleTarget,
       });
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
+          mode: result.mode,
+          scaleTarget: result.scaleTarget,
           content: result.reply,
           actionType: result.actionType,
           nodes: result.nodes,
           edges: result.edges,
+          diff: result.diff,
+          score: result.score,
+          capacityEstimate: result.capacityEstimate,
           flawsFound: result.flawsFound,
+          tradeoffs: result.tradeoffs,
+          followUps: result.followUps,
         },
       ]);
     } catch (err) {
-      setError(err.message || 'Could not reach AI Teacher.');
+      setError(err.message || 'Could not reach Threadline AI.');
     } finally {
       setLoading(false);
     }
@@ -84,56 +337,101 @@ export function AiTeacherPanel({
 
   useEffect(() => {
     if (isOpen && pendingPrompt) {
-      askQuestion(pendingPrompt);
+      askQuestion(pendingPrompt, 'tutor');
       onClearPendingPrompt?.();
     }
   }, [isOpen, pendingPrompt]);
 
   if (!isOpen) return null;
 
-  const quickPrompts = [
-    ...(nodes.length === 0
-      ? ['Design a scalable e-commerce system & draw it']
-      : ['Find bugs and design flaws in my architecture']),
-    ...(nodes.length > 0 ? ['Explain my current diagram simply'] : []),
-    ...(selectedNode
-      ? [`What does "${selectedNode.data?.label || 'this component'}" do?`]
-      : []),
-    'Design a real-time chat app like WhatsApp',
-  ];
+  const nodeLabelMap = new Map(nodes.map((n) => [n.id, n.data?.label || n.id]));
+  const activeModeMeta = MODES.find((m) => m.id === mode) || MODES[0];
+
+  const getQuickPrompts = () => {
+    if (mode === 'audit') {
+      return nodes.length > 0
+        ? ['Run a full security & SPOF audit', 'Audit my canvas and fix all critical flaws']
+        : ['Design a zero-trust API gateway architecture'];
+    }
+    if (mode === 'scale') {
+      return nodes.length > 0
+        ? ['Estimate peak traffic, cost & bottleneck', 'Scale this architecture for 10x traffic']
+        : ['Size a video streaming backend for this scale'];
+    }
+    if (mode === 'tutor') {
+      return [
+        ...(selectedNode ? [`Explain "${selectedNode.data?.label || 'this node'}" simply`] : []),
+        ...(nodes.length > 0 ? ['Walk me through request flow end-to-end'] : ['Kafka vs RabbitMQ: when to pick which?']),
+      ];
+    }
+    return [
+      ...(nodes.length === 0
+        ? ['Design a scalable e-commerce system', 'Build a real-time chat app like WhatsApp']
+        : ['Add Redis cache + read replica to my canvas', 'Decouple heavy tasks with Kafka + worker']),
+    ];
+  };
 
   const handleClear = () => {
-    setMessages([
-      {
-        role: 'assistant',
-        content:
-          'Chat cleared! Ask me to explain a concept, review your diagram for bugs, or design a new system.',
-      },
-    ]);
+    setMessages([INITIAL_MESSAGE]);
     setAppliedMsgIdx(null);
     setError('');
   };
 
-  const handleApplyToCanvas = (idx, newNodes, newEdges) => {
-    onApplyArchitecture?.(newNodes, newEdges);
+  const handleCopy = async (idx, text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedMsgIdx(idx);
+      setTimeout(() => setCopiedMsgIdx(null), 1500);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
+
+  const handleApplyToCanvas = (idx, newNodes, newEdges, actionType) => {
+    onApplyArchitecture?.(newNodes, newEdges, actionType);
     setAppliedMsgIdx(idx);
   };
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      askQuestion(input);
+    }
+  };
+
+  const handleInputChange = (e) => {
+    setInput(e.target.value);
+    e.target.style.height = 'auto';
+    e.target.style.height = `${Math.min(e.target.scrollHeight, 110)}px`;
+  };
+
   return (
-    <aside className="absolute inset-y-0 right-0 h-full w-full sm:relative sm:w-96 border-l border-neutral-800 bg-[#141414] flex flex-col z-30 shrink-0 select-text shadow-2xl sm:shadow-none">
+    <aside className="absolute inset-y-0 right-0 h-full w-full sm:relative sm:w-[410px] border-l border-neutral-800 bg-[#121316] flex flex-col z-30 shrink-0 select-text shadow-2xl sm:shadow-none">
       {/* Header */}
-      <div className="h-10 border-b border-neutral-800 px-3.5 flex items-center justify-between shrink-0 select-none">
-        <div className="flex items-center gap-2">
-          <div className="h-6 w-6 rounded-md bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-            <GraduationCap className="h-3.5 w-3.5 text-emerald-400" />
-          </div>
-          <span className="text-xs font-semibold text-white">AI Teacher</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
-            Architect
+      <div className="h-10 border-b border-neutral-800 px-3 flex items-center justify-between shrink-0 select-none bg-[#101114]">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
+          <span className="font-display text-xs font-semibold text-white truncate">Threadline AI</span>
+          <span className="text-[10px] font-mono text-neutral-500 hidden sm:inline">
+            {nodes.length}n · {edges.length}e{findings.length ? ` · ${findings.length}!` : ''}
           </span>
         </div>
 
         <div className="flex items-center gap-1">
+          {canUndoAi && onUndoAiApply && (
+            <button
+              type="button"
+              onClick={() => {
+                onUndoAiApply();
+                setAppliedMsgIdx(null);
+              }}
+              title="Undo last AI canvas change"
+              className="h-6 px-1.5 rounded text-[10px] font-medium text-neutral-300 hover:text-white hover:bg-neutral-800 flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              <Undo2 className="h-3 w-3" />
+              <span>Undo</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleClear}
@@ -145,7 +443,7 @@ export function AiTeacherPanel({
           <button
             type="button"
             onClick={onClose}
-            title="Close AI Teacher"
+            title="Close AI panel"
             className="h-6 w-6 rounded text-neutral-400 hover:text-white hover:bg-neutral-800 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
@@ -153,164 +451,338 @@ export function AiTeacherPanel({
         </div>
       </div>
 
-      {/* Quick Prompt Chips */}
-      <div className="p-2.5 border-b border-neutral-800 bg-[#121212] flex flex-wrap gap-1.5 shrink-0 select-none">
-        {quickPrompts.map((prompt) => (
-          <button
-            key={prompt}
-            type="button"
-            onClick={() => askQuestion(prompt)}
-            disabled={loading}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-neutral-800/80 hover:bg-neutral-700 border border-neutral-700/80 text-[11px] text-neutral-200 transition-colors cursor-pointer disabled:opacity-50 text-left"
-          >
-            <Sparkles className="h-2.5 w-2.5 text-emerald-400 shrink-0" />
-            <span className="truncate max-w-[270px]">{prompt}</span>
-          </button>
-        ))}
+      {/* Mode Switcher + Scale Target */}
+      <div className="px-2.5 py-2 border-b border-neutral-800 bg-[#101114] space-y-2 shrink-0 select-none">
+        <div className="grid grid-cols-4 gap-1 p-0.5 rounded-lg bg-black/50 border border-white/[0.06]">
+          {MODES.map((item) => {
+            const Icon = item.icon;
+            const active = mode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setMode(item.id)}
+                className={`flex items-center justify-center gap-1 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-neutral-800 text-white border border-white/10'
+                    : 'text-neutral-400 hover:text-white border border-transparent'
+                }`}
+              >
+                <Icon className="h-3 w-3 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-[10px]">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-neutral-500 font-mono uppercase">Scale:</span>
+            <div className="inline-flex rounded-md bg-black/50 border border-white/[0.07] p-0.5">
+              {SCALES.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setScaleTarget(s.id)}
+                  className={`px-1.5 py-0.5 rounded font-mono text-[10px] transition-colors cursor-pointer ${
+                    scaleTarget === s.id
+                      ? 'bg-white text-neutral-950 font-semibold'
+                      : 'text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {selectedNode && (
+            <button
+              type="button"
+              onClick={() => onFocusNode?.(selectedNode.id)}
+              title="Focus selected component"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-500/10 border border-sky-500/25 text-sky-300 truncate max-w-[160px] cursor-pointer"
+            >
+              <Crosshair className="h-2.5 w-2.5 shrink-0" />
+              <span className="truncate">{selectedNode.data?.label || selectedNode.id}</span>
+            </button>
+          )}
+        </div>
       </div>
+
+      {/* Mode-Aware Quick Prompts */}
+      {messages.length <= 2 && (
+        <div className="px-2.5 py-2 border-b border-neutral-800/80 bg-[#121316] flex flex-wrap gap-1.5 shrink-0 select-none">
+          {getQuickPrompts().map((prompt) => (
+            <button
+              key={prompt}
+              type="button"
+              onClick={() => askQuestion(prompt)}
+              disabled={loading}
+              className="px-2.5 py-1 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 text-[11px] text-neutral-300 hover:text-white transition-colors cursor-pointer disabled:opacity-50 text-left"
+            >
+              {prompt}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Chat Messages */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-3">
         {messages.map((msg, idx) => (
           <div
             key={idx}
-            className={`flex flex-col ${
-              msg.role === 'user' ? 'items-end' : 'items-start'
-            }`}
+            className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
           >
             <div
-              className={`max-w-[94%] rounded-xl px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap ${
+              className={`group/msg relative max-w-[96%] rounded-xl px-3 py-2.5 text-xs leading-relaxed ${
                 msg.role === 'user'
                   ? 'bg-white text-neutral-950 font-medium'
-                  : 'bg-[#1b1b1e] border border-neutral-800 text-neutral-200'
+                  : 'bg-[#191b20] border border-white/[0.08] text-neutral-200 w-full'
               }`}
             >
-              {msg.content}
+              {msg.role === 'assistant' && idx > 0 && (
+                <div className="flex items-center justify-between gap-2 mb-1.5 pb-1.5 border-b border-white/[0.06] select-none">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+                    {msg.mode || 'architect'}{msg.scaleTarget ? ` · ${msg.scaleTarget}` : ''}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(idx, msg.content)}
+                    title="Copy response"
+                    className="p-1 rounded text-neutral-500 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                  >
+                    {copiedMsgIdx === idx ? (
+                      <Check className="h-3 w-3 text-emerald-400" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                  </button>
+                </div>
+              )}
 
-              {/* Deeper Flaws Found Cards */}
+              {msg.role === 'assistant' ? (
+                <FormattedMessage content={msg.content} />
+              ) : (
+                <div className="whitespace-pre-wrap">{msg.content}</div>
+              )}
+
+              {/* Architecture Health Scorecard */}
+              <Scorecard score={msg.score} />
+
+              {/* Capacity & Cost Estimate */}
+              <CapacityCard estimate={msg.capacityEstimate} scaleTarget={msg.scaleTarget || scaleTarget} />
+
+              {/* Interactive Flaw Cards with Click-to-Focus Node Chips */}
               {Array.isArray(msg.flawsFound) && msg.flawsFound.length > 0 && (
-                <div className="mt-2.5 space-y-1.5 border-t border-neutral-800 pt-2">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 flex items-center gap-1">
+                <div className="mt-2.5 space-y-1.5 border-t border-white/[0.07] pt-2">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 flex items-center gap-1 select-none">
                     <AlertTriangle className="h-3 w-3 text-amber-400" />
-                    <span>Design Flaws Found ({msg.flawsFound.length})</span>
+                    <span>Findings ({msg.flawsFound.length})</span>
                   </div>
                   {msg.flawsFound.map((flaw, fIdx) => (
                     <div
                       key={fIdx}
-                      className={`p-2 rounded-lg border text-[11px] ${
+                      className={`p-2.5 rounded-lg border text-[11px] space-y-1 ${
                         flaw.severity === 'critical'
-                          ? 'bg-red-500/10 border-red-500/30 text-red-200'
+                          ? 'bg-rose-500/[0.08] border-rose-500/30 text-rose-100'
                           : flaw.severity === 'warning'
-                          ? 'bg-amber-500/10 border-amber-500/30 text-amber-200'
-                          : 'bg-neutral-900 border-neutral-700 text-neutral-300'
+                          ? 'bg-amber-500/[0.08] border-amber-500/30 text-amber-100'
+                          : 'bg-black/40 border-neutral-700/80 text-neutral-200'
                       }`}
                     >
-                      <div className="font-semibold">{flaw.title}</div>
-                      {flaw.reason && <div className="opacity-90 mt-0.5">{flaw.reason}</div>}
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-semibold leading-snug">{flaw.title}</span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded border text-[9px] font-mono uppercase shrink-0 ${
+                            CATEGORY_STYLE[flaw.category] || CATEGORY_STYLE.architecture
+                          }`}
+                        >
+                          {flaw.category || flaw.severity}
+                        </span>
+                      </div>
+                      {flaw.reason && <div className="text-[11px] opacity-85 leading-relaxed">{flaw.reason}</div>}
                       {flaw.fix && (
-                        <div className="mt-1 text-[10px] text-emerald-300">
-                          Fix: {flaw.fix}
-                        </div>
+                        <div className="text-[10px] text-emerald-300/95">Fix: {flaw.fix}</div>
                       )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 select-none">
+                        <div className="flex flex-wrap gap-1">
+                          {Array.isArray(flaw.affectedNodeIds) &&
+                            flaw.affectedNodeIds.map((nid) => (
+                              <button
+                                key={nid}
+                                type="button"
+                                onClick={() => onFocusNode?.(nid)}
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/50 hover:bg-black/80 border border-white/15 text-[10px] font-mono text-sky-300 cursor-pointer"
+                                title="Zoom to component on canvas"
+                              >
+                                <Crosshair className="h-2.5 w-2.5" />
+                                <span>{nodeLabelMap.get(nid) || nid}</span>
+                              </button>
+                            ))}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => askQuestion(`Fix only this flaw on my canvas: "${flaw.title}". Recommended fix: ${flaw.fix}`, 'audit')}
+                          disabled={loading}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-medium text-white transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          <Wrench className="h-2.5 w-2.5" />
+                          <span>Fix this</span>
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
               )}
 
-              {/* Apply Generated / Fixed Architecture Button */}
+              {/* Engineering Trade-offs Accordion */}
+              <TradeoffsAccordion tradeoffs={msg.tradeoffs} />
+
+              {/* Diff Preview & Apply Architecture Button */}
               {Array.isArray(msg.nodes) && msg.nodes.length > 0 && (
-                <div className="mt-2.5 pt-2 border-t border-neutral-800 flex items-center justify-between gap-2 select-none">
-                  <button
-                    type="button"
-                    onClick={() => handleApplyToCanvas(idx, msg.nodes, msg.edges || [])}
-                    className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                      appliedMsgIdx === idx
-                        ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300'
-                        : 'bg-emerald-500 hover:bg-emerald-400 text-neutral-950'
-                    }`}
-                  >
-                    {appliedMsgIdx === idx ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" />
-                        <span>Applied to Canvas</span>
-                      </>
-                    ) : (
-                      <>
-                        <Wand2 className="h-3.5 w-3.5" />
-                        <span>Apply to Canvas ({msg.nodes.length} nodes)</span>
-                      </>
+                <div className="mt-2.5 pt-2.5 border-t border-white/[0.08] space-y-2 select-none">
+                  {msg.diff && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                      {msg.diff.added > 0 && (
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                          +{msg.diff.added} added
+                        </span>
+                      )}
+                      {msg.diff.modified > 0 && (
+                        <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25">
+                          ~{msg.diff.modified} updated
+                        </span>
+                      )}
+                      {msg.diff.removed > 0 && (
+                        <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/25">
+                          -{msg.diff.removed} removed
+                        </span>
+                      )}
+                      {msg.diff.edgeDelta !== 0 && (
+                        <span className="px-1.5 py-0.5 rounded bg-white/[0.06] text-neutral-300 border border-white/10">
+                          {msg.diff.edgeDelta > 0 ? `+${msg.diff.edgeDelta}` : msg.diff.edgeDelta} edges
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleApplyToCanvas(idx, msg.nodes, msg.edges || [], msg.actionType)}
+                      className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        appliedMsgIdx === idx
+                          ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300'
+                          : 'bg-white hover:bg-neutral-200 text-neutral-950'
+                      }`}
+                    >
+                      {appliedMsgIdx === idx ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" />
+                          <span>Applied to Canvas</span>
+                        </>
+                      ) : (
+                        <>
+                          <Wand2 className="h-3.5 w-3.5" />
+                          <span>
+                            {msg.actionType === 'patch_nodes'
+                              ? `Apply Patch (${msg.nodes.length} nodes)`
+                              : msg.actionType === 'apply_fix'
+                              ? `Apply Fixes (${msg.nodes.length} nodes)`
+                              : `Replace Canvas (${msg.nodes.length} nodes)`}
+                          </span>
+                        </>
+                      )}
+                    </button>
+
+                    {appliedMsgIdx === idx && canUndoAi && onUndoAiApply && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onUndoAiApply();
+                          setAppliedMsgIdx(null);
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs text-neutral-200 flex items-center gap-1 cursor-pointer"
+                      >
+                        <Undo2 className="h-3.5 w-3.5" />
+                        <span>Undo</span>
+                      </button>
                     )}
-                  </button>
+                  </div>
                 </div>
               )}
             </div>
 
+            {/* Dynamic Follow-Up Chips */}
             {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && (
               <div className="flex flex-wrap items-center gap-1.5 mt-1.5 select-none">
                 {Array.isArray(msg.flawsFound) && msg.flawsFound.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => askQuestion('Fix all these flaws on my canvas now')}
-                    className="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-[10px] text-emerald-300 border border-emerald-500/30 cursor-pointer"
+                    onClick={() => askQuestion('Fix all the critical and warning flaws on my canvas now', 'audit')}
+                    className="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-[10px] font-medium text-emerald-300 border border-emerald-500/30 cursor-pointer"
                   >
-                    Fix these flaws
+                    Fix all flaws
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => askQuestion('Explain that even simpler with an everyday analogy')}
-                  className="px-2 py-0.5 rounded bg-neutral-800/70 hover:bg-neutral-700 text-[10px] text-neutral-300 border border-neutral-700/60 cursor-pointer"
-                >
-                  Explain simpler
-                </button>
-                <button
-                  type="button"
-                  onClick={() => askQuestion('Give me a real-world example of this')}
-                  className="px-2 py-0.5 rounded bg-neutral-800/70 hover:bg-neutral-700 text-[10px] text-neutral-300 border border-neutral-700/60 cursor-pointer"
-                >
-                  Give example
-                </button>
+                {(Array.isArray(msg.followUps) && msg.followUps.length > 0
+                  ? msg.followUps
+                  : ['Explain simpler with an analogy', 'Estimate cost at 10x traffic']
+                ).map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => askQuestion(chip)}
+                    className="px-2 py-0.5 rounded bg-neutral-900 hover:bg-neutral-800 text-[10px] text-neutral-300 hover:text-white border border-neutral-800 cursor-pointer text-left"
+                  >
+                    {chip}
+                  </button>
+                ))}
               </div>
             )}
           </div>
         ))}
 
         {loading && (
-          <div className="flex items-center gap-2 text-xs text-neutral-400 bg-[#1b1b1e] border border-neutral-800 rounded-xl px-3 py-2.5 w-fit">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" />
-            <span>Designing & thinking...</span>
+          <div className="flex items-center gap-2 text-xs text-neutral-300 bg-[#191b20] border border-white/[0.08] rounded-xl px-3 py-2.5 w-fit select-none">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
+            <span>{(THINKING_STEPS[mode] || THINKING_STEPS.architect)[thinkingIdx]}</span>
           </div>
         )}
 
         {error && (
           <div className="p-2.5 rounded-lg border border-red-500/30 bg-red-500/10 text-red-300 text-[11px] flex items-start gap-2">
-            <HelpCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
       </div>
 
-      {/* Input Form */}
+      {/* Auto-Grow Prompt Input */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           askQuestion(input);
         }}
-        className="p-2.5 border-t border-neutral-800 bg-[#121212] flex items-center gap-2 shrink-0"
+        className="p-2.5 border-t border-neutral-800 bg-[#101114] flex items-end gap-2 shrink-0"
       >
-        <input
-          type="text"
+        <textarea
+          ref={inputRef}
+          rows={1}
           value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask a doubt, review flaws, or design a system..."
+          onChange={handleInputChange}
+          onKeyDown={handleKeyDown}
+          placeholder={activeModeMeta.placeholder}
           disabled={loading}
-          className="flex-1 bg-[#1c1c1c] text-white border border-neutral-800 rounded-lg px-3 py-2 text-xs placeholder:text-neutral-500 focus:outline-none focus:border-emerald-500/50"
+          className="flex-1 resize-none bg-[#191b20] text-white border border-white/10 rounded-xl px-3 py-2 text-xs placeholder:text-neutral-500 focus:outline-none focus:border-sky-300/60 max-h-28 leading-relaxed"
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          title="Send to AI Teacher"
-          className="h-8 w-8 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:bg-neutral-800 disabled:text-neutral-500 text-neutral-950 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          title="Send (Enter)"
+          className="h-8 w-8 rounded-xl bg-white hover:bg-neutral-200 disabled:bg-neutral-800 disabled:text-neutral-500 text-neutral-950 flex items-center justify-center transition-colors cursor-pointer shrink-0"
         >
           <Send className="h-3.5 w-3.5" />
         </button>

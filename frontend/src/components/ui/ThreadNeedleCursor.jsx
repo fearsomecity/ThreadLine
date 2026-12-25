@@ -175,9 +175,9 @@ export function ThreadNeedleCursor() {
       <svg className="h-full w-full">
         <defs>
           <linearGradient id="tl-thread-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0.95" />
-            <stop offset="60%" stopColor="#cbd5e1" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.1" />
+            <stop offset="0%" stopColor="#ef4444" stopOpacity="0.95" />
+            <stop offset="55%" stopColor="#e11d48" stopOpacity="0.75" />
+            <stop offset="100%" stopColor="#991b1b" stopOpacity="0.15" />
           </linearGradient>
         </defs>
         <path
@@ -223,7 +223,7 @@ export function ThreadNeedleCursor() {
             ry="0.85"
             transform="rotate(42 15.1 16.0)"
             fill="#0d0d0d"
-            stroke="#7dd3fc"
+            stroke="#ef4444"
             strokeWidth="0.45"
           />
         </svg>

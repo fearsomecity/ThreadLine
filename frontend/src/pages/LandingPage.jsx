@@ -4,7 +4,6 @@ import {
   ShieldCheck,
   Share2,
   ArrowRight,
-  Github,
   Linkedin,
   Mail,
   Bot,
@@ -234,15 +233,6 @@ export function LandingPage({
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <a
-              href="https://github.com/fearsomecity"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-3.5 py-2 rounded-lg border border-neutral-800 hover:border-neutral-600 hover:bg-white/5 text-neutral-300 hover:text-white text-xs font-medium transition-all duration-200"
-            >
-              <Github style={{ width: '14px', height: '14px' }} />
-              GitHub
-            </a>
             <a
               href="https://linkedin.com/in/aditya-sharma097"
               target="_blank"
