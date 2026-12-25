@@ -31,8 +31,9 @@
     margin: 0;
     background-color: var(--tl-canvas);
     color: var(--tl-text);
-    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-    letter-spacing: -0.01em;
+    font-family: "Inter", "Geist", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    letter-spacing: -0.014em;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -40,8 +41,8 @@
   h1,
   h2,
   h3 {
-    font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: "Geist", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.03em;
   }
 
   button,

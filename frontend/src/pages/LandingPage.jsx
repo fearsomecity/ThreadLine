@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Github,
   Linkedin,
-  Globe,
   Mail,
   Bot,
 } from 'lucide-react';
@@ -252,15 +251,6 @@ export function LandingPage({
             >
               <Linkedin style={{ width: '14px', height: '14px', color: '#0a66c2' }} />
               LinkedIn
-            </a>
-            <a
-              href="https://port-adi.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-3.5 py-2 rounded-lg border border-neutral-800 hover:border-indigo-700/50 hover:bg-indigo-500/5 text-neutral-300 hover:text-white text-xs font-medium transition-all duration-200"
-            >
-              <Globe style={{ width: '14px', height: '14px', color: '#818cf8' }} />
-              Portfolio
             </a>
             <a
               href="mailto:sharma.adi1217@gmail.com"

@@ -39,19 +39,21 @@ export default {
       },
       fontFamily: {
         display: [
-          '"Space Grotesk"',
-          '"Plus Jakarta Sans"',
+          '"Geist"',
+          '"Inter"',
           'system-ui',
           'sans-serif',
         ],
         sans: [
-          '"Plus Jakarta Sans"',
+          '"Inter"',
+          '"Geist"',
           '-apple-system',
           'BlinkMacSystemFont',
           'system-ui',
           'sans-serif',
         ],
         mono: [
+          '"Geist Mono"',
           '"JetBrains Mono"',
           'ui-monospace',
           'SFMono-Regular',
