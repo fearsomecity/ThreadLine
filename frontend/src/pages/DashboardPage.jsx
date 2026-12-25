@@ -86,7 +86,7 @@ export function DashboardPage({
   );
 
   return (
-    <div className="relative w-full min-h-screen bg-[#0c0c0e] text-neutral-200 flex-1 flex flex-col overflow-y-auto selection:bg-neutral-800 selection:text-white font-sans">
+    <div className="relative w-full min-h-full bg-[#0c0c0e] text-neutral-200 flex-1 flex flex-col overflow-y-auto selection:bg-neutral-800 selection:text-white font-sans">
       
       {/* Subtle Ambient Radial Glow */}
       <div className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-gradient-to-b from-white/[0.03] to-transparent blur-3xl" />
@@ -124,8 +124,8 @@ export function DashboardPage({
         {/* =========================================================================
             MINIMAL STATS STRIP: Quiet & Informative
             ========================================================================= */}
-        <div className="grid grid-cols-3 divide-x divide-white/[0.06] py-5 border-b border-white/[0.07] my-1 font-sans">
-          <div className="px-2 sm:px-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06] py-4 sm:py-5 border-b border-white/[0.07] my-1 font-sans">
+          <div className="py-3 sm:py-0 px-1 sm:px-4">
             <div className="text-[11px] text-neutral-400 font-medium">Active Designs</div>
             <div className="text-xl sm:text-2xl font-semibold text-white mt-1">
               {projects.length}
@@ -135,7 +135,7 @@ export function DashboardPage({
             </div>
           </div>
 
-          <div className="px-3 sm:px-6">
+          <div className="py-3 sm:py-0 px-1 sm:px-6">
             <div className="text-[11px] text-neutral-400 font-medium">Reliability</div>
             <div className="text-xl sm:text-2xl font-semibold text-white mt-1 flex items-center gap-2">
               <span>{healthyCount}</span>
@@ -150,7 +150,7 @@ export function DashboardPage({
             </div>
           </div>
 
-          <div className="px-3 sm:px-6">
+          <div className="py-3 sm:py-0 px-1 sm:px-6">
             <div className="text-[11px] text-neutral-400 font-medium">Resilience Alerts</div>
             <div className={`text-xl sm:text-2xl font-semibold mt-1 ${criticalCount > 0 ? 'text-amber-400' : 'text-white'}`}>
               {criticalCount}
@@ -179,7 +179,7 @@ export function DashboardPage({
           </div>
 
           {/* Glass Filter Dock */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#131317]/80 backdrop-blur-xl border border-white/10 shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#131317]/80 backdrop-blur-xl border border-white/10 shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs w-full sm:w-auto overflow-x-auto justify-between sm:justify-start">
             <button
               onClick={() => setStatusFilter('all')}
               aria-pressed={statusFilter === 'all'}

@@ -34,9 +34,9 @@ export function TopToolbar({
   const totalIssues = issuesCount.critical + issuesCount.warning + issuesCount.info;
 
   return (
-    <div className="h-11 border-b border-neutral-800 bg-[#121212] px-3.5 flex items-center justify-between select-none z-30 shrink-0">
+    <div className="h-11 border-b border-neutral-800 bg-[#121212] px-2 sm:px-3.5 flex items-center justify-between gap-2 select-none z-30 shrink-0">
       {/* Left: Project title & Back */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
         <button
           onClick={onBackToDashboard}
           title="Back to Projects"
@@ -55,7 +55,7 @@ export function TopToolbar({
             value={projectName}
             onChange={(e) => setProjectName(e.target.value)}
             placeholder="Architecture Title..."
-            className="bg-transparent text-white font-medium text-xs hover:bg-white/5 focus:bg-white/10 px-2 py-1 rounded-md border border-transparent hover:border-neutral-700 focus:border-neutral-600 focus:outline-none transition-colors w-28 sm:w-48"
+            className="bg-transparent text-white font-medium text-xs hover:bg-white/5 focus:bg-white/10 px-2 py-1 rounded-md border border-transparent hover:border-neutral-700 focus:border-neutral-600 focus:outline-none transition-colors min-w-0 w-24 sm:w-44"
           />
 
           {/* Autosave Status / Cloud Save Button */}
@@ -99,8 +99,8 @@ export function TopToolbar({
       </div>
 
 
-      {/* Middle: Canvas Controls — hidden on very small screens */}
-      <div className="hidden xs:flex sm:flex items-center gap-0.5 bg-neutral-900/90 border border-neutral-800 rounded-md p-0.5 shadow-inner">
+      {/* Middle: Canvas Controls — hidden on phones */}
+      <div className="hidden sm:flex items-center gap-0.5 bg-neutral-900/90 border border-neutral-800 rounded-md p-0.5 shadow-inner shrink-0">
         <button
           onClick={onUndo}
           disabled={!canUndo}

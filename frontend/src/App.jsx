@@ -369,7 +369,7 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#0d0d0d] text-neutral-100 flex flex-col font-sans selection:bg-neutral-700 selection:text-white">
+    <div className="h-[100dvh] w-screen overflow-hidden bg-[#0d0d0d] text-neutral-100 flex flex-col font-sans selection:bg-neutral-700 selection:text-white">
       <ThreadNeedleCursor />
       {/* Universal Floating Glass Navbar */}
       {currentRoute !== 'editor' && (

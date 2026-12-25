@@ -42,7 +42,7 @@ export function RightInspector({
 
   if (!selectedNode) {
     return (
-      <aside className="h-full w-72 border-l border-neutral-800 bg-[#141414] flex flex-col items-center justify-center p-5 text-center select-none z-20 shrink-0 overflow-hidden">
+      <aside className="h-full w-full max-w-[320px] sm:w-72 border-l border-neutral-800 bg-[#141414] flex flex-col items-center justify-center p-5 text-center select-none z-20 shrink-0 overflow-hidden">
         <div className="h-9 w-9 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-neutral-400 mb-2">
           <Sliders className="h-4 w-4" />
         </div>
@@ -79,7 +79,7 @@ export function RightInspector({
   const canRateLimit = RATE_LIMIT_TYPES.has(nodeType);
 
   return (
-    <aside className="h-full w-72 border-l border-neutral-800 bg-[#141414] flex flex-col z-20 select-none shrink-0 overflow-hidden">
+    <aside className="h-full w-full max-w-[320px] sm:w-72 border-l border-neutral-800 bg-[#141414] flex flex-col z-20 select-none shrink-0 overflow-hidden">
       {/* Inspector Header */}
       <div className="h-10 border-b border-neutral-800 px-3.5 flex items-center justify-between">
         <div className="flex items-center gap-2">

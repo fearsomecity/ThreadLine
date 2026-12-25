@@ -39,7 +39,7 @@ export function BottomAnalysisPanel({
   return (
     <div
       className={`w-full border-t border-neutral-800 bg-[#141414] transition-all duration-200 flex flex-col z-30 select-none shrink-0 overflow-hidden ${
-        isOpen ? 'h-56' : 'h-9'
+        isOpen ? 'h-64 sm:h-56' : 'h-9'
       }`}
     >
       {/* Header bar / Toggle */}
@@ -55,7 +55,7 @@ export function BottomAnalysisPanel({
             </span>
           </div>
 
-          <div className="flex items-center gap-3 pl-3 border-l border-neutral-800 text-xs font-normal">
+          <div className="hidden sm:flex items-center gap-3 pl-3 border-l border-neutral-800 text-xs font-normal">
             <span className={`flex items-center gap-1.5 ${criticalCount > 0 ? 'text-red-400 font-medium' : 'text-neutral-500'}`}>
               {criticalCount} critical
             </span>
@@ -93,12 +93,12 @@ export function BottomAnalysisPanel({
       </div>
 
       {isOpen && (
-        <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 flex flex-col sm:flex-row overflow-hidden">
           {/* Severity filter tabs */}
-          <div className="w-40 border-r border-neutral-800 p-2 space-y-1 bg-[#121212]">
+          <div className="flex flex-row sm:flex-col overflow-x-auto sm:overflow-x-visible gap-1 sm:gap-0 sm:w-40 border-b sm:border-b-0 sm:border-r border-neutral-800 p-1.5 sm:p-2 sm:space-y-1 bg-[#121212] shrink-0">
             <button
               onClick={() => setFilterSeverity('all')}
-              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap sm:w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 filterSeverity === 'all'
                   ? 'bg-neutral-800 text-white'
                   : 'text-neutral-400 hover:text-white hover:bg-neutral-800/50'
@@ -110,7 +110,7 @@ export function BottomAnalysisPanel({
 
             <button
               onClick={() => setFilterSeverity('critical')}
-              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap sm:w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 filterSeverity === 'critical'
                   ? 'bg-red-500/20 text-red-300'
                   : 'text-neutral-400 hover:text-red-300 hover:bg-neutral-800/50'
@@ -122,7 +122,7 @@ export function BottomAnalysisPanel({
 
             <button
               onClick={() => setFilterSeverity('warning')}
-              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap sm:w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 filterSeverity === 'warning'
                   ? 'bg-amber-500/20 text-amber-300'
                   : 'text-neutral-400 hover:text-amber-300 hover:bg-neutral-800/50'
@@ -134,7 +134,7 @@ export function BottomAnalysisPanel({
 
             <button
               onClick={() => setFilterSeverity('info')}
-              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap sm:w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 filterSeverity === 'info'
                   ? 'bg-neutral-800 text-white'
                   : 'text-neutral-400 hover:text-white hover:bg-neutral-800/50'

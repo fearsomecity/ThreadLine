@@ -105,8 +105,10 @@ export function LeftPalette({ onAddComponent, isCollapsed, onToggleCollapse }) {
 
   return (
     <aside
-      className={`h-full border-r border-neutral-800 bg-[#141414] flex flex-col transition-all duration-200 z-20 select-none shrink-0 overflow-hidden ${
-        isCollapsed ? 'w-12' : 'w-60'
+      className={`h-full border-r border-neutral-800 bg-[#141414] flex flex-col transition-all duration-200 select-none shrink-0 overflow-hidden ${
+        isCollapsed
+          ? 'w-11 sm:w-12 z-20'
+          : 'absolute inset-y-0 left-0 z-40 w-64 shadow-2xl md:relative md:w-60 md:z-20 md:shadow-none'
       }`}
     >
       {/* Palette Header */}
