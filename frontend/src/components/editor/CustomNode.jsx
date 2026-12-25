@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { Handle, Position } from '@xyflow/react';
+import { ComponentLogo } from '../icons/ComponentLogos';
 import {
   Database,
   Cpu,
@@ -1164,7 +1165,6 @@ export const CustomNode = memo(({ data, selected }) => {
   const hasWarning = data.hasWarning;
   const isVertical = data.orientation === 'vertical';
   const theme = COMPONENT_THEMES[type] || COMPONENT_THEMES.microservice;
-  const IconComponent = NODE_ICONS[type] || Cpu;
 
   // 1. DATABASE CYLINDER DESIGN
   if (type === 'database') {
@@ -1187,8 +1187,7 @@ export const CustomNode = memo(({ data, selected }) => {
           } flex items-center justify-center relative z-10`}
         >
           <div className="flex items-center gap-1.5">
-            <Database className={`h-3 w-3 ${theme.iconColor}`} />
-            <span className={`text-[11px] font-medium ${theme.accentText}`}>
+            <span className={`text-[10px] font-semibold uppercase tracking-wider ${theme.accentText}`}>
               Database
             </span>
             {hasWarning && <AlertCircle className="h-3 w-3 text-red-400" />}
@@ -1197,7 +1196,7 @@ export const CustomNode = memo(({ data, selected }) => {
 
         {/* Cylinder Body */}
         <div
-          className={`-mt-2 pt-3 pb-2 px-3 rounded-b-lg border border-t-0 ${theme.bg} ${
+          className={`-mt-2 pt-3 pb-2.5 px-3 rounded-b-xl border border-t-0 ${theme.bg} ${
             selected
               ? theme.selectedBorder
               : hasWarning
@@ -1205,13 +1204,23 @@ export const CustomNode = memo(({ data, selected }) => {
               : theme.border
           }`}
         >
-          <div className="font-medium text-xs text-white truncate text-center pt-1" title={label}>
-            {label}
+          <div className="flex flex-col items-center text-center gap-1.5 pt-1">
+            <div className={`h-10 w-10 rounded-xl bg-black/45 border ${theme.subtleBorder} flex items-center justify-center shadow-inner`}>
+              <ComponentLogo
+                type={type}
+                technology={data.technology}
+                label={label}
+                className={`h-6 w-6 ${theme.iconColor}`}
+              />
+            </div>
+            <div className="font-semibold text-xs text-white truncate w-full" title={label}>
+              {label}
+            </div>
           </div>
 
-          <div className={`flex ${isVertical ? 'flex-col items-center gap-0.5' : 'items-center justify-between'} text-[11px] text-neutral-400 mt-2 pt-1.5 border-t ${theme.subtleBorder}`}>
+          <div className={`flex ${isVertical ? 'flex-col items-center gap-0.5' : 'items-center justify-between'} text-[10px] text-neutral-400 mt-2 pt-1.5 border-t ${theme.subtleBorder}`}>
             <span className="truncate">{data.technology || 'PostgreSQL'}</span>
-            <span className="text-neutral-400">
+            <span className="text-neutral-300 font-medium">
               {instances} {instances > 1 ? 'nodes' : 'node'}
             </span>
           </div>
@@ -1231,7 +1240,7 @@ export const CustomNode = memo(({ data, selected }) => {
         <NodeHandles selected={selected} />
 
         <div
-          className={`rounded-lg border ${theme.bg} ${isVertical ? 'p-2.5' : 'p-3'} ${
+          className={`rounded-xl border ${theme.bg} ${isVertical ? 'p-2.5' : 'p-3'} ${
             selected
               ? theme.selectedBorder
               : hasWarning
@@ -1239,20 +1248,40 @@ export const CustomNode = memo(({ data, selected }) => {
               : theme.border
           }`}
         >
-          <div className="flex items-center justify-between mb-1.5">
-            <div className={`flex items-center gap-1.5 ${theme.accentText}`}>
-              <IconComponent className={`h-3.5 w-3.5 ${theme.iconColor}`} />
-              <span className="text-xs font-medium">{theme.name}</span>
-            </div>
+          <div className="flex items-center justify-between mb-2">
+            <span className={`text-[10px] font-semibold uppercase tracking-wider ${theme.accentText}`}>
+              {theme.name}
+            </span>
             {hasWarning ? (
               <AlertCircle className="h-3 w-3 text-red-400" />
             ) : (
-              <span className="text-[11px] text-neutral-400">{instances}p</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/40 border border-white/10 text-neutral-300 font-mono">
+                {instances}p
+              </span>
             )}
           </div>
 
+          <div className="flex items-center gap-2.5 mb-2">
+            <div className={`h-9 w-9 shrink-0 rounded-xl bg-black/45 border ${theme.subtleBorder} flex items-center justify-center shadow-inner`}>
+              <ComponentLogo
+                type={type}
+                technology={data.technology}
+                label={label}
+                className={`h-5 w-5 ${theme.iconColor}`}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold text-xs text-white truncate" title={label}>
+                {label}
+              </div>
+              <div className="text-[10px] text-neutral-400 truncate">
+                {data.technology || (type === 'streaming' ? 'Kafka' : 'RabbitMQ')}
+              </div>
+            </div>
+          </div>
+
           {/* FIFO/Stream slots indicator */}
-          <div className="flex items-center gap-1 my-1.5 py-1 px-2 rounded bg-black/40 border border-white/5">
+          <div className="flex items-center gap-1 py-1 px-2 rounded-md bg-black/40 border border-white/5">
             <div className={`h-1.5 w-2 rounded-sm ${theme.dot}`} />
             <div className={`h-1.5 w-2 rounded-sm ${theme.dot} opacity-60`} />
             <div className={`h-1.5 w-2 rounded-sm ${theme.dot} opacity-30`} />
@@ -1260,21 +1289,12 @@ export const CustomNode = memo(({ data, selected }) => {
               {type === 'streaming' ? 'STREAM' : 'FIFO'}
             </div>
           </div>
-
-          <div className="font-medium text-xs text-white truncate text-center" title={label}>
-            {label}
-          </div>
-
-          <div className={`flex ${isVertical ? 'flex-col items-center gap-0.5' : 'items-center justify-between'} text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t ${theme.subtleBorder}`}>
-            <span className="truncate">{data.technology || (type === 'streaming' ? 'Kafka' : 'RabbitMQ')}</span>
-            <span>{instances}x</span>
-          </div>
         </div>
       </div>
     );
   }
 
-  // 3. UNIFIED ARCHITECTURAL COMPONENT DESIGN (Edge, Compute, Storage, AI, Security)
+  // 3. LOGO-CENTERED ARCHITECTURAL COMPONENT DESIGN (Edge, Compute, Storage, AI, Security, DevOps)
   return (
     <div
       className={`group relative ${isVertical ? 'w-32' : 'w-44'} select-none transition-all duration-150 ${
@@ -1284,7 +1304,7 @@ export const CustomNode = memo(({ data, selected }) => {
       <NodeHandles selected={selected} />
 
       <div
-        className={`rounded-lg border ${theme.bg} ${isVertical ? 'p-2.5' : 'p-3'} ${
+        className={`rounded-xl border ${theme.bg} ${isVertical ? 'p-2.5' : 'p-3'} ${
           selected
             ? theme.selectedBorder
             : hasWarning
@@ -1292,30 +1312,48 @@ export const CustomNode = memo(({ data, selected }) => {
             : theme.border
         }`}
       >
-        {/* Component Header with Icon and Category */}
-        <div className="flex items-center justify-between mb-1.5">
-          <div className={`flex items-center gap-1.5 ${theme.accentText}`}>
-            <IconComponent className={`h-3.5 w-3.5 ${theme.iconColor}`} />
-            <span className="text-xs font-medium">{theme.name}</span>
-          </div>
+        {/* Top Row: Category Pill + Status / Instance Count */}
+        <div className="flex items-center justify-between gap-1 mb-2">
+          <span className={`text-[10px] font-semibold uppercase tracking-wider truncate ${theme.accentText}`}>
+            {theme.name}
+          </span>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 shrink-0">
             {hasWarning && <AlertCircle className="h-3 w-3 text-red-400" title="Reliability Warning" />}
             {data.rateLimited && (
               <Shield className="h-3 w-3 text-purple-300" title="Rate Limited" />
             )}
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-black/40 border border-white/10 text-neutral-300 font-mono">
+              {type === 'client' ? `${instances}` : `${instances}x`}
+            </span>
           </div>
         </div>
 
-        {/* Component Label */}
-        <div className={`font-medium text-xs text-white truncate text-center ${isVertical ? 'py-1.5' : 'py-1'}`} title={label}>
-          {label}
+        {/* Prominent Logo Emblem + Component Title */}
+        <div className="flex flex-col items-center text-center gap-1.5 py-0.5">
+          <div
+            className={`${
+              isVertical ? 'h-10 w-10' : 'h-11 w-11'
+            } rounded-xl bg-black/45 border ${theme.subtleBorder} flex items-center justify-center shadow-inner transition-transform duration-150 group-hover:scale-105`}
+          >
+            <ComponentLogo
+              type={type}
+              technology={data.technology}
+              label={label}
+              className={`${isVertical ? 'h-6 w-6' : 'h-7 w-7'} ${theme.iconColor}`}
+            />
+          </div>
+
+          <div className="font-semibold text-xs text-white truncate w-full pt-0.5" title={label}>
+            {label}
+          </div>
         </div>
 
-        {/* Component Footer with Technology & Specs */}
-        <div className={`flex ${isVertical ? 'flex-col items-center gap-0.5' : 'items-center justify-between'} text-[11px] text-neutral-400 mt-1.5 pt-1.5 border-t ${theme.subtleBorder}`}>
-          <span className="truncate">{data.technology || 'Standard'}</span>
-          <span>{type === 'client' ? `${instances}` : `${instances}x`}</span>
+        {/* Technology Footer */}
+        <div className={`mt-2 pt-1.5 border-t ${theme.subtleBorder} text-center`}>
+          <span className="block text-[10px] text-neutral-400 truncate">
+            {data.technology || 'Standard'}
+          </span>
         </div>
       </div>
     </div>

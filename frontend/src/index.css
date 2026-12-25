@@ -31,10 +31,17 @@
     margin: 0;
     background-color: var(--tl-canvas);
     color: var(--tl-text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", system-ui, sans-serif;
-    letter-spacing: -0.012em;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+    letter-spacing: -0.025em;
   }
 
   button,
@@ -263,6 +270,66 @@
   .animated-edge {
     animation: none;
   }
+}
+
+@keyframes tl-flow-dash {
+  to {
+    stroke-dashoffset: -17.6;
+  }
+}
+
+.tl-flow-edge {
+  animation: tl-flow-dash 1.2s linear infinite;
+}
+
+/* 5. Threadline Needle & Thread Cursor (Fine-pointer desktop only) */
+html.tl-needle-cursor,
+html.tl-needle-cursor * {
+  cursor: none !important;
+}
+
+html.tl-needle-cursor input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.tl-needle-cursor textarea,
+html.tl-needle-cursor [contenteditable="true"] {
+  cursor: text !important;
+}
+
+.tl-needle-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  margin-left: -1px;
+  margin-top: -1px;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.15s ease;
+}
+
+.tl-needle-wrap svg {
+  display: block;
+  transform-origin: 1px 1px;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), filter 0.16s ease;
+}
+
+.tl-needle-wrap[data-mode="pointer"] svg {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.55));
+}
+
+.tl-needle-wrap[data-pressed="true"] svg {
+  transform: translate(-1px, 1px) scale(0.9) rotate(-6deg);
+}
+
+.tl-thread-path {
+  opacity: 0;
+  transition: opacity 0.15s ease, stroke-width 0.16s ease, filter 0.16s ease;
+}
+
+.tl-thread-path[data-mode="pointer"] {
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px rgba(125, 211, 252, 0.45));
 }
 
 

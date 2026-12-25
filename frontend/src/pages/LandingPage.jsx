@@ -7,11 +7,28 @@ import {
   Github,
   Linkedin,
   Globe,
-  ExternalLink,
   Mail,
+  Bot,
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { PixelHeroHeading } from '../components/ui/PixelHeroHeading';
+import { HeroArchitecturePreview } from '../components/landing/HeroArchitecturePreview';
+import { ComponentLogo } from '../components/icons/ComponentLogos';
+
+const ECOSYSTEM_STACK = [
+  { type: 'k8s', tech: 'Kubernetes', label: 'Kubernetes' },
+  { type: 'database', tech: 'PostgreSQL 16', label: 'PostgreSQL' },
+  { type: 'cache', tech: 'Redis 7', label: 'Redis' },
+  { type: 'streaming', tech: 'Apache Kafka', label: 'Kafka' },
+  { type: 'cdn', tech: 'Cloudflare', label: 'Cloudflare' },
+  { type: 'registry', tech: 'Docker', label: 'Docker' },
+  { type: 'nosql', tech: 'MongoDB', label: 'MongoDB' },
+  { type: 'graphql', tech: 'GraphQL', label: 'GraphQL' },
+  { type: 'terraform', tech: 'Terraform', label: 'Terraform' },
+  { type: 'ai', tech: 'vLLM / OpenAI', label: 'LLM Inference' },
+  { type: 'vectordb', tech: 'Pinecone', label: 'Vector DB' },
+  { type: 'github', tech: 'GitHub', label: 'GitHub' },
+];
 
 export function LandingPage({
   user,
@@ -37,6 +54,8 @@ export function LandingPage({
   useEffect(() => () => {
     if (scrollFrameRef.current) window.cancelAnimationFrame(scrollFrameRef.current);
   }, []);
+
+  const primaryAction = user ? onLaunchEditor : onGoToRegister;
 
   return (
     <div
@@ -72,11 +91,11 @@ export function LandingPage({
       </div>
 
       {/* Hero Section */}
-      <section className="relative z-10 px-5 sm:px-6 pt-28 pb-16 sm:pt-32 md:pt-36 md:pb-24 max-w-4xl mx-auto text-center flex flex-col items-center w-full">
+      <section className="relative z-10 px-5 sm:px-6 pt-28 pb-14 sm:pt-32 md:pt-36 md:pb-18 max-w-6xl mx-auto text-center flex flex-col items-center w-full">
         {/* Interactive Pixel Hover Heading */}
         <PixelHeroHeading />
 
-        <p className="mt-5 text-sm md:text-base text-neutral-300 max-w-lg leading-relaxed drop-shadow-sm">
+        <p className="mt-5 text-sm md:text-base text-neutral-300 max-w-xl leading-relaxed drop-shadow-sm">
           Design microservices, databases, caches, and queues on an infinite canvas.
           Validate architectures against deterministic reliability rules and distributed system best practices.
         </p>
@@ -128,67 +147,93 @@ export function LandingPage({
           )}
         </div>
 
-        {/* Seamless Feature Indicators (No Box) */}
-        <div className="mt-10 pt-8 border-t border-white/5 w-full grid grid-cols-1 sm:grid-cols-3 gap-4 text-center max-w-2xl">
-          <div className="flex flex-col items-center">
-            <span className="text-xs font-semibold text-neutral-200 tracking-wide">Interactive Canvas</span>
-            <span className="text-[11px] text-neutral-400 mt-0.5">Drag-and-drop node graph</span>
+        {/* Interactive Architecture Preview */}
+        <HeroArchitecturePreview onTryAction={primaryAction} />
+      </section>
+
+      {/* Supported Primitives Grid */}
+      <section className="relative z-10 px-5 sm:px-6 py-12 border-t border-neutral-800/70 bg-[#0e0f12]/80 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 mb-5">
+            <h2 className="text-xs font-semibold text-neutral-200">
+              Built-in Infrastructure Primitives
+            </h2>
+            <span className="text-xs text-neutral-500">
+              Edge, Compute, Data, Messaging, AI &amp; DevOps
+            </span>
           </div>
-          <div className="flex flex-col items-center">
-            <span className="text-xs font-semibold text-neutral-200 tracking-wide">Deterministic Rules</span>
-            <span className="text-[11px] text-neutral-400 mt-0.5">Automated architecture audit</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <span className="text-xs font-semibold text-neutral-200 tracking-wide">Topology Sharing</span>
-            <span className="text-[11px] text-neutral-400 mt-0.5">Read-only team tokens</span>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+            {ECOSYSTEM_STACK.map((item) => (
+              <div
+                key={item.label}
+                className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-neutral-900/70 hover:bg-neutral-800/80 border border-neutral-800 hover:border-neutral-700 transition-colors"
+              >
+                <div className="h-7 w-7 rounded-lg bg-black/50 border border-white/10 flex items-center justify-center shrink-0">
+                  <ComponentLogo type={item.type} technology={item.tech} label={item.label} className="h-4 w-4" />
+                </div>
+                <span className="text-xs font-medium text-neutral-300 group-hover:text-white truncate">
+                  {item.label}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Bottom Section — Features + Developer Connect */}
-      <section className="relative z-10 px-6 pt-16 pb-10 border-t border-neutral-800/80 bg-[#121212]/75 backdrop-blur-xl mt-auto">
-        {/* Feature cards */}
-        <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
-          <div className="p-4 rounded-xl border border-neutral-800/90 bg-neutral-900/60 backdrop-blur-sm hover:border-neutral-700/80 transition-all duration-200">
-            <div className="p-2 rounded-md bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 w-fit mb-2.5">
+      {/* Core Capabilities */}
+      <section className="relative z-10 px-5 sm:px-6 py-14 border-t border-neutral-800/80 bg-[#121212]/80 backdrop-blur-xl">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-5 rounded-xl border border-neutral-800 bg-neutral-900/60 hover:border-neutral-700 transition-colors">
+            <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 w-fit mb-3">
               <Layers className="h-4 w-4" />
             </div>
-            <h3 className="text-xs font-medium text-white">System Design Canvas</h3>
-            <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-              Draggable primitives for API gateways, microservices, caches, and relational databases.
+            <h3 className="text-sm font-semibold text-white">Visual Topology Canvas</h3>
+            <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
+              Drag gateways, microservices, caches, queues, and databases onto an infinite canvas with cloud VPC &amp; subnet boundaries.
             </p>
           </div>
 
-          <div className="p-4 rounded-xl border border-neutral-800/90 bg-neutral-900/60 backdrop-blur-sm hover:border-neutral-700/80 transition-all duration-200">
-            <div className="p-2 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 w-fit mb-2.5">
+          <div className="p-5 rounded-xl border border-neutral-800 bg-neutral-900/60 hover:border-neutral-700 transition-colors">
+            <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 w-fit mb-3">
               <ShieldCheck className="h-4 w-4" />
             </div>
-            <h3 className="text-xs font-medium text-white">Deterministic Validation</h3>
-            <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-              Static analysis catching single points of failure, unshielded edges, and deep synchronous chains.
+            <h3 className="text-sm font-semibold text-white">Deterministic Rule Audit</h3>
+            <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
+              Static analysis catches single points of failure, missing edge rate limits, uncached DB hotspots, and deep synchronous chains.
             </p>
           </div>
 
-          <div className="p-4 rounded-xl border border-neutral-800/90 bg-neutral-900/60 backdrop-blur-sm hover:border-neutral-700/80 transition-all duration-200">
-            <div className="p-2 rounded-md bg-teal-500/10 text-teal-400 border border-teal-500/20 w-fit mb-2.5">
+          <div className="p-5 rounded-xl border border-neutral-800 bg-neutral-900/60 hover:border-neutral-700 transition-colors">
+            <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20 w-fit mb-3">
+              <Bot className="h-4 w-4" />
+            </div>
+            <h3 className="text-sm font-semibold text-white">AI System Teacher</h3>
+            <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
+              Generate starting architectures from plain requirements or ask for targeted reliability fixes right inside the editor.
+            </p>
+          </div>
+
+          <div className="p-5 rounded-xl border border-neutral-800 bg-neutral-900/60 hover:border-neutral-700 transition-colors">
+            <div className="p-2 rounded-lg bg-teal-500/10 text-teal-400 border border-teal-500/20 w-fit mb-3">
               <Share2 className="h-4 w-4" />
             </div>
-            <h3 className="text-xs font-medium text-white">Shareable Architecture</h3>
-            <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-              Share diagrams with team members and reviewers using secure read-only links and versioned schemas.
+            <h3 className="text-sm font-semibold text-white">Read-Only Share Links</h3>
+            <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
+              Share architecture diagrams with teammates and reviewers using read-only links without exposing edit access.
             </p>
           </div>
         </div>
+      </section>
 
-        {/* Developer connect strip */}
-        <div className="max-w-4xl mx-auto border-t border-neutral-800/60 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          {/* Left: name + tagline */}
+      {/* Developer Connect Footer */}
+      <footer className="relative z-10 px-6 py-8 border-t border-neutral-800/80 bg-[#0d0d0d]/95 mt-auto">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-center sm:text-left">
             <p className="text-sm font-semibold text-white">Aditya Sharma</p>
             <p className="text-xs text-neutral-500 mt-0.5">Want to connect?</p>
           </div>
 
-          {/* Right: links */}
           <div className="flex flex-wrap items-center justify-center gap-2">
             <a
               href="https://github.com/fearsomecity"
@@ -226,7 +271,7 @@ export function LandingPage({
             </a>
           </div>
         </div>
-      </section>
+      </footer>
     </div>
   );
 }

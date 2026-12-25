@@ -3,8 +3,10 @@ import { Navbar } from './components/layout/Navbar';
 import { Modal } from './components/ui/Modal';
 import { Button } from './components/ui/Button';
 import { ThreadlineLoader } from './components/ui/ThreadlineLoader';
+import { ThreadNeedleCursor } from './components/ui/ThreadNeedleCursor';
 import { Layers, Plus, Compass } from 'lucide-react';
 import { projectsApi } from './services/projectsApi';
+import { authApi } from './services/authApi';
 
 const lazyPage = (loader, exportName) => lazy(() => loader().then((module) => ({ default: module[exportName] })));
 const LandingPage = lazyPage(() => import('./pages/LandingPage'), 'LandingPage');
@@ -238,11 +240,10 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    authApi.logout();
     setUser(null);
     setProjects([]);
     setActiveProject(null);
-    localStorage.removeItem('threadline_token');
-    localStorage.removeItem('threadline_user');
     sessionStorage.removeItem('threadline_route');
     sessionStorage.removeItem('threadline_active_project');
     setCurrentRoute('landing');
@@ -357,6 +358,7 @@ export default function App() {
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-[#0d0d0d] text-neutral-100 flex flex-col font-sans selection:bg-neutral-700 selection:text-white">
+      <ThreadNeedleCursor />
       {/* Universal Floating Glass Navbar */}
       {currentRoute !== 'editor' && (
         <Navbar

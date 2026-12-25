@@ -20,6 +20,25 @@ const userSchema = new mongoose.Schema(
       default: null,
       select: false,
     },
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
+    failedLoginAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
+    lockUntil: {
+      type: Date,
+      default: null,
+      select: false,
+    },
     provider: {
       type: String,
       enum: ['email', 'google'],
@@ -46,6 +65,10 @@ userSchema.methods.toJSON = function () {
   user.id = user._id.toString();
   delete user.password;
   delete user.__v;
+  delete user.tokenVersion;
+  delete user.failedLoginAttempts;
+  delete user.lockUntil;
+  delete user.googleId;
   return user;
 };
 

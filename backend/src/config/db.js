@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 import { config } from './env.js';
 
+mongoose.set('sanitizeFilter', true);
+
 export async function connectDB() {
   if (!config.mongoUri) {
     console.error('[DB Error] MONGO_URI is required in production.');

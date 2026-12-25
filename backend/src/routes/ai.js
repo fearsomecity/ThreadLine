@@ -1,6 +1,7 @@
 import express from 'express';
 import { authenticateToken } from './auth.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
+import { config } from '../config/env.js';
 import { normalizeArchitectureGraph } from '../utils/validation.js';
 
 const router = express.Router();
@@ -135,10 +136,12 @@ router.post('/teach', authenticateToken, aiRateLimit, async (req, res) => {
 
     const apiKey = process.env.GEMINI_API_KEY?.trim();
     if (!apiKey) {
-      return res.status(400).json({
+      return res.status(503).json({
         success: false,
-        error: 'MissingApiKey',
-        message: 'GEMINI_API_KEY is not set in backend/.env. Add your Google AI Studio key and restart the backend.',
+        error: 'AiServiceUnavailable',
+        message: config.isProduction
+          ? 'AI Teacher is not configured for this environment.'
+          : 'GEMINI_API_KEY is not set in backend/.env. Add your Google AI Studio key and restart the backend.',
       });
     }
 
@@ -207,11 +210,14 @@ router.post('/teach', authenticateToken, aiRateLimit, async (req, res) => {
     const geminiData = await geminiRes.json();
 
     if (!geminiRes.ok) {
-      const msg = geminiData?.error?.message || 'Gemini API request failed';
-      return res.status(geminiRes.status).json({
+      const upstreamMsg = geminiData?.error?.message || 'Gemini API request failed';
+      console.error('[AI Teacher Upstream Error]:', geminiRes.status, upstreamMsg);
+      return res.status(geminiRes.status >= 500 ? 502 : 400).json({
         success: false,
         error: 'GeminiApiError',
-        message: msg,
+        message: config.isProduction
+          ? 'Unable to process AI request right now.'
+          : upstreamMsg,
       });
     }
 

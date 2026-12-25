@@ -210,7 +210,7 @@ export function Navbar({
                 className="h-9 w-9 sm:h-10 sm:w-10 transition-transform duration-200 group-hover:scale-105"
               />
               <div className="flex flex-col text-left">
-                <span className="font-semibold text-white text-base sm:text-lg tracking-tight group-hover:text-neutral-200 transition-colors leading-tight">
+                <span className="font-display font-semibold text-white text-base sm:text-lg tracking-tight group-hover:text-neutral-200 transition-colors leading-tight">
                   Threadline
                 </span>
                 <span className="hidden sm:block text-[10px] text-neutral-400 font-normal tracking-wide">

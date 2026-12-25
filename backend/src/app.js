@@ -1,12 +1,15 @@
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
+import mongoose from 'mongoose';
 import healthRouter from './routes/health.js';
 import authRouter from './routes/auth.js';
 import projectsRouter from './routes/projects.js';
 import aiRouter from './routes/ai.js';
 import { config } from './config/env.js';
-import { securityHeaders } from './middleware/security.js';
+import { sanitizeRequest, securityHeaders } from './middleware/security.js';
+
+mongoose.set('sanitizeFilter', true);
 
 const app = express();
 
@@ -25,8 +28,9 @@ app.use(cors({
   },
   credentials: true,
 }));
-app.use(express.json({ limit: '5mb' }));
-app.use(express.urlencoded({ extended: true, limit: '5mb' }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(sanitizeRequest);
 
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));

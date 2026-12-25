@@ -12,6 +12,7 @@ import {
   RotateCw,
 } from 'lucide-react';
 import { COMPONENT_THEMES } from './CustomNode';
+import { ComponentLogo } from '../icons/ComponentLogos';
 
 const STATEFUL_TYPES = new Set([
   'database',
@@ -82,7 +83,12 @@ export function RightInspector({
       {/* Inspector Header */}
       <div className="h-10 border-b border-neutral-800 px-3.5 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sliders className="h-4 w-4 text-neutral-300" />
+          <ComponentLogo
+            type={nodeType}
+            technology={data.technology}
+            label={data.label}
+            className="h-4 w-4"
+          />
           <span className="text-xs font-semibold text-white">
             Inspector
           </span>

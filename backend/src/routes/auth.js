@@ -2,6 +2,7 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import { User } from '../models/User.js';
 import { OAuthCode } from '../models/OAuthCode.js';
 import { config, getGoogleOAuthConfig, getJwtSecret } from '../config/env.js';
@@ -15,12 +16,48 @@ const authRateLimit = createRateLimiter({
   keyPrefix: 'auth',
 });
 
+const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+const LOGIN_LOCKOUT_MS = 15 * 60 * 1000;
+const DUMMY_PASSWORD_HASH = '$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW';
+const loginFailureBuckets = new Map();
+
+function getAccountLockState(email) {
+  const entry = loginFailureBuckets.get(email);
+  if (!entry) return { locked: false };
+  if (entry.lockedUntil && entry.lockedUntil > Date.now()) {
+    return { locked: true, retryAfterSec: Math.ceil((entry.lockedUntil - Date.now()) / 1000) };
+  }
+  if (entry.lockedUntil && entry.lockedUntil <= Date.now()) {
+    loginFailureBuckets.delete(email);
+  }
+  return { locked: false };
+}
+
+function recordAccountFailure(email) {
+  if (loginFailureBuckets.size >= 10_000) {
+    const oldest = loginFailureBuckets.keys().next().value;
+    if (oldest !== undefined) loginFailureBuckets.delete(oldest);
+  }
+  const current = loginFailureBuckets.get(email) || { count: 0, lockedUntil: 0 };
+  current.count += 1;
+  if (current.count >= MAX_FAILED_LOGIN_ATTEMPTS) {
+    current.lockedUntil = Date.now() + LOGIN_LOCKOUT_MS;
+  }
+  loginFailureBuckets.set(email, current);
+}
+
+function clearAccountFailures(email) {
+  loginFailureBuckets.delete(email);
+}
+
 function generateToken(user) {
   return jwt.sign(
     {
       id: user._id.toString(),
       email: user.email,
       name: user.name,
+      role: user.role || 'user',
+      tokenVersion: user.tokenVersion ?? 0,
     },
     getJwtSecret(),
     {
@@ -64,8 +101,8 @@ function redirectToOAuthResult(res, oauth, params) {
   return res.redirect(302, target.toString());
 }
 
-// Middleware to verify JWT token
-export function authenticateToken(req, res, next) {
+// Middleware to verify JWT token and enforce server-side session revocation
+export async function authenticateToken(req, res, next) {
   const authHeader = req.get('authorization');
   const [scheme, token] = authHeader?.split(' ') || [];
 
@@ -79,11 +116,38 @@ export function authenticateToken(req, res, next) {
       audience: 'threadline-web',
       issuer: 'threadline-api',
     });
-    req.user = decoded;
+
+    if (mongoose.connection.readyState === 1) {
+      const user = await User.findById(decoded.id).select('role tokenVersion').lean();
+      if (!user || (user.tokenVersion ?? 0) !== (decoded.tokenVersion ?? 0)) {
+        return res.status(401).json({
+          success: false,
+          error: 'Unauthorized',
+          message: 'Session has been signed out or expired',
+        });
+      }
+      req.user = { ...decoded, role: user.role || 'user' };
+    } else {
+      req.user = { ...decoded, role: decoded.role || 'user' };
+    }
+
     return next();
   } catch {
     return res.status(401).json({ success: false, error: 'Unauthorized', message: 'Invalid or expired token' });
   }
+}
+
+// Middleware to enforce role-based access control (RBAC)
+export function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ success: false, error: 'Unauthorized', message: 'Authentication required' });
+    }
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({ success: false, error: 'Forbidden', message: 'Insufficient permissions' });
+    }
+    return next();
+  };
 }
 
 // @route   POST /api/auth/register
@@ -136,15 +200,16 @@ router.post('/register', authRateLimit, async (req, res) => {
       });
     }
 
-    const salt = await bcrypt.genSalt(10);
+    const salt = await bcrypt.genSalt(12);
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const user = await User.create({
       name: normalizedName,
       email: normalizedEmail,
       password: hashedPassword,
+      role: 'user',
       provider: 'email',
-      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=222&color=fff`,
+      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(normalizedName)}&background=222&color=fff`,
     });
 
     const token = generateToken(user);
@@ -195,17 +260,30 @@ router.post('/login', authRateLimit, async (req, res) => {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
-
-    const user = await User.findOne({ email: normalizedEmail }).select('+password');
-    if (!user) {
-      return res.status(401).json({
+    const memoryLock = getAccountLockState(normalizedEmail);
+    if (memoryLock.locked) {
+      res.set('Retry-After', String(memoryLock.retryAfterSec));
+      return res.status(429).json({
         success: false,
-        error: 'Unauthorized',
-        message: 'Invalid email or password.',
+        error: 'AccountLocked',
+        message: 'Too many failed login attempts. Please try again in 15 minutes.',
       });
     }
 
-    if (!user.password) {
+    const user = await User.findOne({ email: normalizedEmail }).select('+password +failedLoginAttempts +lockUntil');
+    if (user?.lockUntil && user.lockUntil > new Date()) {
+      const retryAfterSec = Math.max(1, Math.ceil((user.lockUntil.getTime() - Date.now()) / 1000));
+      res.set('Retry-After', String(retryAfterSec));
+      return res.status(429).json({
+        success: false,
+        error: 'AccountLocked',
+        message: 'Too many failed login attempts. Please try again in 15 minutes.',
+      });
+    }
+
+    if (!user || !user.password) {
+      await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
+      recordAccountFailure(normalizedEmail);
       return res.status(401).json({
         success: false,
         error: 'Unauthorized',
@@ -215,11 +293,26 @@ router.post('/login', authRateLimit, async (req, res) => {
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
+      recordAccountFailure(normalizedEmail);
+      const nextFailures = (user.failedLoginAttempts || 0) + 1;
+      const update = {
+        failedLoginAttempts: nextFailures,
+        ...(nextFailures >= MAX_FAILED_LOGIN_ATTEMPTS
+          ? { lockUntil: new Date(Date.now() + LOGIN_LOCKOUT_MS) }
+          : {}),
+      };
+      await User.updateOne({ _id: user._id }, { $set: update });
+
       return res.status(401).json({
         success: false,
         error: 'Unauthorized',
         message: 'Invalid email or password.',
       });
+    }
+
+    clearAccountFailures(normalizedEmail);
+    if (user.failedLoginAttempts || user.lockUntil) {
+      await User.updateOne({ _id: user._id }, { $set: { failedLoginAttempts: 0, lockUntil: null } });
     }
 
     const token = generateToken(user);
@@ -395,6 +488,18 @@ router.post('/oauth/exchange', authRateLimit, async (req, res) => {
   }
 });
 
+
+// @route   POST /api/auth/logout
+// @desc    Revoke all active JWT sessions for the current user
+router.post('/logout', authenticateToken, async (req, res) => {
+  try {
+    await User.updateOne({ _id: req.user.id }, { $inc: { tokenVersion: 1 } });
+    return res.json({ success: true, message: 'Signed out successfully.' });
+  } catch (err) {
+    console.error('[Logout Error]:', err);
+    return res.status(500).json({ success: false, error: 'ServerError', message: 'Unable to sign out right now.' });
+  }
+});
 
 // @route   GET /api/auth/me
 // @desc    Get currently authenticated user

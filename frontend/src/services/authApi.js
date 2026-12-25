@@ -50,6 +50,14 @@ export const authApi = {
   },
 
   logout() {
+    const authToken = localStorage.getItem('threadline_token');
+    if (authToken) {
+      apiRequest('/auth/logout', {
+        method: 'POST',
+        authenticated: true,
+        keepalive: true,
+      }).catch(() => {});
+    }
     localStorage.removeItem('threadline_token');
     localStorage.removeItem('threadline_user');
   },

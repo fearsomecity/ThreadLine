@@ -38,18 +38,23 @@ export default {
         pill: '0 2px 8px rgba(0, 0, 0, 0.25)',
       },
       fontFamily: {
+        display: [
+          '"Space Grotesk"',
+          '"Plus Jakarta Sans"',
+          'system-ui',
+          'sans-serif',
+        ],
         sans: [
+          '"Plus Jakarta Sans"',
           '-apple-system',
           'BlinkMacSystemFont',
-          '"SF Pro Display"',
-          '"SF Pro Text"',
-          '"SF Pro"',
           'system-ui',
           'sans-serif',
         ],
         mono: [
-          '"SF Mono"',
           '"JetBrains Mono"',
+          'ui-monospace',
+          'SFMono-Regular',
           'Menlo',
           'Monaco',
           'Consolas',

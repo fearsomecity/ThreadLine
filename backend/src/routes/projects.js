@@ -3,9 +3,17 @@ import crypto from 'crypto';
 import mongoose from 'mongoose';
 import { Project } from '../models/Project.js';
 import { authenticateToken } from './auth.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
 import { normalizeProjectPayload } from '../utils/validation.js';
 
 const router = express.Router();
+const projectsRateLimit = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  keyPrefix: 'projects',
+});
+
+router.use(projectsRateLimit);
 
 // Helper to match userId stored as either ObjectId or string
 const toUserFilter = (uid) => {
@@ -64,12 +72,15 @@ router.get('/', authenticateToken, async (req, res) => {
       .lean();
     return res.json({
       success: true,
-      projects: projects.map((p) => ({
-        ...p,
-        id: p._id.toString(),
-        nodeCount: Array.isArray(p.nodes) ? p.nodes.length : 0,
-        edgeCount: Array.isArray(p.edges) ? p.edges.length : 0,
-      })),
+      projects: projects.map((p) => {
+        const { __v, ...rest } = p;
+        return {
+          ...rest,
+          id: p._id.toString(),
+          nodeCount: Array.isArray(p.nodes) ? p.nodes.length : 0,
+          edgeCount: Array.isArray(p.edges) ? p.edges.length : 0,
+        };
+      }),
     });
   } catch (err) {
     console.error('[Project List Error]:', err);
