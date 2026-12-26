@@ -298,14 +298,18 @@ html.tl-needle-cursor [contenteditable="true"] {
 html.tl-needle-cursor .react-flow,
 html.tl-needle-cursor .react-flow *,
 html.tl-needle-cursor [draggable="true"],
-html.tl-needle-cursor .cursor-grab {
+html.tl-needle-cursor [draggable="true"] *,
+html.tl-needle-cursor .cursor-grab,
+html.tl-needle-cursor .cursor-grab * {
   cursor: grab !important;
 }
 
 html.tl-needle-cursor .react-flow__node.dragging,
 html.tl-needle-cursor .react-flow__pane.dragging,
 html.tl-needle-cursor [draggable="true"]:active,
-html.tl-needle-cursor .cursor-grab:active {
+html.tl-needle-cursor [draggable="true"]:active *,
+html.tl-needle-cursor .cursor-grab:active,
+html.tl-needle-cursor .cursor-grab:active * {
   cursor: grabbing !important;
 }
 
