@@ -3,6 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 const INTERACTIVE_SELECTOR =
   'a, button, [role="button"], select, label[for], input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"], .cursor-pointer';
 
+const CANVAS_SELECTOR = '.react-flow';
+
 const TEXT_SELECTOR =
   'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"]';
 
@@ -59,7 +61,7 @@ export function ThreadNeedleCursor() {
     }));
 
     const applyVisualState = () => {
-      const hidden = !isVisible || mode === 'text';
+      const hidden = !isVisible || mode === 'text' || mode === 'canvas';
       const opacity = hidden ? '0' : '1';
       needle.style.opacity = opacity;
       path.style.opacity = opacity;
@@ -113,10 +115,9 @@ export function ThreadNeedleCursor() {
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const handlePointerMove = (event) => {
-      mouseX = event.clientX;
-      mouseY = event.clientY;
-
+    const updateCursor = (clientX, clientY, eventTarget) => {
+      mouseX = clientX;
+      mouseY = clientY;
       if (!isVisible) {
         for (let i = 0; i < points.length; i += 1) {
           points[i].x = mouseX + eyeOffsetX + i * 3;
@@ -125,9 +126,11 @@ export function ThreadNeedleCursor() {
         isVisible = true;
       }
 
-      const target = event.target instanceof Element ? event.target : null;
+      const target = eventTarget instanceof Element ? eventTarget : null;
       if (target?.closest(TEXT_SELECTOR)) {
         mode = 'text';
+      } else if (target?.closest(CANVAS_SELECTOR)) {
+        mode = 'canvas';
       } else if (target?.closest(INTERACTIVE_SELECTOR)) {
         mode = 'pointer';
       } else {
@@ -137,19 +140,38 @@ export function ThreadNeedleCursor() {
       applyVisualState();
     };
 
-    const handlePointerDown = () => {
+    const handlePointerMove = (event) => {
+      updateCursor(event.clientX, event.clientY, event.target);
+    };
+
+    const handleDragMove = (event) => {
+      const target = document.elementFromPoint(event.clientX, event.clientY) || event.target;
+      updateCursor(event.clientX, event.clientY, target);
+    };
+
+    const handlePointerDown = (event) => {
       isPressed = true;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest(CANVAS_SELECTOR)) {
+        document.documentElement.classList.add('tl-canvas-grabbing');
+      }
       applyVisualState();
     };
 
     const handlePointerUp = () => {
       isPressed = false;
+      document.documentElement.classList.remove('tl-canvas-grabbing');
       applyVisualState();
+    };
+
+    const handleDragStart = () => {
+      document.documentElement.classList.add('tl-canvas-grabbing');
     };
 
     const handleWindowBlur = () => {
       isVisible = false;
       isPressed = false;
+      document.documentElement.classList.remove('tl-canvas-grabbing');
       applyVisualState();
     };
 
@@ -163,9 +185,11 @@ export function ThreadNeedleCursor() {
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
     window.addEventListener('pointercancel', handlePointerUp, { passive: true });
-    window.addEventListener('drag', handlePointerMove, { passive: true });
-    window.addEventListener('dragover', handlePointerMove, { passive: true });
+    window.addEventListener('drag', handleDragMove, { passive: true });
+    window.addEventListener('dragover', handleDragMove, { passive: true });
+    window.addEventListener('dragstart', handleDragStart);
     window.addEventListener('dragend', handlePointerUp);
+    window.addEventListener('drop', handlePointerUp);
     window.addEventListener('blur', handleWindowBlur);
     document.addEventListener('mouseleave', handleMouseLeave);
 
@@ -175,11 +199,14 @@ export function ThreadNeedleCursor() {
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
-      window.removeEventListener('drag', handlePointerMove);
-      window.removeEventListener('dragover', handlePointerMove);
+      window.removeEventListener('drag', handleDragMove);
+      window.removeEventListener('dragover', handleDragMove);
+      window.removeEventListener('dragstart', handleDragStart);
       window.removeEventListener('dragend', handlePointerUp);
+      window.removeEventListener('drop', handlePointerUp);
       window.removeEventListener('blur', handleWindowBlur);
       document.removeEventListener('mouseleave', handleMouseLeave);
+      document.documentElement.classList.remove('tl-canvas-grabbing');
     };
   }, [enabled]);
 

@@ -295,6 +295,22 @@ html.tl-needle-cursor [contenteditable="true"] {
   cursor: text !important;
 }
 
+html.tl-needle-cursor .react-flow,
+html.tl-needle-cursor .react-flow * {
+  cursor: grab !important;
+}
+
+html.tl-needle-cursor.tl-canvas-grabbing .react-flow,
+html.tl-needle-cursor.tl-canvas-grabbing .react-flow * {
+  cursor: grabbing !important;
+}
+
+html.tl-needle-cursor .react-flow input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.tl-needle-cursor .react-flow textarea,
+html.tl-needle-cursor .react-flow [contenteditable="true"] {
+  cursor: text !important;
+}
+
 .tl-needle-wrap {
   position: fixed;
   top: 0;
