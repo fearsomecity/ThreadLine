@@ -6,6 +6,7 @@ import {
   Trash2,
   Copy,
   ArrowRight,
+  ShieldCheck,
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
@@ -136,16 +137,30 @@ export function DashboardPage({
           </div>
 
           <div className="py-3 sm:py-0 px-1 sm:px-6">
-            <div className="text-[11px] text-neutral-400 font-medium">Reliability</div>
-            <div className="text-xl sm:text-2xl font-semibold text-white mt-1 flex items-center gap-2">
-              <span>{healthyCount}</span>
-              {healthyCount > 0 && (
-                <span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
-                  Clear
-                </span>
-              )}
+            <div className="flex items-center gap-3">
+              <div
+                aria-hidden="true"
+                className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border ${
+                  healthyCount > 0
+                    ? 'border-emerald-400/20 bg-emerald-400/[0.07] text-emerald-400'
+                    : 'border-white/[0.08] bg-white/[0.03] text-neutral-400'
+                }`}
+              >
+                <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              </div>
+              <div>
+                <div className="text-[11px] text-neutral-400 font-medium">Reliability</div>
+                <div className="flex items-baseline gap-2 mt-0.5">
+                  <span className="text-xl sm:text-2xl font-semibold text-white">
+                    {healthyCount}
+                  </span>
+                  {healthyCount > 0 && (
+                    <span className="text-xs font-medium text-emerald-400">Clear</span>
+                  )}
+                </div>
+              </div>
             </div>
-            <div className="text-[11px] text-neutral-400 mt-0.5">
+            <div className="text-[11px] text-neutral-400 mt-1 pl-[3.25rem]">
               {healthyCount === 1 ? 'architecture' : 'architectures'} without flagged issues
             </div>
           </div>
