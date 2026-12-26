@@ -7,8 +7,11 @@ import { RightInspector } from '../components/editor/RightInspector';
 import { BottomAnalysisPanel } from '../components/editor/BottomAnalysisPanel';
 import { ShareModal } from '../components/editor/ShareModal';
 import { AiTeacherPanel } from '../components/editor/AiTeacherPanel';
+import { Modal } from '../components/ui/Modal';
+import { Button } from '../components/ui/Button';
 import { CONTAINER_TYPES } from '../components/editor/ContainerNode';
 import { analyzeArchitecture } from '../services/rulesEngine';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 import {
   INITIAL_SAMPLE_NODES,
   INITIAL_SAMPLE_EDGES,
@@ -119,6 +122,7 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
   const [pendingAiPrompt, setPendingAiPrompt] = useState('');
   const [aiUndoSnapshot, setAiUndoSnapshot] = useState(null);
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [clearCanvasConfirmOpen, setClearCanvasConfirmOpen] = useState(false);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [dismissedFindingIds, setDismissedFindingIds] = useState(new Set());
   const loadedProjectIdRef = useRef(project?.id || project?._id || null);
@@ -249,12 +253,19 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
 
   const handleClearCanvas = useCallback(() => {
     if (nodes.length === 0 && edges.length === 0) return;
-    if (!window.confirm('Clear the entire canvas? This will remove all components and connections.')) return;
+    setClearCanvasConfirmOpen(true);
+  }, [nodes.length, edges.length]);
 
+  const handleConfirmClearCanvas = useCallback(() => {
     setNodes([]);
     setEdges([]);
     setSelectedNode(null);
-  }, [nodes.length, edges.length, setNodes, setEdges]);
+    setClearCanvasConfirmOpen(false);
+  }, [setNodes, setEdges]);
+
+  const handleCancelClearCanvas = useCallback(() => {
+    setClearCanvasConfirmOpen(false);
+  }, []);
 
   // Trigger unsaved indicator on changes and track active drags
   const handleNodesChangeWrapped = useCallback(
@@ -862,6 +873,41 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
         edges={edges}
         onProjectShared={(updated) => onProjectSaved?.(updated, updated?.id)}
       />
+
+      <Modal
+        isOpen={clearCanvasConfirmOpen}
+        onClose={handleCancelClearCanvas}
+        title="Clear the entire canvas?"
+        maxWidth="max-w-sm"
+        bodyClassName="p-5"
+      >
+        <div className="space-y-4 text-xs font-sans">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-400/20 bg-rose-500/10 text-rose-300">
+              <AlertTriangle className="h-4 w-4" />
+            </div>
+            <div className="pt-0.5">
+              <p className="font-medium text-neutral-100">Remove everything from this canvas?</p>
+              <p className="mt-1 leading-relaxed text-neutral-400">
+                {nodes.length} component{nodes.length === 1 ? '' : 's'} and {edges.length} connection{edges.length === 1 ? '' : 's'} will be cleared.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-neutral-400">
+            You can undo this action from the toolbar.
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-white/[0.08] pt-3">
+            <Button variant="ghost" onClick={handleCancelClearCanvas}>
+              Cancel
+            </Button>
+            <Button variant="danger" icon={Trash2} onClick={handleConfirmClearCanvas}>
+              Clear canvas
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
