@@ -117,7 +117,7 @@ export function ThreadNeedleCursor() {
       }
 
       needle.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      hand.style.transform = `translate3d(${mouseX - 8}px, ${mouseY - 1}px, 0)`;
+      hand.style.transform = `translate3d(${mouseX - 10}px, ${mouseY - 1}px, 0)`;
       path.setAttribute('d', buildSmoothPath());
 
       rafId = window.requestAnimationFrame(tick);
@@ -276,19 +276,19 @@ export function ThreadNeedleCursor() {
         </svg>
       </div>
       <div ref={handRef} className="tl-pixel-hand" data-mode="default" data-pressed="false">
-        <svg width="28" height="28" viewBox="0 0 28 28" shapeRendering="crispEdges" aria-hidden="true">
+        <svg width="36" height="40" viewBox="0 0 36 40" shapeRendering="crispEdges" aria-hidden="true">
           <path
-            d="M8 1H13V3H15V10H17V8H20V10H22V12H24V20H22V22H20V24H10V22H8V20H6V17H4V14H7V16H8V1Z"
+            d="M10 1H16V3H18V6H20V12H22V10H25V12H27V14H29V16H31V18H33V29H31V32H29V35H26V37H14V35H11V33H9V30H7V27H5V24H3V20H1V17H6V20H8V4H9V2H10Z"
             fill="#111318"
             stroke="#111318"
-            strokeWidth="2"
+            strokeWidth="1"
             strokeLinejoin="miter"
           />
           <path
-            d="M9 3H12V5H14V12H18V10H19V12H21V14H23V20H21V22H11V20H9V18H7V16H9V18H10V4H9Z"
+            d="M12 3H15V5H17V7H18V15H21V13H23V15H25V17H27V19H29V21H31V29H29V31H27V33H25V35H14V33H12V31H10V29H8V26H6V22H4V19H7V22H10V5H11V3H12Z"
             fill="#f4f4f5"
           />
-          <path d="M11 21H19V23H11Z" fill="#ef4444" />
+          <path d="M14 33H25V35H14Z" fill="#ef4444" />
         </svg>
       </div>
     </div>

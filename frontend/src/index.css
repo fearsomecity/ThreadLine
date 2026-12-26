@@ -333,8 +333,8 @@ html.tl-needle-cursor .react-flow [contenteditable="true"] {
   position: fixed;
   top: 0;
   left: 0;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 40px;
   opacity: 0;
   pointer-events: none;
   image-rendering: pixelated;
@@ -345,21 +345,21 @@ html.tl-needle-cursor .react-flow [contenteditable="true"] {
 .tl-pixel-hand svg {
   display: block;
   image-rendering: pixelated;
-  transform-origin: 8px 1px;
+  transform-origin: 10px 1px;
   transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), filter 0.16s ease;
 }
 
 .tl-pixel-hand[data-mode="handle"] svg {
-  transform: scale(1.24);
-  filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.65));
+  transform: scale(1.2);
+  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.55));
 }
 
 .tl-pixel-hand[data-pressed="true"] svg {
-  transform: scale(0.92) rotate(2deg);
+  transform: scale(0.96) rotate(1deg);
 }
 
 .tl-pixel-hand[data-mode="handle"][data-pressed="true"] svg {
-  transform: scale(1.15) rotate(2deg);
+  transform: scale(1.12) rotate(1deg);
 }
 
 .tl-thread-path {
