@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { ComponentLogo } from '../icons/ComponentLogos';
+import { ThreadlineWeaveMark } from '../ui/ThreadlineWeaveMark';
 
 const SCENARIOS = [
   {
@@ -77,10 +78,12 @@ export function HeroArchitecturePreview({ onTryAction }) {
 
   const scenario = SCENARIOS[scenarioIdx];
   const nodeMap = new Map(scenario.nodes.map((n) => [n.id, n]));
+  const passedChecks = scenario.checks.filter((check) => check.ok).length;
+  const allChecksPassed = passedChecks === scenario.checks.length;
 
   return (
     <div className="w-full max-w-5xl mx-auto mt-10">
-      <div className="relative rounded-2xl border border-white/10 bg-[#121214]/90 backdrop-blur-xl shadow-[0_24px_70px_rgba(0,0,0,0.65)] overflow-hidden">
+      <div className="relative rounded-2xl border border-dashed border-rose-400/20 bg-[#121214]/90 backdrop-blur-xl shadow-[0_24px_70px_rgba(0,0,0,0.65)] overflow-hidden">
         {/* Clean Toolbar Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-white/[0.08] bg-black/30">
           <div className="flex items-center gap-1 p-0.5 rounded-xl bg-white/[0.04] border border-white/[0.07]">
@@ -215,17 +218,34 @@ export function HeroArchitecturePreview({ onTryAction }) {
         </div>
 
         {/* Rule Audit Footer */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-4 py-3 border-t border-white/[0.08] bg-black/35">
-          {scenario.checks.map((check, i) => (
-            <div key={i} className="flex items-center gap-1.5 text-[11px]">
-              {check.ok ? (
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+        <div className="border-t border-white/[0.08] bg-[#101114]/90 px-4 py-3.5 sm:px-5">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            <div className="flex items-center gap-2.5 md:w-44 md:shrink-0 md:border-r md:border-white/[0.08]">
+              {allChecksPassed ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
               ) : (
-                <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
               )}
-              <span className="text-neutral-300">{check.text}</span>
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-neutral-500">Rule audit</p>
+                <p className="mt-0.5 text-xs font-medium text-neutral-200">
+                  {passedChecks} of {scenario.checks.length} checks passed
+                </p>
+              </div>
             </div>
-          ))}
+
+            <ul className="grid gap-y-2 md:flex-1 md:grid-cols-3 md:divide-x md:divide-white/[0.08]">
+              {scenario.checks.map((check, i) => (
+                <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-neutral-300 md:px-3 first:md:pl-0 last:md:pr-0">
+                  <ThreadlineWeaveMark className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    {!check.ok && <span className="mr-1.5 text-amber-400">Review</span>}
+                    {check.text}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </div>

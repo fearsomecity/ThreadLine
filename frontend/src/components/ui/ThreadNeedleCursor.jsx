@@ -113,7 +113,7 @@ export function ThreadNeedleCursor() {
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const handleMouseMove = (event) => {
+    const handlePointerMove = (event) => {
       mouseX = event.clientX;
       mouseY = event.clientY;
 
@@ -137,12 +137,18 @@ export function ThreadNeedleCursor() {
       applyVisualState();
     };
 
-    const handleMouseDown = () => {
+    const handlePointerDown = () => {
       isPressed = true;
       applyVisualState();
     };
 
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
+      isPressed = false;
+      applyVisualState();
+    };
+
+    const handleWindowBlur = () => {
+      isVisible = false;
       isPressed = false;
       applyVisualState();
     };
@@ -153,16 +159,26 @@ export function ThreadNeedleCursor() {
     };
 
     rafId = window.requestAnimationFrame(tick);
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('mousedown', handleMouseDown, { passive: true });
-    window.addEventListener('mouseup', handleMouseUp, { passive: true });
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    window.addEventListener('pointerup', handlePointerUp, { passive: true });
+    window.addEventListener('pointercancel', handlePointerUp, { passive: true });
+    window.addEventListener('drag', handlePointerMove, { passive: true });
+    window.addEventListener('dragover', handlePointerMove, { passive: true });
+    window.addEventListener('dragend', handlePointerUp);
+    window.addEventListener('blur', handleWindowBlur);
     document.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mousedown', handleMouseDown);
-      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+      window.removeEventListener('drag', handlePointerMove);
+      window.removeEventListener('dragover', handlePointerMove);
+      window.removeEventListener('dragend', handlePointerUp);
+      window.removeEventListener('blur', handleWindowBlur);
       document.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, [enabled]);

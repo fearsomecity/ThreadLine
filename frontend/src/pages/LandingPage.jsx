@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { PixelHeroHeading } from '../components/ui/PixelHeroHeading';
+import { ThreadlineWeaveMark } from '../components/ui/ThreadlineWeaveMark';
 import { HeroArchitecturePreview } from '../components/landing/HeroArchitecturePreview';
 import { ComponentLogo } from '../components/icons/ComponentLogos';
 
@@ -149,77 +150,101 @@ export function LandingPage({
         <HeroArchitecturePreview onTryAction={primaryAction} />
       </section>
 
-      {/* Supported Primitives Grid */}
-      <section className="relative z-10 px-5 sm:px-6 py-12 border-t border-neutral-800/70 bg-[#0e0f12]/80 backdrop-blur-md">
+      {/* Infrastructure and capabilities */}
+      <section className="relative z-10 px-5 sm:px-6 py-14 sm:py-16">
         <div className="max-w-5xl mx-auto">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 mb-5">
-            <h2 className="text-xs font-semibold text-neutral-200">
-              Built-in Infrastructure Primitives
-            </h2>
-            <span className="text-xs text-neutral-500">
-              Edge, Compute, Data, Messaging, AI &amp; DevOps
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
-            {ECOSYSTEM_STACK.map((item) => (
-              <div
-                key={item.label}
-                className="group flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-neutral-900/70 hover:bg-neutral-800/80 border border-neutral-800 hover:border-neutral-700 transition-colors"
-              >
-                <div className="h-7 w-7 rounded-lg bg-black/50 border border-white/10 flex items-center justify-center shrink-0">
-                  <ComponentLogo type={item.type} technology={item.tech} label={item.label} className="h-4 w-4" />
+          <div className="relative overflow-hidden rounded-[1.75rem] border border-dashed border-rose-400/20 bg-[#121317]/90 shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
+            <ThreadlineWeaveMark className="pointer-events-none absolute right-3 top-3 h-4 w-4 opacity-50" />
+            <ThreadlineWeaveMark className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 rotate-180 opacity-50" />
+            <div className="p-5 sm:p-7 md:p-9">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.2em] text-sky-300/70">Infrastructure</p>
+                  <h2 className="text-base font-semibold text-white sm:text-lg">Built-in Infrastructure Primitives</h2>
                 </div>
-                <span className="text-xs font-medium text-neutral-300 group-hover:text-white truncate">
-                  {item.label}
-                </span>
+                <span className="text-xs text-neutral-500">Edge, Compute, Data, Messaging, AI &amp; DevOps</span>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* Core Capabilities */}
-      <section className="relative z-10 px-5 sm:px-6 py-14 border-t border-neutral-800/80 bg-[#121212]/80 backdrop-blur-xl">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-5 rounded-xl border border-neutral-800 bg-neutral-900/60 hover:border-neutral-700 transition-colors">
-            <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 w-fit mb-3">
-              <Layers className="h-4 w-4" />
-            </div>
-            <h3 className="text-sm font-semibold text-white">Visual Topology Canvas</h3>
-            <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
-              Drag gateways, microservices, caches, queues, and databases onto an infinite canvas with cloud VPC &amp; subnet boundaries.
-            </p>
-          </div>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                {ECOSYSTEM_STACK.map((item) => (
+                  <div
+                    key={item.label}
+                    className="group flex items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 transition-colors hover:border-white/20 hover:bg-white/[0.06]"
+                  >
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-black/50">
+                      <ComponentLogo type={item.type} technology={item.tech} label={item.label} className="h-4 w-4" />
+                    </div>
+                    <span className="text-xs font-medium text-neutral-300 transition-colors group-hover:text-white">
+                      {item.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
 
-          <div className="p-5 rounded-xl border border-neutral-800 bg-neutral-900/60 hover:border-neutral-700 transition-colors">
-            <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 w-fit mb-3">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
-            <h3 className="text-sm font-semibold text-white">Deterministic Rule Audit</h3>
-            <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
-              Static analysis catches single points of failure, missing edge rate limits, uncached DB hotspots, and deep synchronous chains.
-            </p>
-          </div>
+              <div className="my-8 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
-          <div className="p-5 rounded-xl border border-neutral-800 bg-neutral-900/60 hover:border-neutral-700 transition-colors">
-            <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20 w-fit mb-3">
-              <Bot className="h-4 w-4" />
-            </div>
-            <h3 className="text-sm font-semibold text-white">AI System Teacher</h3>
-            <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
-              Generate starting architectures from plain requirements or ask for targeted reliability fixes right inside the editor.
-            </p>
-          </div>
+              <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.2em] text-indigo-300/70">Capabilities</p>
+                  <h2 className="text-base font-semibold text-white sm:text-lg">Everything to design with confidence</h2>
+                </div>
+                <span className="text-xs text-neutral-500">Design, validate, and share</span>
+              </div>
 
-          <div className="p-5 rounded-xl border border-neutral-800 bg-neutral-900/60 hover:border-neutral-700 transition-colors">
-            <div className="p-2 rounded-lg bg-teal-500/10 text-teal-400 border border-teal-500/20 w-fit mb-3">
-              <Share2 className="h-4 w-4" />
+              <div className="mt-4">
+                <div className="group flex items-start gap-4 border-t border-white/[0.07] py-5">
+                  <div className="mt-0.5 shrink-0 rounded-xl border border-indigo-400/20 bg-indigo-500/10 p-2.5 text-indigo-300">
+                    <Layers className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-semibold text-white">Visual Topology Canvas</h3>
+                    <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-neutral-400">
+                      Drag gateways, microservices, caches, queues, and databases onto an infinite canvas with cloud VPC &amp; subnet boundaries.
+                    </p>
+                  </div>
+                  <span className="hidden pt-1 font-mono text-[10px] tracking-[0.18em] text-indigo-200/45 sm:block">01</span>
+                </div>
+
+                <div className="group flex items-start gap-4 border-t border-white/[0.07] py-5">
+                  <div className="mt-0.5 shrink-0 rounded-xl border border-amber-400/20 bg-amber-500/10 p-2.5 text-amber-300">
+                    <ShieldCheck className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-semibold text-white">Deterministic Rule Audit</h3>
+                    <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-neutral-400">
+                      Static analysis catches single points of failure, missing edge rate limits, uncached DB hotspots, and deep synchronous chains.
+                    </p>
+                  </div>
+                  <span className="hidden pt-1 font-mono text-[10px] tracking-[0.18em] text-amber-200/45 sm:block">02</span>
+                </div>
+
+                <div className="group flex items-start gap-4 border-t border-white/[0.07] py-5">
+                  <div className="mt-0.5 shrink-0 rounded-xl border border-purple-400/20 bg-purple-500/10 p-2.5 text-purple-300">
+                    <Bot className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-semibold text-white">AI System Teacher</h3>
+                    <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-neutral-400">
+                      Generate starting architectures from plain requirements or ask for targeted reliability fixes right inside the editor.
+                    </p>
+                  </div>
+                  <span className="hidden pt-1 font-mono text-[10px] tracking-[0.18em] text-purple-200/45 sm:block">03</span>
+                </div>
+
+                <div className="group flex items-start gap-4 border-t border-white/[0.07] py-5 last:pb-0">
+                  <div className="mt-0.5 shrink-0 rounded-xl border border-teal-400/20 bg-teal-500/10 p-2.5 text-teal-300">
+                    <Share2 className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-semibold text-white">Read-Only Share Links</h3>
+                    <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-neutral-400">
+                      Share architecture diagrams with teammates and reviewers using read-only links without exposing edit access.
+                    </p>
+                  </div>
+                  <span className="hidden pt-1 font-mono text-[10px] tracking-[0.18em] text-teal-200/45 sm:block">04</span>
+                </div>
+              </div>
             </div>
-            <h3 className="text-sm font-semibold text-white">Read-Only Share Links</h3>
-            <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
-              Share architecture diagrams with teammates and reviewers using read-only links without exposing edit access.
-            </p>
           </div>
         </div>
       </section>
