@@ -46,7 +46,9 @@ function getProjectTechTags(project) {
   }
   const techs = new Set();
   for (const n of nodes) {
-    if (n.data?.technology && n.data.technology !== 'Standard') {
+    if (n.data?.type === 'gateway') {
+      techs.add('API');
+    } else if (n.data?.technology && n.data.technology !== 'Standard') {
       techs.add(n.data.technology.split('/')[0].trim());
     } else if (n.data?.label) {
       techs.add(n.data.label);
