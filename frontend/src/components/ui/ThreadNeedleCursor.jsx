@@ -17,7 +17,6 @@ export function ThreadNeedleCursor() {
   const [enabled, setEnabled] = useState(false);
   const needleRef = useRef(null);
   const pathRef = useRef(null);
-  const handRef = useRef(null);
 
   useEffect(() => {
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -45,8 +44,7 @@ export function ThreadNeedleCursor() {
 
     const needle = needleRef.current;
     const path = pathRef.current;
-    const hand = handRef.current;
-    if (!needle || !path || !hand) return undefined;
+    if (!needle || !path) return undefined;
 
     let mouseX = -100;
     let mouseY = -100;
@@ -65,17 +63,13 @@ export function ThreadNeedleCursor() {
     }));
 
     const applyVisualState = () => {
-      const handVisible = isVisible && (mode === 'hand' || mode === 'handle');
-      const needleVisible = isVisible && mode !== 'text' && !handVisible;
+      const needleVisible = isVisible && mode !== 'text' && mode !== 'hand' && mode !== 'handle';
       needle.style.opacity = needleVisible ? '1' : '0';
       path.style.opacity = needleVisible ? '1' : '0';
-      hand.style.opacity = handVisible ? '1' : '0';
 
       needle.dataset.mode = mode;
       needle.dataset.pressed = isPressed ? 'true' : 'false';
       path.dataset.mode = mode;
-      hand.dataset.mode = mode;
-      hand.dataset.pressed = isPressed ? 'true' : 'false';
     };
 
     const buildSmoothPath = () => {
@@ -117,7 +111,6 @@ export function ThreadNeedleCursor() {
       }
 
       needle.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      hand.style.transform = `translate3d(${mouseX - 10}px, ${mouseY - 1}px, 0)`;
       path.setAttribute('d', buildSmoothPath());
 
       rafId = window.requestAnimationFrame(tick);
@@ -273,22 +266,6 @@ export function ThreadNeedleCursor() {
             stroke="#ef4444"
             strokeWidth="0.45"
           />
-        </svg>
-      </div>
-      <div ref={handRef} className="tl-pixel-hand" data-mode="default" data-pressed="false">
-        <svg width="36" height="40" viewBox="0 0 36 40" shapeRendering="crispEdges" aria-hidden="true">
-          <path
-            d="M10 1H16V3H18V6H20V12H22V10H25V12H27V14H29V16H31V18H33V29H31V32H29V35H26V37H14V35H11V33H9V30H7V27H5V24H3V20H1V17H6V20H8V4H9V2H10Z"
-            fill="#111318"
-            stroke="#111318"
-            strokeWidth="1"
-            strokeLinejoin="miter"
-          />
-          <path
-            d="M12 3H15V5H17V7H18V15H21V13H23V15H25V17H27V19H29V21H31V29H29V31H27V33H25V35H14V33H12V31H10V29H8V26H6V22H4V19H7V22H10V5H11V3H12Z"
-            fill="#f4f4f5"
-          />
-          <path d="M14 33H25V35H14Z" fill="#ef4444" />
         </svg>
       </div>
     </div>

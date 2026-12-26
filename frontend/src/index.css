@@ -295,6 +295,31 @@ html.tl-needle-cursor [contenteditable="true"] {
   cursor: text !important;
 }
 
+html.tl-needle-cursor .react-flow,
+html.tl-needle-cursor .react-flow *,
+html.tl-needle-cursor [draggable="true"],
+html.tl-needle-cursor .cursor-grab {
+  cursor: grab !important;
+}
+
+html.tl-needle-cursor .react-flow__node.dragging,
+html.tl-needle-cursor .react-flow__pane.dragging,
+html.tl-needle-cursor [draggable="true"]:active,
+html.tl-needle-cursor .cursor-grab:active {
+  cursor: grabbing !important;
+}
+
+html.tl-needle-cursor .react-flow__handle {
+  cursor: crosshair !important;
+}
+
+html.tl-needle-cursor .react-flow__controls,
+html.tl-needle-cursor .react-flow__controls *,
+html.tl-needle-cursor .react-flow button,
+html.tl-needle-cursor .react-flow [role="button"] {
+  cursor: pointer !important;
+}
+
 html.tl-needle-cursor .react-flow input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 html.tl-needle-cursor .react-flow textarea,
 html.tl-needle-cursor .react-flow [contenteditable="true"] {
@@ -327,39 +352,6 @@ html.tl-needle-cursor .react-flow [contenteditable="true"] {
 
 .tl-needle-wrap[data-pressed="true"] svg {
   transform: translate(-1px, 1px) scale(0.9) rotate(-6deg);
-}
-
-.tl-pixel-hand {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 36px;
-  height: 40px;
-  opacity: 0;
-  pointer-events: none;
-  image-rendering: pixelated;
-  will-change: transform, opacity;
-  transition: opacity 0.12s ease;
-}
-
-.tl-pixel-hand svg {
-  display: block;
-  image-rendering: pixelated;
-  transform-origin: 10px 1px;
-  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), filter 0.16s ease;
-}
-
-.tl-pixel-hand[data-mode="handle"] svg {
-  transform: scale(1.2);
-  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.55));
-}
-
-.tl-pixel-hand[data-pressed="true"] svg {
-  transform: scale(0.96) rotate(1deg);
-}
-
-.tl-pixel-hand[data-mode="handle"][data-pressed="true"] svg {
-  transform: scale(1.12) rotate(1deg);
 }
 
 .tl-thread-path {
