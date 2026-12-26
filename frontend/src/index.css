@@ -295,27 +295,6 @@ html.tl-needle-cursor [contenteditable="true"] {
   cursor: text !important;
 }
 
-html.tl-needle-cursor .react-flow,
-html.tl-needle-cursor .react-flow * {
-  cursor: grab !important;
-}
-
-html.tl-needle-cursor.tl-hand-grabbing .react-flow,
-html.tl-needle-cursor.tl-hand-grabbing .react-flow *,
-html.tl-needle-cursor.tl-hand-grabbing [draggable="true"],
-html.tl-needle-cursor.tl-hand-grabbing [draggable="true"] *,
-html.tl-needle-cursor.tl-hand-grabbing .cursor-grab,
-html.tl-needle-cursor.tl-hand-grabbing .cursor-grab * {
-  cursor: grabbing !important;
-}
-
-html.tl-needle-cursor [draggable="true"],
-html.tl-needle-cursor [draggable="true"] *,
-html.tl-needle-cursor .cursor-grab,
-html.tl-needle-cursor .cursor-grab * {
-  cursor: grab !important;
-}
-
 html.tl-needle-cursor .react-flow input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 html.tl-needle-cursor .react-flow textarea,
 html.tl-needle-cursor .react-flow [contenteditable="true"] {
@@ -348,6 +327,39 @@ html.tl-needle-cursor .react-flow [contenteditable="true"] {
 
 .tl-needle-wrap[data-pressed="true"] svg {
   transform: translate(-1px, 1px) scale(0.9) rotate(-6deg);
+}
+
+.tl-pixel-hand {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  opacity: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+  will-change: transform, opacity;
+  transition: opacity 0.12s ease;
+}
+
+.tl-pixel-hand svg {
+  display: block;
+  image-rendering: pixelated;
+  transform-origin: 8px 1px;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), filter 0.16s ease;
+}
+
+.tl-pixel-hand[data-mode="handle"] svg {
+  transform: scale(1.24);
+  filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.65));
+}
+
+.tl-pixel-hand[data-pressed="true"] svg {
+  transform: scale(0.92) rotate(2deg);
+}
+
+.tl-pixel-hand[data-mode="handle"][data-pressed="true"] svg {
+  transform: scale(1.15) rotate(2deg);
 }
 
 .tl-thread-path {

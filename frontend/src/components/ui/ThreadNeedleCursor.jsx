@@ -5,6 +5,7 @@ const INTERACTIVE_SELECTOR =
 
 const CANVAS_SELECTOR = '.react-flow';
 const HAND_TARGET_SELECTOR = `${CANVAS_SELECTOR}, [draggable="true"], .cursor-grab`;
+const HANDLE_SELECTOR = '.react-flow__handle';
 
 const TEXT_SELECTOR =
   'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"]';
@@ -16,6 +17,7 @@ export function ThreadNeedleCursor() {
   const [enabled, setEnabled] = useState(false);
   const needleRef = useRef(null);
   const pathRef = useRef(null);
+  const handRef = useRef(null);
 
   useEffect(() => {
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -43,7 +45,8 @@ export function ThreadNeedleCursor() {
 
     const needle = needleRef.current;
     const path = pathRef.current;
-    if (!needle || !path) return undefined;
+    const hand = handRef.current;
+    if (!needle || !path || !hand) return undefined;
 
     let mouseX = -100;
     let mouseY = -100;
@@ -62,14 +65,17 @@ export function ThreadNeedleCursor() {
     }));
 
     const applyVisualState = () => {
-      const hidden = !isVisible || mode === 'text' || mode === 'hand';
-      const opacity = hidden ? '0' : '1';
-      needle.style.opacity = opacity;
-      path.style.opacity = opacity;
+      const handVisible = isVisible && (mode === 'hand' || mode === 'handle');
+      const needleVisible = isVisible && mode !== 'text' && !handVisible;
+      needle.style.opacity = needleVisible ? '1' : '0';
+      path.style.opacity = needleVisible ? '1' : '0';
+      hand.style.opacity = handVisible ? '1' : '0';
 
       needle.dataset.mode = mode;
       needle.dataset.pressed = isPressed ? 'true' : 'false';
       path.dataset.mode = mode;
+      hand.dataset.mode = mode;
+      hand.dataset.pressed = isPressed ? 'true' : 'false';
     };
 
     const buildSmoothPath = () => {
@@ -111,6 +117,7 @@ export function ThreadNeedleCursor() {
       }
 
       needle.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+      hand.style.transform = `translate3d(${mouseX - 8}px, ${mouseY - 1}px, 0)`;
       path.setAttribute('d', buildSmoothPath());
 
       rafId = window.requestAnimationFrame(tick);
@@ -130,6 +137,8 @@ export function ThreadNeedleCursor() {
       const target = eventTarget instanceof Element ? eventTarget : null;
       if (target?.closest(TEXT_SELECTOR)) {
         mode = 'text';
+      } else if (target?.closest(HANDLE_SELECTOR)) {
+        mode = 'handle';
       } else if (target?.closest(HAND_TARGET_SELECTOR)) {
         mode = 'hand';
       } else if (target?.closest(INTERACTIVE_SELECTOR)) {
@@ -152,27 +161,22 @@ export function ThreadNeedleCursor() {
 
     const handlePointerDown = (event) => {
       isPressed = true;
-      const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest(HAND_TARGET_SELECTOR)) {
-        document.documentElement.classList.add('tl-hand-grabbing');
-      }
       applyVisualState();
     };
 
     const handlePointerUp = () => {
       isPressed = false;
-      document.documentElement.classList.remove('tl-hand-grabbing');
       applyVisualState();
     };
 
     const handleDragStart = () => {
-      document.documentElement.classList.add('tl-hand-grabbing');
+      isPressed = true;
+      applyVisualState();
     };
 
     const handleWindowBlur = () => {
       isVisible = false;
       isPressed = false;
-      document.documentElement.classList.remove('tl-hand-grabbing');
       applyVisualState();
     };
 
@@ -207,7 +211,6 @@ export function ThreadNeedleCursor() {
       window.removeEventListener('drop', handlePointerUp);
       window.removeEventListener('blur', handleWindowBlur);
       document.removeEventListener('mouseleave', handleMouseLeave);
-      document.documentElement.classList.remove('tl-hand-grabbing');
     };
   }, [enabled]);
 
@@ -270,6 +273,22 @@ export function ThreadNeedleCursor() {
             stroke="#ef4444"
             strokeWidth="0.45"
           />
+        </svg>
+      </div>
+      <div ref={handRef} className="tl-pixel-hand" data-mode="default" data-pressed="false">
+        <svg width="28" height="28" viewBox="0 0 28 28" shapeRendering="crispEdges" aria-hidden="true">
+          <path
+            d="M8 1H13V3H15V10H17V8H20V10H22V12H24V20H22V22H20V24H10V22H8V20H6V17H4V14H7V16H8V1Z"
+            fill="#111318"
+            stroke="#111318"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M9 3H12V5H14V12H18V10H19V12H21V14H23V20H21V22H11V20H9V18H7V16H9V18H10V4H9Z"
+            fill="#f4f4f5"
+          />
+          <path d="M11 21H19V23H11Z" fill="#ef4444" />
         </svg>
       </div>
     </div>
