@@ -4,6 +4,7 @@ import {
   Undo2,
   Redo2,
   Maximize2,
+  Trash2,
   Share2,
   ShieldCheck,
   ArrowLeft,
@@ -23,6 +24,8 @@ export function TopToolbar({
   canUndo = true,
   canRedo = false,
   onFitView,
+  onClearCanvas,
+  canClearCanvas = false,
   onOpenShare,
   onToggleAnalysis,
   analysisOpen,
@@ -124,6 +127,17 @@ export function TopToolbar({
           className="h-6 w-6 rounded text-neutral-400 hover:text-white flex items-center justify-center toolbar-action-btn"
         >
           <Maximize2 className="h-3.5 w-3.5" />
+        </button>
+        <div className="h-3.5 w-px bg-neutral-800 mx-0.5" />
+        <button
+          type="button"
+          onClick={onClearCanvas}
+          disabled={!canClearCanvas}
+          title="Clear Canvas"
+          aria-label="Clear canvas"
+          className="h-6 w-6 rounded text-neutral-400 hover:text-rose-400 disabled:opacity-30 disabled:hover:text-neutral-400 flex items-center justify-center toolbar-action-btn"
+        >
+          <Trash2 className="h-3.5 w-3.5" />
         </button>
       </div>
 

@@ -247,6 +247,15 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
     setSaveStatus('unsaved');
   }, [future, nodes, edges, setNodes, setEdges]);
 
+  const handleClearCanvas = useCallback(() => {
+    if (nodes.length === 0 && edges.length === 0) return;
+    if (!window.confirm('Clear the entire canvas? This will remove all components and connections.')) return;
+
+    setNodes([]);
+    setEdges([]);
+    setSelectedNode(null);
+  }, [nodes.length, edges.length, setNodes, setEdges]);
+
   // Trigger unsaved indicator on changes and track active drags
   const handleNodesChangeWrapped = useCallback(
     (changes) => {
@@ -742,6 +751,8 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
         canUndo={history.length > 0}
         canRedo={future.length > 0}
         onFitView={handleFitView}
+        onClearCanvas={handleClearCanvas}
+        canClearCanvas={nodes.length > 0 || edges.length > 0}
         onOpenShare={() => setShareModalOpen(true)}
         onToggleAnalysis={() => setAnalysisOpen((prev) => !prev)}
         analysisOpen={analysisOpen}
