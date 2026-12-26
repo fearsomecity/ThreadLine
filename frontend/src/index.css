@@ -300,9 +300,20 @@ html.tl-needle-cursor .react-flow * {
   cursor: grab !important;
 }
 
-html.tl-needle-cursor.tl-canvas-grabbing .react-flow,
-html.tl-needle-cursor.tl-canvas-grabbing .react-flow * {
+html.tl-needle-cursor.tl-hand-grabbing .react-flow,
+html.tl-needle-cursor.tl-hand-grabbing .react-flow *,
+html.tl-needle-cursor.tl-hand-grabbing [draggable="true"],
+html.tl-needle-cursor.tl-hand-grabbing [draggable="true"] *,
+html.tl-needle-cursor.tl-hand-grabbing .cursor-grab,
+html.tl-needle-cursor.tl-hand-grabbing .cursor-grab * {
   cursor: grabbing !important;
+}
+
+html.tl-needle-cursor [draggable="true"],
+html.tl-needle-cursor [draggable="true"] *,
+html.tl-needle-cursor .cursor-grab,
+html.tl-needle-cursor .cursor-grab * {
+  cursor: grab !important;
 }
 
 html.tl-needle-cursor .react-flow input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),

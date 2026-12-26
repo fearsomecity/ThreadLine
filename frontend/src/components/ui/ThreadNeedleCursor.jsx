@@ -4,6 +4,7 @@ const INTERACTIVE_SELECTOR =
   'a, button, [role="button"], select, label[for], input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"], .cursor-pointer';
 
 const CANVAS_SELECTOR = '.react-flow';
+const HAND_TARGET_SELECTOR = `${CANVAS_SELECTOR}, [draggable="true"], .cursor-grab`;
 
 const TEXT_SELECTOR =
   'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"]';
@@ -61,7 +62,7 @@ export function ThreadNeedleCursor() {
     }));
 
     const applyVisualState = () => {
-      const hidden = !isVisible || mode === 'text' || mode === 'canvas';
+      const hidden = !isVisible || mode === 'text' || mode === 'hand';
       const opacity = hidden ? '0' : '1';
       needle.style.opacity = opacity;
       path.style.opacity = opacity;
@@ -129,8 +130,8 @@ export function ThreadNeedleCursor() {
       const target = eventTarget instanceof Element ? eventTarget : null;
       if (target?.closest(TEXT_SELECTOR)) {
         mode = 'text';
-      } else if (target?.closest(CANVAS_SELECTOR)) {
-        mode = 'canvas';
+      } else if (target?.closest(HAND_TARGET_SELECTOR)) {
+        mode = 'hand';
       } else if (target?.closest(INTERACTIVE_SELECTOR)) {
         mode = 'pointer';
       } else {
@@ -152,26 +153,26 @@ export function ThreadNeedleCursor() {
     const handlePointerDown = (event) => {
       isPressed = true;
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest(CANVAS_SELECTOR)) {
-        document.documentElement.classList.add('tl-canvas-grabbing');
+      if (target?.closest(HAND_TARGET_SELECTOR)) {
+        document.documentElement.classList.add('tl-hand-grabbing');
       }
       applyVisualState();
     };
 
     const handlePointerUp = () => {
       isPressed = false;
-      document.documentElement.classList.remove('tl-canvas-grabbing');
+      document.documentElement.classList.remove('tl-hand-grabbing');
       applyVisualState();
     };
 
     const handleDragStart = () => {
-      document.documentElement.classList.add('tl-canvas-grabbing');
+      document.documentElement.classList.add('tl-hand-grabbing');
     };
 
     const handleWindowBlur = () => {
       isVisible = false;
       isPressed = false;
-      document.documentElement.classList.remove('tl-canvas-grabbing');
+      document.documentElement.classList.remove('tl-hand-grabbing');
       applyVisualState();
     };
 
@@ -206,7 +207,7 @@ export function ThreadNeedleCursor() {
       window.removeEventListener('drop', handlePointerUp);
       window.removeEventListener('blur', handleWindowBlur);
       document.removeEventListener('mouseleave', handleMouseLeave);
-      document.documentElement.classList.remove('tl-canvas-grabbing');
+      document.documentElement.classList.remove('tl-hand-grabbing');
     };
   }, [enabled]);
 
