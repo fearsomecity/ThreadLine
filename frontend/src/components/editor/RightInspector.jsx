@@ -4,6 +4,8 @@ import {
   Trash2,
   Shield,
   Info,
+  ChevronLeft,
+  ChevronRight,
   ShieldAlert,
   AlertCircle,
   Wrench,
@@ -34,31 +36,63 @@ export function RightInspector({
   onDismissFinding,
   onApplyFix,
   onClose,
+  isCollapsed = false,
+  onToggleCollapse,
 }) {
   const nodeFindings = useMemo(
     () => findings.filter((finding) => selectedNode && finding.relatedNodeIds?.includes(selectedNode.id)),
     [findings, selectedNode?.id]
   );
 
+  if (isCollapsed) {
+    return (
+      <aside className="absolute right-0 top-2 z-50">
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          className="flex h-8 w-8 items-center justify-center rounded-l-md border border-r-0 border-neutral-700 bg-[#181818] text-neutral-400 shadow-lg transition-colors hover:bg-neutral-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+          aria-label="Expand inspector"
+          title="Expand inspector"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+      </aside>
+    );
+  }
+
   if (!selectedNode) {
     return (
-      <aside className="h-full w-full max-w-[320px] sm:w-72 border-l border-neutral-800 bg-[#141414] flex flex-col items-center justify-center p-5 text-center select-none z-20 shrink-0 overflow-hidden">
-        <div className="h-9 w-9 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-neutral-400 mb-2">
-          <Sliders className="h-4 w-4" />
+      <aside className="relative h-full w-full max-w-[320px] sm:w-72 border-l border-neutral-800 bg-[#141414] flex flex-col select-none z-20 shrink-0 overflow-hidden">
+        <div className="h-10 shrink-0 border-b border-neutral-800 px-3.5 flex items-center justify-between">
+          <span className="text-xs font-semibold text-white">Inspector</span>
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+            aria-label="Collapse inspector"
+            title="Collapse inspector"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
-        <h3 className="text-xs font-medium text-white">No Selection</h3>
-        <p className="text-[11px] text-neutral-400 mt-1 max-w-[170px]">
-          Click any component on the canvas to inspect its topology.
-        </p>
-
-        <div className="mt-5 p-3 rounded-lg border border-neutral-800 bg-[#181818] text-xs text-left w-full space-y-2 text-neutral-400">
-          <div className="flex items-center gap-1.5 text-white font-medium text-xs">
-            <Info className="h-3.5 w-3.5 text-neutral-300" />
-            <span>Shortcuts</span>
+        <div className="flex-1 flex flex-col items-center justify-center p-5 text-center">
+          <div className="h-9 w-9 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-neutral-400 mb-2">
+            <Sliders className="h-4 w-4" />
           </div>
-          <div className="text-[11px]"><kbd className="px-1 py-0.5 rounded bg-[#111111] text-neutral-300 border border-neutral-700 font-sans">Del</kbd> Delete node or wire</div>
-          <div className="text-[11px]"><kbd className="px-1 py-0.5 rounded bg-[#111111] text-neutral-300 border border-neutral-700 font-sans">Ctrl+Z</kbd> Undo</div>
-          <div className="text-[11px]"><kbd className="px-1 py-0.5 rounded bg-[#111111] text-neutral-300 border border-neutral-700 font-sans">Space+Drag</kbd> Pan</div>
+          <h3 className="text-xs font-medium text-white">No Selection</h3>
+          <p className="text-[11px] text-neutral-400 mt-1 max-w-[170px]">
+            Click any component on the canvas to inspect its topology.
+          </p>
+
+          <div className="mt-5 p-3 rounded-lg border border-neutral-800 bg-[#181818] text-xs text-left w-full space-y-2 text-neutral-400">
+            <div className="flex items-center gap-1.5 text-white font-medium text-xs">
+              <Info className="h-3.5 w-3.5 text-neutral-300" />
+              <span>Shortcuts</span>
+            </div>
+            <div className="text-[11px]"><kbd className="px-1 py-0.5 rounded bg-[#111111] text-neutral-300 border border-neutral-700 font-sans">Del</kbd> Delete node or wire</div>
+            <div className="text-[11px]"><kbd className="px-1 py-0.5 rounded bg-[#111111] text-neutral-300 border border-neutral-700 font-sans">Ctrl+Z</kbd> Undo</div>
+            <div className="text-[11px]"><kbd className="px-1 py-0.5 rounded bg-[#111111] text-neutral-300 border border-neutral-700 font-sans">Space+Drag</kbd> Pan</div>
+          </div>
         </div>
       </aside>
     );
@@ -96,6 +130,15 @@ export function RightInspector({
         <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${theme.bg} ${theme.border} ${theme.accentText} capitalize`}>
           {theme.name}
         </span>
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+          aria-label="Collapse inspector"
+          title="Collapse inspector"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
         {onClose && (
           <button
             type="button"

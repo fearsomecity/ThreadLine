@@ -109,6 +109,7 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selectedNode, setSelectedNode] = useState(null);
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
   // Auto-collapse palette on small screens
   const [paletteCollapsed, setPaletteCollapsed] = useState(
     () => typeof window !== 'undefined' && window.innerWidth < 768
@@ -773,13 +774,13 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
         />
 
         {/* Right Node Inspector — hidden on mobile when nothing selected or AI Teacher open */}
-        <div className={`${selectedNode && !aiTeacherOpen ? 'absolute inset-y-0 right-0 z-40 flex shadow-2xl md:relative md:z-auto md:shadow-none' : !aiTeacherOpen ? 'hidden md:flex' : 'hidden'} flex-col`}>
+        <div className={`${selectedNode && !aiTeacherOpen ? 'absolute inset-y-0 right-0 z-40 flex shadow-2xl md:relative md:z-auto md:shadow-none' : !aiTeacherOpen ? 'hidden md:relative md:flex' : 'hidden'} ${inspectorCollapsed ? 'w-0 overflow-visible' : ''} flex-col shrink-0`}>
           <RightInspector
             selectedNode={selectedNode}
             onUpdateNodeData={handleUpdateNodeData}
             onDeleteNode={handleDeleteNode}
-            isCollapsed={false}
-            onToggleCollapse={() => { }}
+            isCollapsed={inspectorCollapsed}
+            onToggleCollapse={() => setInspectorCollapsed((prev) => !prev)}
             findings={findings}
             onDismissFinding={handleDismissFinding}
             onApplyFix={handleApplyFix}
