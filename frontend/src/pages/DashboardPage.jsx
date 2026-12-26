@@ -141,12 +141,12 @@ export function DashboardPage({
               <span>{healthyCount}</span>
               {healthyCount > 0 && (
                 <span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">
-                  Healthy
+                  Clear
                 </span>
               )}
             </div>
             <div className="text-[11px] text-neutral-400 mt-0.5">
-              Zero single-point-of-failure risks
+              {healthyCount === 1 ? 'architecture' : 'architectures'} without flagged issues
             </div>
           </div>
 
