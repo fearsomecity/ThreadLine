@@ -17,6 +17,7 @@ import {
   INITIAL_SAMPLE_EDGES,
 } from '../mock/sampleData';
 import { projectsApi } from '../services/projectsApi';
+import { autoLayoutGraph } from '../utils/autoLayout';
 
 const DEFAULT_TECH = {
   // Edge & Ingress
@@ -98,6 +99,7 @@ function serializeGraph(nodes, edges) {
       sourceHandle: e.sourceHandle || null,
       targetHandle: e.targetHandle || null,
       label: e.label || null,
+      layout: e.data?.layout || null,
     })),
   });
 }
@@ -683,6 +685,23 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
     }
   };
 
+  const handleAutoLayout = () => {
+    if (nodes.length === 0) return;
+
+    const layout = autoLayoutGraph(nodes, edges);
+    isRestoringRef.current = true;
+    committedSnapshotRef.current = { nodes: layout.nodes, edges: layout.edges };
+    setHistory((current) => [...current.slice(-49), { nodes, edges }]);
+    setFuture([]);
+    setNodes(layout.nodes);
+    setEdges(layout.edges);
+    setSelectedNode(null);
+    setSaveStatus('unsaved');
+    window.setTimeout(() => {
+      reactFlowInstance?.fitView({ padding: 0.15, duration: 700 });
+    }, 60);
+  };
+
   // Keyboard shortcut listener (Ctrl+S, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z)
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -762,6 +781,8 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
         canUndo={history.length > 0}
         canRedo={future.length > 0}
         onFitView={handleFitView}
+        onAutoLayout={handleAutoLayout}
+        canAutoLayout={nodes.length > 0}
         onClearCanvas={handleClearCanvas}
         canClearCanvas={nodes.length > 0 || edges.length > 0}
         onOpenShare={() => setShareModalOpen(true)}

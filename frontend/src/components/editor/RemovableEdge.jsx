@@ -3,6 +3,7 @@ import {
   BaseEdge,
   EdgeLabelRenderer,
   getBezierPath,
+  getSmoothStepPath,
   useReactFlow,
 } from '@xyflow/react';
 import { X } from 'lucide-react';
@@ -18,11 +19,13 @@ export function RemovableEdge({
   style = {},
   markerEnd,
   selected,
+  data,
 }) {
   const { setEdges } = useReactFlow();
   const [isHovered, setIsHovered] = useState(false);
 
-  const [edgePath, labelX, labelY] = getBezierPath({
+  const getPath = data?.layout === 'orthogonal' ? getSmoothStepPath : getBezierPath;
+  const [edgePath, labelX, labelY] = getPath({
     sourceX,
     sourceY,
     sourcePosition,

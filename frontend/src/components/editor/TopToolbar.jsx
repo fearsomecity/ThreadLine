@@ -12,6 +12,7 @@ import {
   Check,
   Save,
   BookOpen,
+  Workflow,
 } from 'lucide-react';
 
 export function TopToolbar({
@@ -24,6 +25,8 @@ export function TopToolbar({
   canUndo = true,
   canRedo = false,
   onFitView,
+  onAutoLayout,
+  canAutoLayout = false,
   onClearCanvas,
   canClearCanvas = false,
   onOpenShare,
@@ -124,9 +127,20 @@ export function TopToolbar({
         <button
           onClick={onFitView}
           title="Fit View"
+          aria-label="Fit view"
           className="h-6 w-6 rounded text-neutral-400 hover:text-white flex items-center justify-center toolbar-action-btn"
         >
           <Maximize2 className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={onAutoLayout}
+          disabled={!canAutoLayout}
+          title="Auto layout"
+          aria-label="Auto layout"
+          className="h-6 w-6 rounded text-neutral-400 hover:text-white disabled:opacity-30 disabled:hover:text-neutral-400 flex items-center justify-center toolbar-action-btn"
+        >
+          <Workflow className="h-3.5 w-3.5" />
         </button>
         <div className="h-3.5 w-px bg-neutral-800 mx-0.5" />
         <button
