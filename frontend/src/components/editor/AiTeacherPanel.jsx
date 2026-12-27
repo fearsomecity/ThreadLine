@@ -21,10 +21,10 @@ import {
 import { aiApi } from '../../services/aiApi';
 
 const MODES = [
-  { id: 'architect', label: 'Architect', icon: Compass, placeholder: 'Design a system or add a component (e.g. "Add Redis cache")…' },
-  { id: 'audit', label: 'Audit', icon: ShieldAlert, placeholder: 'Ask for a security, SPOF, or reliability red-team audit…' },
-  { id: 'scale', label: 'Scale', icon: TrendingUp, placeholder: 'Estimate traffic, bottlenecks, sharding & cloud cost…' },
-  { id: 'tutor', label: 'Tutor', icon: BookOpen, placeholder: 'Ask any distributed systems question or "why"…' },
+  { id: 'architect', label: 'Design', icon: Compass, placeholder: 'Describe a system or request a canvas change...' },
+  { id: 'audit', label: 'Audit', icon: ShieldAlert, placeholder: 'What should I review? Security, reliability, or failure risks...' },
+  { id: 'scale', label: 'Scale', icon: TrendingUp, placeholder: 'What traffic or growth should this system handle?' },
+  { id: 'tutor', label: 'Tutor', icon: BookOpen, placeholder: 'Ask a question about this architecture...' },
 ];
 
 const SCALES = [
@@ -235,8 +235,7 @@ function TradeoffsAccordion({ tradeoffs }) {
 
 const INITIAL_MESSAGE = {
   role: 'assistant',
-  content:
-    'Threadline AI is ready. Pick a mode above (**Architect**, **Audit**, **Scale**, or **Tutor**) and a target scale to design systems, find failure modes, or patch your canvas directly.',
+  content: 'Describe the system you are designing, ask for a review, or ask how a component works.',
 };
 
 export function AiTeacherPanel({
@@ -350,24 +349,24 @@ export function AiTeacherPanel({
   const getQuickPrompts = () => {
     if (mode === 'audit') {
       return nodes.length > 0
-        ? ['Run a full security & SPOF audit', 'Audit my canvas and fix all critical flaws']
-        : ['Design a zero-trust API gateway architecture'];
+        ? ['Review security and reliability', 'Show me the critical risks']
+        : ['What should a zero-trust API include?'];
     }
     if (mode === 'scale') {
       return nodes.length > 0
-        ? ['Estimate peak traffic, cost & bottleneck', 'Scale this architecture for 10x traffic']
-        : ['Size a video streaming backend for this scale'];
+        ? ['Estimate current capacity', 'Find the main bottleneck']
+        : ['Estimate capacity for a video platform'];
     }
     if (mode === 'tutor') {
       return [
         ...(selectedNode ? [`Explain "${selectedNode.data?.label || 'this node'}" simply`] : []),
-        ...(nodes.length > 0 ? ['Walk me through request flow end-to-end'] : ['Kafka vs RabbitMQ: when to pick which?']),
+        ...(nodes.length > 0 ? ['Explain the request flow'] : ['When should I use Kafka over RabbitMQ?']),
       ];
     }
     return [
       ...(nodes.length === 0
-        ? ['Design a scalable e-commerce system', 'Build a real-time chat app like WhatsApp']
-        : ['Add Redis cache + read replica to my canvas', 'Decouple heavy tasks with Kafka + worker']),
+        ? ['Design a three-tier web app', 'Add a Redis cache']
+        : ['Add a Redis cache', 'Add Kafka and a background worker']),
     ];
   };
 
@@ -410,11 +409,7 @@ export function AiTeacherPanel({
       {/* Header */}
       <div className="h-10 border-b border-neutral-800 px-3 flex items-center justify-between shrink-0 select-none bg-[#101114]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
-          <span className="font-display text-xs font-semibold text-white truncate">Threadline AI</span>
-          <span className="text-[10px] font-mono text-neutral-500 hidden sm:inline">
-            {nodes.length}n · {edges.length}e{findings.length ? ` · ${findings.length}!` : ''}
-          </span>
+          <span className="text-xs font-medium text-neutral-200 truncate">Architecture assistant</span>
         </div>
 
         <div className="flex items-center gap-1">
@@ -453,7 +448,7 @@ export function AiTeacherPanel({
 
       {/* Mode Switcher + Scale Target */}
       <div className="px-2.5 py-2 border-b border-neutral-800 bg-[#101114] space-y-2 shrink-0 select-none">
-        <div className="grid grid-cols-4 gap-1 p-0.5 rounded-lg bg-black/50 border border-white/[0.06]">
+        <div className="grid grid-cols-4 border-b border-neutral-800">
           {MODES.map((item) => {
             const Icon = item.icon;
             const active = mode === item.id;
@@ -462,13 +457,13 @@ export function AiTeacherPanel({
                 key={item.id}
                 type="button"
                 onClick={() => setMode(item.id)}
-                className={`flex items-center justify-center gap-1 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`flex items-center justify-center gap-1 py-2 border-b-2 text-[11px] font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'bg-neutral-800 text-white border border-white/10'
-                    : 'text-neutral-400 hover:text-white border border-transparent'
+                    ? 'text-neutral-100 border-neutral-300'
+                    : 'text-neutral-500 border-transparent hover:text-neutral-200'
                 }`}
               >
-                <Icon className="h-3 w-3 shrink-0" />
+                <Icon className="h-3 w-3 shrink-0" strokeWidth={1.75} />
                 <span>{item.label}</span>
               </button>
             );
@@ -477,8 +472,8 @@ export function AiTeacherPanel({
 
         <div className="flex items-center justify-between gap-2 text-[10px]">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-neutral-500 font-mono uppercase">Scale:</span>
-            <div className="inline-flex rounded-md bg-black/50 border border-white/[0.07] p-0.5">
+            <span className="text-neutral-500">Target users</span>
+            <div className="inline-flex rounded-md border border-neutral-800 p-0.5">
               {SCALES.map((s) => (
                 <button
                   key={s.id}
@@ -486,8 +481,8 @@ export function AiTeacherPanel({
                   onClick={() => setScaleTarget(s.id)}
                   className={`px-1.5 py-0.5 rounded font-mono text-[10px] transition-colors cursor-pointer ${
                     scaleTarget === s.id
-                      ? 'bg-white text-neutral-950 font-semibold'
-                      : 'text-neutral-400 hover:text-white'
+                      ? 'bg-neutral-700 text-white'
+                      : 'text-neutral-500 hover:text-neutral-200'
                   }`}
                 >
                   {s.label}
@@ -512,17 +507,20 @@ export function AiTeacherPanel({
 
       {/* Mode-Aware Quick Prompts */}
       {messages.length <= 2 && (
-        <div className="px-2.5 py-2 border-b border-neutral-800/80 bg-[#121316] flex flex-wrap gap-1.5 shrink-0 select-none">
-          {getQuickPrompts().map((prompt) => (
-            <button
-              key={prompt}
-              type="button"
-              onClick={() => askQuestion(prompt)}
-              disabled={loading}
-              className="px-2.5 py-1 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 text-[11px] text-neutral-300 hover:text-white transition-colors cursor-pointer disabled:opacity-50 text-left"
-            >
-              {prompt}
-            </button>
+        <div className="px-3 py-2 border-b border-neutral-800/80 bg-[#121316] flex flex-wrap items-center gap-x-3 gap-y-1 shrink-0 select-none text-[11px]">
+          <span className="text-neutral-500">Try</span>
+          {getQuickPrompts().map((prompt, idx) => (
+            <React.Fragment key={prompt}>
+              {idx > 0 && <span className="text-neutral-700" aria-hidden="true">·</span>}
+              <button
+                type="button"
+                onClick={() => askQuestion(prompt)}
+                disabled={loading}
+                className="text-neutral-400 hover:text-neutral-100 transition-colors cursor-pointer disabled:opacity-50 text-left"
+              >
+                {prompt}
+              </button>
+            </React.Fragment>
           ))}
         </div>
       )}
@@ -538,6 +536,8 @@ export function AiTeacherPanel({
               className={`group/msg relative max-w-[96%] rounded-xl px-3 py-2.5 text-xs leading-relaxed ${
                 msg.role === 'user'
                   ? 'bg-white text-neutral-950 font-medium'
+                  : idx === 0
+                  ? 'text-neutral-400 w-full px-0 py-1'
                   : 'bg-[#191b20] border border-white/[0.08] text-neutral-200 w-full'
               }`}
             >
