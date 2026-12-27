@@ -3,12 +3,11 @@ import React, { useEffect, useRef, useState } from 'react';
 const INTERACTIVE_SELECTOR =
   'a, button, [role="button"], select, label[for], input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"], .cursor-pointer';
 
-const CANVAS_SELECTOR = '.react-flow';
-const HAND_TARGET_SELECTOR = `${CANVAS_SELECTOR}, [draggable="true"], .cursor-grab`;
+const HAND_TARGET_SELECTOR = '.react-flow__pane, .react-flow__node, [draggable="true"], .cursor-grab';
 const HANDLE_SELECTOR = '.react-flow__handle';
 
 const TEXT_SELECTOR =
-  'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"]';
+  'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"], .tl-selectable-text';
 
 const THREAD_SEGMENTS = 9;
 const SEGMENT_LENGTH = 5.5;

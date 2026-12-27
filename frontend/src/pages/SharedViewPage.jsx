@@ -112,7 +112,7 @@ export function SharedViewPage({ token, onGoHome }) {
   }
 
   return (
-    <div className="h-screen w-screen bg-[#0d0d0d] text-neutral-100 flex flex-col overflow-hidden select-none">
+    <div className="h-screen w-screen bg-[#0d0d0d] text-neutral-100 flex flex-col overflow-hidden">
       {/* Top Header */}
       <header className="h-11 border-b border-neutral-800 bg-[#121212] px-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">

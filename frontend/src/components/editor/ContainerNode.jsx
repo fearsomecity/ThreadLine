@@ -160,12 +160,12 @@ export const ContainerNode = memo(({ data, selected }) => {
           <span className={`text-[10px] font-mono font-semibold tracking-wider ${theme.text}`}>
             {theme.tag}
           </span>
-          <span className="text-xs font-medium text-white truncate">
+          <span className="tl-selectable-text nodrag !select-text text-xs font-medium text-white truncate">
             {data.label || theme.tag}
           </span>
         </div>
         {data.technology && (
-          <span className="text-[10px] font-mono text-neutral-400 shrink-0 px-1.5 py-0.5 rounded bg-black/30 border border-white/5">
+          <span className="tl-selectable-text nodrag !select-text text-[10px] font-mono text-neutral-400 shrink-0 px-1.5 py-0.5 rounded bg-black/30 border border-white/5">
             {data.technology}
           </span>
         )}

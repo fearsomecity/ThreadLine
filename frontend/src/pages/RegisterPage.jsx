@@ -49,7 +49,7 @@ export function RegisterPage({ onRegisterSuccess, onGoToLogin, onGoHome }) {
   };
 
   return (
-    <div className="h-full w-full overflow-y-auto bg-[#0d0d0d] select-none relative">
+    <div className="h-full w-full overflow-y-auto bg-[#0d0d0d] relative">
       <div className="min-h-full w-full flex flex-col items-center justify-center px-4 sm:px-6 pt-24 sm:pt-28 pb-8">
         <div className="w-full max-w-md md:max-w-4xl my-auto">
           {/* Blueprint Schematic + Form Split Workspace */}

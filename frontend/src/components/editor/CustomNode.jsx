@@ -1251,13 +1251,13 @@ export const CustomNode = memo(({ data, selected }) => {
                 className={`h-6 w-6 ${theme.iconColor}`}
               />
             </div>
-            <div className="font-semibold text-xs text-white truncate w-full" title={label}>
+            <div className="tl-selectable-text nodrag !select-text font-semibold text-xs text-white truncate w-full" title={label}>
               {label}
             </div>
           </div>
 
           <div className={`flex ${isVertical ? 'flex-col items-center gap-0.5' : 'items-center justify-between'} text-[10px] text-neutral-400 mt-2 pt-1.5 border-t ${theme.subtleBorder}`}>
-            <span className="truncate">{data.technology || 'PostgreSQL'}</span>
+            <span className="tl-selectable-text nodrag !select-text truncate">{data.technology || 'PostgreSQL'}</span>
             <span className="text-neutral-300 font-medium">
               {instances} {instances > 1 ? 'nodes' : 'node'}
             </span>
@@ -1309,10 +1309,10 @@ export const CustomNode = memo(({ data, selected }) => {
               />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="font-semibold text-xs text-white truncate" title={label}>
+              <div className="tl-selectable-text nodrag !select-text font-semibold text-xs text-white truncate" title={label}>
                 {label}
               </div>
-              <div className="text-[10px] text-neutral-400 truncate">
+              <div className="tl-selectable-text nodrag !select-text text-[10px] text-neutral-400 truncate">
                 {data.technology || (type === 'streaming' ? 'Kafka' : 'RabbitMQ')}
               </div>
             </div>
@@ -1382,14 +1382,14 @@ export const CustomNode = memo(({ data, selected }) => {
             />
           </div>
 
-          <div className="font-semibold text-xs text-white truncate w-full pt-0.5" title={label}>
+          <div className="tl-selectable-text nodrag !select-text font-semibold text-xs text-white truncate w-full pt-0.5" title={label}>
             {label}
           </div>
         </div>
 
         {/* Technology Footer */}
         <div className={`mt-2 pt-1.5 border-t ${theme.subtleBorder} text-center`}>
-          <span className="block text-[10px] text-neutral-400 truncate">
+          <span className="tl-selectable-text nodrag !select-text block text-[10px] text-neutral-400 truncate">
             {data.technology || 'Standard'}
           </span>
         </div>

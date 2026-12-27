@@ -769,7 +769,7 @@ export function EditorPage({ project, onBackToDashboard, onProjectSaved }) {
   }, [nodes, findings]);
 
   return (
-    <div className="h-full w-full flex-1 flex flex-col bg-[#0d0d0d] overflow-hidden select-none">
+    <div className="h-full w-full flex-1 flex flex-col bg-[#0d0d0d] overflow-hidden">
       {/* Top Toolbar */}
       <TopToolbar
         projectName={projectName}

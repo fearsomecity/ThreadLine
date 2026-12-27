@@ -59,7 +59,7 @@ export function LandingPage({
   return (
     <div
       onScroll={handleScroll}
-      className="relative min-h-full flex-1 overflow-y-auto overflow-x-hidden bg-[#0d0d0d] text-chatgpt-text flex flex-col select-none"
+      className="relative min-h-full flex-1 overflow-y-auto overflow-x-hidden bg-[#0d0d0d] text-chatgpt-text flex flex-col"
     >
       {/* Full-bleed Parallax Particle Video Background */}
       <div className="sticky top-0 h-0 w-full z-0 pointer-events-none overflow-visible">
