@@ -11,6 +11,7 @@ import {
   Clock,
   Copy,
   CreditCard,
+  Cpu,
   DatabaseBackup,
   Disc,
   DoorOpen,
