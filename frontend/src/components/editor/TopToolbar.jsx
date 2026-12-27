@@ -11,7 +11,7 @@ import {
   Cloud,
   Check,
   Save,
-  GraduationCap,
+  BookOpen,
 } from 'lucide-react';
 
 export function TopToolbar({
@@ -141,39 +141,37 @@ export function TopToolbar({
         </button>
       </div>
 
-      {/* Right: Validation, Simulation & Share */}
+      {/* Right: Analysis, Tutor & Share */}
       <div className="flex items-center gap-1.5">
-        {/* Rules Analysis */}
         <button
           onClick={onToggleAnalysis}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer tactile-btn ${
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer tactile-btn transition-colors ${
             analysisOpen
-              ? 'bg-neutral-800 text-white border-neutral-600 shadow-sm'
-              : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:text-white'
+              ? 'bg-neutral-800 text-white border-neutral-700'
+              : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:text-white hover:bg-neutral-800'
           }`}
-          title="Rules Analysis"
+          title="Toggle rules analysis"
         >
-          <ShieldCheck className={`h-3.5 w-3.5 ${analysisOpen ? 'text-neutral-100' : 'text-neutral-400'}`} />
-          <span className="hidden sm:inline">Rules Analysis</span>
+          <ShieldCheck className={`h-3.5 w-3.5 ${analysisOpen ? 'text-neutral-200' : 'text-neutral-500'}`} />
+          <span className="hidden sm:inline">Analysis</span>
           {totalIssues > 0 && (
             <span className="ml-0.5 px-1.5 py-0.2 rounded text-[10px] font-medium bg-neutral-800 text-neutral-300 border border-white/5">
               {totalIssues}
             </span>
           )}
         </button>
-        {/* AI Teacher */}
         {onToggleAiTeacher && (
           <button
             onClick={onToggleAiTeacher}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer tactile-btn ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer tactile-btn transition-colors ${
               aiTeacherOpen
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-sm'
-                : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:text-white'
+                ? 'bg-neutral-800 text-white border-neutral-700'
+                : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:text-white hover:bg-neutral-800'
             }`}
-            title="Open AI Teacher"
+            title="Open the architecture tutor"
           >
-            <GraduationCap className={`h-3.5 w-3.5 ${aiTeacherOpen ? 'text-emerald-300' : 'text-emerald-400'}`} />
-            <span className="hidden sm:inline">AI Teacher</span>
+            <BookOpen className={`h-3.5 w-3.5 ${aiTeacherOpen ? 'text-neutral-200' : 'text-neutral-500'}`} />
+            <span className="hidden sm:inline">Tutor</span>
           </button>
         )}
         {/* Share */}
