@@ -18,6 +18,17 @@ const SharedViewPage = lazyPage(() => import('./pages/SharedViewPage'), 'SharedV
 const NewProjectModal = lazyPage(() => import('./pages/NewProjectModal'), 'NewProjectModal');
 const OAuthCallbackPage = lazyPage(() => import('./pages/OAuthCallbackPage'), 'OAuthCallbackPage');
 
+function readCachedUser() {
+  try {
+    const cachedUser = JSON.parse(localStorage.getItem('threadline_user') || 'null');
+    return cachedUser && typeof cachedUser === 'object' && !Array.isArray(cachedUser) && (cachedUser.id || cachedUser.email)
+      ? cachedUser
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function RouteFallback() {
   return (
     <div className="flex flex-1 min-h-full w-full items-center justify-center bg-[#0d0d0d]">
@@ -40,24 +51,17 @@ export default function App() {
   const [currentRoute, setCurrentRoute] = useState(() => {
     try {
       const savedRoute = sessionStorage.getItem('threadline_route');
-      const cached = localStorage.getItem('threadline_user');
-      if (cached && (savedRoute === 'dashboard' || savedRoute === 'editor')) {
+      const cachedUser = readCachedUser();
+      if (cachedUser && (savedRoute === 'dashboard' || savedRoute === 'editor')) {
         return savedRoute;
       }
-      return cached ? 'dashboard' : 'landing';
+      return cachedUser ? 'dashboard' : 'landing';
     } catch {
       return 'landing';
     }
   });
 
-  const [user, setUser] = useState(() => {
-    try {
-      const cached = localStorage.getItem('threadline_user');
-      return cached ? JSON.parse(cached) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [user, setUser] = useState(readCachedUser);
   const [authNotice, setAuthNotice] = useState('');
   const [projects, setProjects] = useState(() => {
     try {
