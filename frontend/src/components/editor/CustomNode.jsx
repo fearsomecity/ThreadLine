@@ -1119,6 +1119,44 @@ export const COMPONENT_THEMES = {
   },
 };
 
+const ADDITIONAL_COMPONENT_THEMES = {
+  mobile_app: ['Mobile App', 'client'],
+  desktop_client: ['Desktop Client', 'client'],
+  external_client: ['External Client', 'client'],
+  web_server: ['Web Server', 'compute'],
+  application_server: ['Application Server', 'compute'],
+  backend_service: ['Backend Service', 'compute'],
+  container: ['Container', 'k8s'],
+  document_database: ['Document Database', 'nosql'],
+  wide_column_database: ['Wide-Column Database', 'nosql'],
+  database_shard: ['Database Shard', 'database'],
+  redis_cache: ['Redis Cache', 'cache'],
+  memcached: ['Memcached', 'cache'],
+  cdn_cache: ['CDN Cache', 'cdn'],
+  file_storage: ['File Storage', 'storage'],
+  elasticsearch_opensearch: ['Elasticsearch / OpenSearch', 'search'],
+  message_broker: ['Message Broker', 'queue'],
+  kafka: ['Kafka', 'streaming'],
+  rabbitmq: ['RabbitMQ', 'queue'],
+  event_bus: ['Event Bus', 'streaming'],
+  data_ingestion: ['Data Ingestion Service', 'etl'],
+  chat_server: ['Chat Server', 'websocket'],
+  authorization_service: ['Authorization Service', 'auth'],
+  identity_provider: ['Identity Provider (IdP)', 'auth'],
+  oauth_sso_provider: ['OAuth / SSO Provider', 'auth'],
+  kms: ['Key Management Service (KMS)', 'vault'],
+  vector_search: ['Vector Search', 'vectordb'],
+  rag_pipeline: ['RAG Pipeline', 'ai'],
+  ai_agent: ['AI Agent', 'ai'],
+  model_training_inference: ['Model Training / Inference Service', 'ai'],
+  build_server: ['Build Server', 'cicd'],
+  deployment_manager: ['Deployment Manager', 'cicd'],
+};
+
+Object.entries(ADDITIONAL_COMPONENT_THEMES).forEach(([type, [name, baseType]]) => {
+  COMPONENT_THEMES[type] = { ...COMPONENT_THEMES[baseType], name };
+});
+
 // Modern Ghost Handles: Clean & invisible by default, gracefully revealed on hover or selection
 const NodeHandles = memo(({ selected }) => (
   <>
