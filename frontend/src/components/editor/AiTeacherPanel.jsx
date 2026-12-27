@@ -112,6 +112,36 @@ function FormattedMessage({ content }) {
   );
 }
 
+function StreamingFormattedMessage({ content }) {
+  const text = String(content || '');
+  const [visibleLength, setVisibleLength] = useState(0);
+
+  useEffect(() => {
+    setVisibleLength(0);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setVisibleLength(text.length);
+      return undefined;
+    }
+
+    let currentLength = 0;
+    const timer = window.setInterval(() => {
+      if (currentLength >= text.length) {
+        window.clearInterval(timer);
+        return;
+      }
+
+      const remaining = text.slice(currentLength);
+      const chunk = remaining.match(/^(?:\s+)?(?:[-*•]\s+|\d+\.\s+|\*\*[^*]+\*\*|`[^`]+`|[^\s]+)/)?.[0];
+      currentLength = Math.min(text.length, currentLength + (chunk?.length || 1));
+      setVisibleLength(currentLength);
+    }, 30);
+
+    return () => window.clearInterval(timer);
+  }, [text]);
+
+  return <FormattedMessage content={text.slice(0, visibleLength)} />;
+}
+
 function Scorecard({ score }) {
   if (!score) return null;
   const overallTone = SCORE_TONE(score.overall);
@@ -313,6 +343,7 @@ export function AiTeacherPanel({
         ...prev,
         {
           role: 'assistant',
+          animate: true,
           mode: result.mode,
           scaleTarget: result.scaleTarget,
           content: result.reply,
@@ -562,7 +593,11 @@ export function AiTeacherPanel({
               )}
 
               {msg.role === 'assistant' ? (
-                <FormattedMessage content={msg.content} />
+                msg.animate ? (
+                  <StreamingFormattedMessage content={msg.content} />
+                ) : (
+                  <FormattedMessage content={msg.content} />
+                )
               ) : (
                 <div className="whitespace-pre-wrap">{msg.content}</div>
               )}
