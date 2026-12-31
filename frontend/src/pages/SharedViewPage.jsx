@@ -55,7 +55,14 @@ export function SharedViewPage({ token, onGoHome }) {
   }, [token]);
 
   const nodes = project?.nodes || [];
-  const edges = project?.edges || [];
+  const edges = useMemo(
+    () =>
+      (project?.edges || []).map((edge) => ({
+        ...edge,
+        type: edge.data?.layout === 'bezier' ? 'default' : 'smoothstep',
+      })),
+    [project?.edges]
+  );
 
   const findings = useMemo(() => analyzeArchitecture(nodes, edges), [nodes, edges]);
 

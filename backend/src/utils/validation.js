@@ -93,6 +93,9 @@ function normalizeEdge(edge, index, nodeIds) {
     ...(typeof edge.targetHandle === 'string' && edge.targetHandle.length <= 64 ? { targetHandle: edge.targetHandle } : {}),
     animated: Boolean(edge.animated),
   };
+  if (isPlainObject(edge.data) && (edge.data.layout === 'orthogonal' || edge.data.layout === 'bezier')) {
+    normalized.data = { layout: edge.data.layout };
+  }
   const style = safeStyle(edge.style);
   if (style) normalized.style = style;
   return { value: normalized };

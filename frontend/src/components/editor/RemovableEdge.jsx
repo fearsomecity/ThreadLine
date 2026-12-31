@@ -24,7 +24,7 @@ export function RemovableEdge({
   const { setEdges } = useReactFlow();
   const [isHovered, setIsHovered] = useState(false);
 
-  const getPath = data?.layout === 'orthogonal' ? getSmoothStepPath : getBezierPath;
+  const getPath = data?.layout === 'bezier' ? getBezierPath : getSmoothStepPath;
   const [edgePath, labelX, labelY] = getPath({
     sourceX,
     sourceY,

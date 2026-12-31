@@ -41,4 +41,14 @@ describe('architecture payload validation', () => {
     const result = normalizeProjectPayload({ nodes: [validNode] });
     expect(result.errors?.[0]).toMatch(/together/i);
   });
+
+  it('preserves valid edge layout metadata while dropping unknown data fields', () => {
+    const targetNode = { ...validNode, id: 'service-a' };
+    const result = normalizeArchitectureGraph(
+      [validNode, targetNode],
+      [{ id: 'e1', source: 'api-gateway', target: 'service-a', data: { layout: 'orthogonal', extra: 'drop' } }]
+    );
+    expect(result.errors).toBeUndefined();
+    expect(result.value.edges[0].data).toEqual({ layout: 'orthogonal' });
+  });
 });
