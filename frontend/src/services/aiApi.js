@@ -1,7 +1,18 @@
 import { apiRequest } from './apiClient';
 
 export const aiApi = {
-  async teach({ question, projectName, nodes, edges, findings, selectedNode, history, mode = 'architect', scaleTarget = '100k' }) {
+  async teach({
+    question,
+    projectName,
+    nodes,
+    edges,
+    findings,
+    selectedNode,
+    history,
+    attachments = [],
+    mode = 'architect',
+    scaleTarget = '100k',
+  }) {
     const data = await apiRequest('/ai/teach', {
       method: 'POST',
       authenticated: true,
@@ -14,6 +25,11 @@ export const aiApi = {
         findings,
         selectedNode,
         history,
+        attachments: attachments.map(({ name, mimeType, data: base64 }) => ({
+          name,
+          mimeType,
+          data: base64,
+        })),
         mode,
         scaleTarget,
       }),

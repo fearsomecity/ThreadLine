@@ -2,6 +2,7 @@ import request from 'supertest';
 import app from '../src/app.js';
 import { sanitizeRequest } from '../src/middleware/security.js';
 import { requireRole } from '../src/routes/auth.js';
+import { validateImageAttachments } from '../src/routes/ai.js';
 
 describe('API security boundaries', () => {
   it('sets baseline security headers including CSP on API responses', async () => {
@@ -93,5 +94,31 @@ describe('API security boundaries', () => {
 
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ success: false, error: 'BadRequest' });
+  });
+
+  it('validates AI image attachments using MIME allowlist, count limit, and magic bytes', () => {
+    const validPng = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+      0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    ]).toString('base64');
+
+    const ok = validateImageAttachments([{ name: 'diagram.png', mimeType: 'image/png', data: validPng }]);
+    expect(ok.error).toBeUndefined();
+    expect(ok.value).toHaveLength(1);
+    expect(ok.value[0].mimeType).toBe('image/png');
+
+    const svg = validateImageAttachments([{ name: 'xss.svg', mimeType: 'image/svg+xml', data: Buffer.from('<svg></svg>').toString('base64') }]);
+    expect(svg.error).toMatch(/PNG, JPEG, or WebP/i);
+
+    const spoofed = validateImageAttachments([{ name: 'fake.png', mimeType: 'image/png', data: Buffer.from('not really a png file!!').toString('base64') }]);
+    expect(spoofed.error).toMatch(/does not match/i);
+
+    const tooMany = validateImageAttachments([
+      { mimeType: 'image/png', data: validPng },
+      { mimeType: 'image/png', data: validPng },
+      { mimeType: 'image/png', data: validPng },
+      { mimeType: 'image/png', data: validPng },
+    ]);
+    expect(tooMany.error).toMatch(/up to 3/i);
   });
 });

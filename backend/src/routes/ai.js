@@ -17,6 +17,80 @@ const VALID_MODES = new Set(['architect', 'audit', 'scale', 'tutor']);
 const VALID_SCALES = new Set(['1k', '100k', '1m']);
 const VALID_CATEGORIES = new Set(['reliability', 'security', 'scalability', 'cost', 'observability', 'architecture']);
 
+const MAX_ATTACHMENTS = 3;
+const MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024;
+const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
+function matchesImageSignature(buffer, mimeType) {
+  if (!buffer || buffer.length < 12) return false;
+  if (mimeType === 'image/png') {
+    const pngSig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    return pngSig.every((byte, idx) => buffer[idx] === byte);
+  }
+  if (mimeType === 'image/jpeg') {
+    return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  if (mimeType === 'image/webp') {
+    return (
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+    );
+  }
+  return false;
+}
+
+export function validateImageAttachments(rawAttachments) {
+  if (rawAttachments === undefined || rawAttachments === null) {
+    return { value: [] };
+  }
+  if (!Array.isArray(rawAttachments)) {
+    return { error: 'Attachments must be an array.' };
+  }
+  if (rawAttachments.length > MAX_ATTACHMENTS) {
+    return { error: `You can attach up to ${MAX_ATTACHMENTS} images per message.` };
+  }
+
+  const sanitized = [];
+  for (let i = 0; i < rawAttachments.length; i += 1) {
+    const item = rawAttachments[i];
+    if (!item || typeof item !== 'object') {
+      return { error: `Attachment ${i + 1} is invalid.` };
+    }
+
+    let mimeType = typeof item.mimeType === 'string' ? item.mimeType.trim().toLowerCase() : '';
+    let base64Data = typeof item.data === 'string' ? item.data.trim() : '';
+
+    const dataUrlMatch = base64Data.match(/^data:([^;]+);base64,(.+)$/s);
+    if (dataUrlMatch) {
+      if (!mimeType) mimeType = dataUrlMatch[1].trim().toLowerCase();
+      base64Data = dataUrlMatch[2].trim();
+    }
+
+    if (!ALLOWED_IMAGE_MIME_TYPES.has(mimeType)) {
+      return { error: `Attachment ${i + 1} must be a PNG, JPEG, or WebP image.` };
+    }
+    if (!base64Data || !/^[A-Za-z0-9+/=]+$/.test(base64Data)) {
+      return { error: `Attachment ${i + 1} contains invalid image data.` };
+    }
+
+    const buffer = Buffer.from(base64Data, 'base64');
+    if (buffer.length === 0 || buffer.length > MAX_ATTACHMENT_BYTES) {
+      return { error: `Attachment ${i + 1} exceeds the 2 MB image limit.` };
+    }
+    if (!matchesImageSignature(buffer, mimeType)) {
+      return { error: `Attachment ${i + 1} does not match a valid ${mimeType} file.` };
+    }
+
+    sanitized.push({
+      mimeType,
+      data: buffer.toString('base64'),
+      name: typeof item.name === 'string' ? item.name.slice(0, 80) : `image-${i + 1}`,
+    });
+  }
+
+  return { value: sanitized };
+}
+
 const VALID_NODE_TYPES = [
   'client', 'dns', 'cdn', 'waf', 'gateway', 'loadbalancer', 'reverse_proxy',
   'nat_gateway', 'internet_gateway', 'vpn', 'service_mesh', 'ingress',
@@ -361,6 +435,7 @@ router.post('/teach', authenticateToken, aiRateLimit, async (req, res) => {
       findings = [],
       selectedNode = null,
       history = [],
+      attachments: rawAttachments = [],
       mode: rawMode = 'architect',
       scaleTarget: rawScale = '100k',
     } = req.body || {};
@@ -368,13 +443,27 @@ router.post('/teach', authenticateToken, aiRateLimit, async (req, res) => {
     const mode = VALID_MODES.has(rawMode) ? rawMode : 'architect';
     const scaleTarget = VALID_SCALES.has(rawScale) ? rawScale : '100k';
 
-    if (!question || typeof question !== 'string' || !question.trim() || question.trim().length > 2_500) {
+    const validatedAttachments = validateImageAttachments(rawAttachments);
+    if (validatedAttachments.error) {
+      return res.status(400).json({
+        success: false,
+        error: 'ValidationError',
+        message: validatedAttachments.error,
+      });
+    }
+    const attachments = validatedAttachments.value;
+
+    const trimmedQuestion = typeof question === 'string' ? question.trim() : '';
+    if ((!trimmedQuestion && attachments.length === 0) || trimmedQuestion.length > 2_500) {
       return res.status(400).json({
         success: false,
         error: 'BadRequest',
-        message: 'Please enter a question or requirement (up to 2,500 characters).',
+        message: 'Please enter a question or attach an image (prompt up to 2,500 characters).',
       });
     }
+    const effectiveQuestion =
+      trimmedQuestion ||
+      'Analyze the attached image(s) in the context of system design. Explain the components, data flow, potential issues, and improvements.';
 
     const graph = normalizeArchitectureGraph(nodes, edges);
     if (graph.errors) {
@@ -432,6 +521,7 @@ router.post('/teach', authenticateToken, aiRateLimit, async (req, res) => {
       '- Set `score` and `capacityEstimate` to null only if completely irrelevant (e.g., pure vocabulary question on an empty canvas).',
       '- Every `affectedNodeIds` entry should reference an actual node id from the current canvas when reviewing existing nodes.',
       '- Keep `followUps` strictly actionable and specific to this exact system (max 3 items, each under 65 chars).',
+      '- If the user attaches image(s) (architecture diagrams, whiteboard sketches, screenshots, or errors), carefully analyze them directly. If asked to recreate or improve the diagram in an image, return it in `nodes` and `edges` with `actionType: "replace_canvas"` or `"patch_nodes"`.',
       '- Note: The backend automatically computes optimal non-overlapping x/y coordinates, so focus on clean node IDs, rich technology names, accurate instance counts, and meaningful edge labels.',
     ].join('\n');
 
@@ -444,13 +534,21 @@ router.post('/teach', authenticateToken, aiRateLimit, async (req, res) => {
       });
     }
 
+    const userParts = [
+      {
+        text: `Current Threadline Canvas Context:\n${archContext}\n\nUser Request: ${effectiveQuestion}`,
+      },
+      ...attachments.map((img) => ({
+        inline_data: {
+          mime_type: img.mimeType,
+          data: img.data,
+        },
+      })),
+    ];
+
     contents.push({
       role: 'user',
-      parts: [
-        {
-          text: `Current Threadline Canvas Context:\n${archContext}\n\nUser Request: ${question.trim()}`,
-        },
-      ],
+      parts: userParts,
     });
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;

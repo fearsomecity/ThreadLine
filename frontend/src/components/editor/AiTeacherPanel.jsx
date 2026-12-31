@@ -17,8 +17,88 @@ import {
   Crosshair,
   Gauge,
   Wrench,
+  Paperclip,
+  ImagePlus,
 } from 'lucide-react';
 import { aiApi } from '../../services/aiApi';
+
+const MAX_ATTACHMENTS = 3;
+const MAX_RAW_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_ENCODED_BYTES = 2 * 1024 * 1024;
+const MAX_IMAGE_DIM = 1280;
+const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Could not read the selected image.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImage(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Invalid or corrupted image file.'));
+    img.src = dataUrl;
+  });
+}
+
+async function prepareImageAttachment(file) {
+  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+    throw new Error('Only PNG, JPEG, and WebP images are supported.');
+  }
+  if (file.size === 0 || file.size > MAX_RAW_FILE_BYTES) {
+    throw new Error('Each image must be smaller than 10 MB.');
+  }
+
+  const originalDataUrl = await readFileAsDataUrl(file);
+  const img = await loadImage(originalDataUrl);
+
+  const longestSide = Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height);
+  const needsResize = longestSide > MAX_IMAGE_DIM;
+  const keepOriginalPng = file.type === 'image/png' && !needsResize && file.size <= 450 * 1024;
+
+  let finalDataUrl = originalDataUrl;
+  let finalMime = file.type;
+
+  if (!keepOriginalPng) {
+    const scale = needsResize ? MAX_IMAGE_DIM / longestSide : 1;
+    const width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+    const height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(img, 0, 0, width, height);
+      finalMime = file.type === 'image/png' ? 'image/webp' : file.type;
+      let candidate = canvas.toDataURL(finalMime, 0.84);
+      if (!candidate.startsWith(`data:${finalMime};base64,`)) {
+        finalMime = 'image/jpeg';
+        candidate = canvas.toDataURL(finalMime, 0.84);
+      }
+      finalDataUrl = candidate;
+    }
+  }
+
+  const commaIdx = finalDataUrl.indexOf(',');
+  const base64 = commaIdx >= 0 ? finalDataUrl.slice(commaIdx + 1) : finalDataUrl;
+  const approxBytes = Math.ceil((base64.length * 3) / 4);
+  if (approxBytes > MAX_ENCODED_BYTES) {
+    throw new Error('Image is still over 2 MB after compression. Try a smaller screenshot.');
+  }
+
+  return {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    name: (file.name || 'screenshot.png').slice(0, 80),
+    mimeType: finalMime,
+    data: base64,
+    previewUrl: finalDataUrl,
+  };
+}
 
 const MODES = [
   { id: 'architect', label: 'Design', icon: Compass, placeholder: 'Describe a system or request a canvas change...' },
@@ -287,6 +367,8 @@ export function AiTeacherPanel({
   const [scaleTarget, setScaleTarget] = useState('100k');
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const [input, setInput] = useState('');
+  const [attachments, setAttachments] = useState([]);
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [loading, setLoading] = useState(false);
   const [thinkingIdx, setThinkingIdx] = useState(0);
   const [error, setError] = useState('');
@@ -294,6 +376,7 @@ export function AiTeacherPanel({
   const [copiedMsgIdx, setCopiedMsgIdx] = useState(null);
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -312,16 +395,89 @@ export function AiTeacherPanel({
     return () => window.clearInterval(timer);
   }, [loading]);
 
-  const askQuestion = async (text, overrideMode) => {
+  const handleAddFiles = async (fileList) => {
+    const files = Array.from(fileList || []).filter(Boolean);
+    if (files.length === 0) return;
+
+    const remaining = MAX_ATTACHMENTS - attachments.length;
+    if (remaining <= 0) {
+      setError(`You can attach up to ${MAX_ATTACHMENTS} images per message.`);
+      return;
+    }
+
+    setError('');
+    const prepared = [];
+    for (const file of files.slice(0, remaining)) {
+      try {
+        prepared.push(await prepareImageAttachment(file));
+      } catch (err) {
+        setError(err.message || 'Could not attach image.');
+      }
+    }
+    if (prepared.length > 0) {
+      setAttachments((prev) => [...prev, ...prepared].slice(0, MAX_ATTACHMENTS));
+    }
+    if (files.length > remaining) {
+      setError(`Only the first ${remaining} image(s) were added (max ${MAX_ATTACHMENTS} per message).`);
+    }
+  };
+
+  const handleRemoveAttachment = (id) => {
+    setAttachments((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handlePaste = (e) => {
+    const items = Array.from(e.clipboardData?.items || []);
+    const imageFiles = items
+      .filter((item) => item.kind === 'file' && item.type.startsWith('image/'))
+      .map((item) => item.getAsFile())
+      .filter(Boolean);
+    if (imageFiles.length > 0) {
+      e.preventDefault();
+      handleAddFiles(imageFiles);
+    }
+  };
+
+  const handleDragOver = (e) => {
+    if (Array.from(e.dataTransfer?.types || []).includes('Files')) {
+      e.preventDefault();
+      setIsDraggingFiles(true);
+    }
+  };
+
+  const handleDragLeave = (e) => {
+    if (!e.currentTarget.contains(e.relatedTarget)) {
+      setIsDraggingFiles(false);
+    }
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDraggingFiles(false);
+    if (e.dataTransfer?.files?.length) {
+      handleAddFiles(e.dataTransfer.files);
+    }
+  };
+
+  const askQuestion = async (text, overrideMode, includePendingAttachments = false) => {
     const trimmed = (text || '').trim();
-    if (!trimmed || loading) return;
+    const pendingFiles = includePendingAttachments ? attachments : [];
+    if ((!trimmed && pendingFiles.length === 0) || loading) return;
 
     const activeMode = overrideMode || mode;
     if (overrideMode && overrideMode !== mode) setMode(overrideMode);
 
-    const userMsg = { role: 'user', content: trimmed, mode: activeMode };
+    const displayPrompt =
+      trimmed || `Analyze ${pendingFiles.length === 1 ? 'this image' : `these ${pendingFiles.length} images`}`;
+    const userMsg = {
+      role: 'user',
+      content: displayPrompt,
+      mode: activeMode,
+      images: pendingFiles.map(({ id, name, previewUrl }) => ({ id, name, previewUrl })),
+    };
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
+    if (includePendingAttachments) setAttachments([]);
     setError('');
     setLoading(true);
 
@@ -335,7 +491,8 @@ export function AiTeacherPanel({
         edges,
         findings,
         selectedNode,
-        history: messages.slice(1),
+        history: messages.slice(1).map(({ role, content }) => ({ role, content })),
+        attachments: pendingFiles,
         mode: activeMode,
         scaleTarget,
       });
@@ -403,6 +560,7 @@ export function AiTeacherPanel({
 
   const handleClear = () => {
     setMessages([INITIAL_MESSAGE]);
+    setAttachments([]);
     setAppliedMsgIdx(null);
     setError('');
   };
@@ -425,7 +583,7 @@ export function AiTeacherPanel({
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      askQuestion(input);
+      askQuestion(input, undefined, true);
     }
   };
 
@@ -436,7 +594,19 @@ export function AiTeacherPanel({
   };
 
   return (
-    <aside className="absolute inset-y-0 right-0 h-full w-full sm:relative sm:w-[410px] border-l border-neutral-800 bg-[#121316] flex flex-col z-30 shrink-0 select-text shadow-2xl sm:shadow-none">
+    <aside
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className="absolute inset-y-0 right-0 h-full w-full sm:relative sm:w-[410px] border-l border-neutral-800 bg-[#121316] flex flex-col z-30 shrink-0 select-text shadow-2xl sm:shadow-none"
+    >
+      {isDraggingFiles && (
+        <div className="absolute inset-0 z-50 bg-[#0d0d0d]/85 backdrop-blur-sm border-2 border-dashed border-sky-400/70 m-2 rounded-2xl flex flex-col items-center justify-center gap-2 pointer-events-none select-none">
+          <ImagePlus className="h-7 w-7 text-sky-300" />
+          <span className="text-xs font-semibold text-white">Drop images to attach</span>
+          <span className="text-[10px] text-neutral-400">PNG, JPEG, or WebP · up to {MAX_ATTACHMENTS}</span>
+        </div>
+      )}
       {/* Header */}
       <div className="h-10 border-b border-neutral-800 px-3 flex items-center justify-between shrink-0 select-none bg-[#101114]">
         <div className="flex items-center gap-2 min-w-0">
@@ -599,7 +769,22 @@ export function AiTeacherPanel({
                   <FormattedMessage content={msg.content} />
                 )
               ) : (
-                <div className="whitespace-pre-wrap">{msg.content}</div>
+                <div className="space-y-2">
+                  {Array.isArray(msg.images) && msg.images.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {msg.images.map((img) => (
+                        <img
+                          key={img.id}
+                          src={img.previewUrl}
+                          alt={img.name}
+                          title={img.name}
+                          className="h-16 w-16 rounded-lg object-cover border border-neutral-300/60 bg-black/20"
+                        />
+                      ))}
+                    </div>
+                  )}
+                  <div className="whitespace-pre-wrap">{msg.content}</div>
+                </div>
               )}
 
               {/* Architecture Health Scorecard */}
@@ -795,32 +980,94 @@ export function AiTeacherPanel({
         )}
       </div>
 
-      {/* Auto-Grow Prompt Input */}
+      {/* Attachment Preview Strip + Auto-Grow Prompt Input */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          askQuestion(input);
+          askQuestion(input, undefined, true);
         }}
-        className="p-2.5 border-t border-neutral-800 bg-[#101114] flex items-end gap-2 shrink-0"
+        className="p-2.5 border-t border-neutral-800 bg-[#101114] flex flex-col gap-2 shrink-0"
       >
-        <textarea
-          ref={inputRef}
-          rows={1}
-          value={input}
-          onChange={handleInputChange}
-          onKeyDown={handleKeyDown}
-          placeholder={activeModeMeta.placeholder}
-          disabled={loading}
-          className="flex-1 resize-none bg-[#191b20] text-white border border-white/10 rounded-xl px-3 py-2 text-xs placeholder:text-neutral-500 focus:outline-none focus:border-sky-300/60 max-h-28 leading-relaxed"
-        />
-        <button
-          type="submit"
-          disabled={loading || !input.trim()}
-          title="Send (Enter)"
-          className="h-8 w-8 rounded-xl bg-white hover:bg-neutral-200 disabled:bg-neutral-800 disabled:text-neutral-500 text-neutral-950 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-        >
-          <Send className="h-3.5 w-3.5" />
-        </button>
+        {attachments.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 px-0.5 select-none">
+            {attachments.map((img) => (
+              <div
+                key={img.id}
+                className="relative group/att h-14 w-14 rounded-lg overflow-hidden border border-white/15 bg-black/50 shrink-0"
+              >
+                <img
+                  src={img.previewUrl}
+                  alt={img.name}
+                  title={img.name}
+                  className="h-full w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleRemoveAttachment(img.id)}
+                  title={`Remove ${img.name}`}
+                  aria-label={`Remove ${img.name}`}
+                  className="absolute top-0.5 right-0.5 h-4 w-4 rounded-full bg-black/80 hover:bg-rose-600 text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X className="h-2.5 w-2.5" />
+                </button>
+              </div>
+            ))}
+            <span className="text-[10px] font-mono text-neutral-500">
+              {attachments.length}/{MAX_ATTACHMENTS}
+            </span>
+          </div>
+        )}
+
+        <div className="flex items-end gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              handleAddFiles(e.target.files);
+              e.target.value = '';
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={loading || attachments.length >= MAX_ATTACHMENTS}
+            title={
+              attachments.length >= MAX_ATTACHMENTS
+                ? `Max ${MAX_ATTACHMENTS} images attached`
+                : 'Attach images (PNG, JPEG, WebP) — or paste / drag & drop'
+            }
+            aria-label="Attach images"
+            className="h-8 w-8 rounded-xl bg-[#191b20] hover:bg-neutral-800 border border-white/10 disabled:opacity-40 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          >
+            <Paperclip className="h-3.5 w-3.5" />
+          </button>
+          <textarea
+            ref={inputRef}
+            rows={1}
+            value={input}
+            onChange={handleInputChange}
+            onKeyDown={handleKeyDown}
+            onPaste={handlePaste}
+            placeholder={
+              attachments.length > 0
+                ? 'Ask about the attached image(s)…'
+                : activeModeMeta.placeholder
+            }
+            disabled={loading}
+            className="flex-1 resize-none bg-[#191b20] text-white border border-white/10 rounded-xl px-3 py-2 text-xs placeholder:text-neutral-500 focus:outline-none focus:border-sky-300/60 max-h-28 leading-relaxed"
+          />
+          <button
+            type="submit"
+            disabled={loading || (!input.trim() && attachments.length === 0)}
+            title="Send (Enter)"
+            className="h-8 w-8 rounded-xl bg-white hover:bg-neutral-200 disabled:bg-neutral-800 disabled:text-neutral-500 text-neutral-950 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          >
+            <Send className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </form>
     </aside>
   );
